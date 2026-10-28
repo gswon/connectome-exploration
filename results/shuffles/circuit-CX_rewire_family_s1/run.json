@@ -1,0 +1,14 @@
+{
+  "net": "circuit:CX",
+  "kind": "rewire",
+  "blocks": "family",
+  "sweeps": 20.0,
+  "seed": 1,
+  "lower_bound": 1,
+  "move_stats": {
+    "tried": 8790000,
+    "group_singleton": 59785,
+    "swapped": 4410714
+  },
+  "seconds": 8.6
+}

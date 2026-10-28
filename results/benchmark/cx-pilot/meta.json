@@ -1,0 +1,92 @@
+{
+  "config": {
+    "_note": "Fixed before any null-condition outcome. Change only with a new run id.",
+    "network": "circuit:CX",
+    "blocks": "family",
+    "sign_values": "E=+1, I=-1, M=0, U=0 (modulatory/unclear sources excluded from fast dynamics)",
+    "input_type_prefix": "ER",
+    "inputs_per_channel": 40,
+    "input_weight": 3.0,
+    "input_seed": 0,
+    "readout_pool": "all circuit neurons except the input-type pool",
+    "dt": 20,
+    "tau": 60,
+    "rec_noise": 0.01,
+    "native_spectral_radius": 0.9,
+    "gain_rule": "gain = native_spectral_radius / rho(W_native); the same gain is used for every condition",
+    "ridge_lambda": 10000.0,
+    "tasks": [
+      "dms",
+      "pdm",
+      "ctx"
+    ],
+    "primary_task": "dms",
+    "train_pool": 2048,
+    "test_trials": 1024,
+    "grid": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "readout_seeds": [
+      0,
+      1,
+      2
+    ],
+    "criterion": 0.75,
+    "dms_delays": [
+      250,
+      500,
+      1000,
+      2000,
+      4000
+    ],
+    "pdm_sigmas": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "sweep_train": 1024,
+    "sweep_test": 512,
+    "conditions": {
+      "native": {},
+      "strength": {
+        "kind": "strength",
+        "sweeps": 64
+      },
+      "histogram": {
+        "kind": "histogram"
+      },
+      "rewire": {
+        "kind": "rewire",
+        "sweeps": 20
+      },
+      "reservoir": {
+        "kind": "reservoir"
+      }
+    },
+    "n_null_draws": 10,
+    "null_seed_base": 1000,
+    "trial_seed": 12345,
+    "noise_seed": 777,
+    "bias": 0.2,
+    "validation_history": [
+      "v1 (bias 0, input 1, noise 0.05): native at chance on all tasks == memoryless. ER input pool is GABAergic; silent rectified targets cannot carry inhibition; stimulus decodable during stimulus (0.91, noise-free) but swamped by noise by decision time.",
+      "v2 native-only scan (results/benchmark/validation-scan.txt): bias 0.2, input 3, noise 0.01, radius 0.9 -> rate 0.18, saturation 1.4%, native PDM 0.70, DMS@1000ms 0.52. Chosen on activity criteria before any null was evaluated.",
+      "v3: ridge lambda 1 shows a double-descent dip near n_train ~ n_features (2668); native-only check lambda 1/1e2/1e3/1e4 -> PDM @2048 0.61/0.65/0.69/0.75 (monotone at 1e4); ctx and dms at chance for every lambda. Locked lambda=1e4 before nulls."
+    ]
+  },
+  "gain": 0.0005820075783405758,
+  "rho_native_raw": 1546.3716169574398,
+  "n": 2950,
+  "edges": 439500,
+  "inputs": 200,
+  "readout": 2668,
+  "device": "mps"
+}

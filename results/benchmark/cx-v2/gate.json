@@ -1,0 +1,70 @@
+{
+  "pdm": {
+    "regimes": {
+      "common": {
+        "esn": 0.7351671006944445,
+        "best_negative_control": 0.5037109375,
+        "native": 0.6744791666666667,
+        "passes": true
+      },
+      "matched": {
+        "esn": 0.8254882812500001,
+        "best_negative_control": 0.5037109375,
+        "native": 0.6744791666666667,
+        "passes": true
+      }
+    },
+    "confirmatory": true
+  },
+  "dms": {
+    "regimes": {
+      "common": {
+        "esn": 0.5109809027777777,
+        "best_negative_control": 0.5071940104166667,
+        "native": 0.5061197916666667,
+        "passes": false
+      },
+      "matched": {
+        "esn": 0.5139648437500001,
+        "best_negative_control": 0.5071940104166667,
+        "native": 0.5061197916666667,
+        "passes": false
+      }
+    },
+    "confirmatory": false
+  },
+  "ctx": {
+    "regimes": {
+      "common": {
+        "esn": 0.49461805555555555,
+        "best_negative_control": 0.4969075520833333,
+        "native": 0.4962239583333333,
+        "passes": false
+      },
+      "matched": {
+        "esn": 0.6227647569444444,
+        "best_negative_control": 0.4969075520833333,
+        "native": 0.4962239583333333,
+        "passes": true
+      }
+    },
+    "confirmatory": false
+  },
+  "mc": {
+    "regimes": {
+      "common": {
+        "esn": 0.25877792013138956,
+        "best_negative_control": 0.009076434103283975,
+        "native": 0.7254467517438712,
+        "passes": false
+      },
+      "matched": {
+        "esn": 3.2822538289818173,
+        "best_negative_control": 0.009076434103283975,
+        "native": 0.7254467517438712,
+        "passes": true
+      }
+    },
+    "confirmatory": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "dataset": "male-cns:v1.0",
+  "cohort": "both endpoints have status == Traced (inherited from ../analysis/audit_graph.py)",
+  "paths": {
+    "edges": "../data/processed/traced-edges.parquet",
+    "annotations": "../data/raw/body-annotations.feather",
+    "neurotransmitters": "../data/raw/body-neurotransmitters.feather",
+    "prior_graph_audit": "../results/graph-audit.json"
+  },
+  "nt_column": "consensus_nt",
+  "sign_map": {
+    "acetylcholine": "E",
+    "gaba": "I",
+    "glutamate": "I",
+    "histamine": "I",
+    "dopamine": "M",
+    "octopamine": "M",
+    "serotonin": "M",
+    "unclear": "U"
+  },
+  "missing_nt_sign": "U",
+  "sign_assumptions": [
+    "Sign is a property of the presynaptic neuron's consensus NT prediction, not receptor-resolved physiology.",
+    "glutamate -> I assumes GluCl-dominated effects; evaluate glutamate -> E as a sensitivity branch.",
+    "histamine -> I follows photoreceptor HisCl; most histaminergic cells are optic-lobe photoreceptors.",
+    "Modulatory (M) and unclear (U) sources are separate strata so their weights never mix with E/I."
+  ],
+  "block_scheme": "superclass",
+  "lower_bound": 1,
+  "autapse_policy": "frozen",
+  "count_to_magnitude": "linear (magnitude = gain * count); any nonlinear map breaks strength matching and must be re-audited"
+}

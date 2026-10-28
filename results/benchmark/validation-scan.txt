@@ -1,0 +1,5 @@
+native-only calibration scan, 2026-10-20 (bias 0.2 unless stated; 512 train / 256 test trials)
+rho 0.9 bias 0: dms 0.523 pdm 0.523 rate 0.024 | bias 0.2: dms 0.512 pdm 0.570 | bias 0.5: dms 0.527 pdm 0.547
+rho 1.5 bias 0: dms 0.527 pdm 0.555 | bias 0.2: dms 0.508 pdm 0.559 | bias 0.5: dms 0.504 pdm 0.547
+rho 0.9 in 3 noise 0.01: dms 0.523 pdm 0.699 sat 0.014 | in 3 noise 0.05: dms 0.508 pdm 0.547 | in 10 noise 0.05: dms 0.508 pdm 0.512
+rho 1.2 in 3 noise 0.01: dms 0.504 pdm 0.719 | in 10 noise 0.02: dms 0.504 pdm 0.555 | rho 0.95 in 10 noise 0.02: dms 0.531 pdm 0.527

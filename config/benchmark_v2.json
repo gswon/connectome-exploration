@@ -1,0 +1,112 @@
+{
+  "_note": "v2 design, fixed 2026-10-20 before any v2 outcome. v1 (config/benchmark.json, results/benchmark/cx-pilot) is exploratory only.",
+  "network": "circuit:CX",
+  "blocks": "family",
+  "sign_values": "E=+1, I=-1, M=0, U=0",
+  "input_type_prefix": "ER",
+  "inputs_per_channel": 40,
+  "input_weight": 3.0,
+  "input_seed": 0,
+  "bias": 0.2,
+  "rec_noise": 0.01,
+  "dt": 20,
+  "tau": 60,
+  "dynamics_settings_note": "bias/input/noise were chosen on native activity in v1 (disclosed); v2 keeps them fixed for every network and adds a per-network-radius regime so no network is advantaged by the native-derived gain.",
+  "target_radius": 0.9,
+  "gain_regimes": {
+    "common": "one synaptic scale for all networks: gain = target_radius / rho(W_native)",
+    "matched": "each network rescaled to its own spectral radius = target_radius"
+  },
+  "ridge_lambdas": [
+    10,
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "cv_folds": 4,
+  "lambda_rule": "per network, task, regime and noise seed: best 4-fold CV accuracy on the training pool (identical rule for every network)",
+  "classification_tasks": [
+    "pdm",
+    "dms",
+    "ctx"
+  ],
+  "train_pool": 2048,
+  "test_trials": 1024,
+  "grid": [
+    16,
+    64,
+    256,
+    1024,
+    2048
+  ],
+  "readout_seeds": [
+    0,
+    1,
+    2
+  ],
+  "criterion": 0.75,
+  "mc": {
+    "sequences": 64,
+    "steps": 300,
+    "washout": 50,
+    "train": 36,
+    "val": 12,
+    "max_lag": 30,
+    "input_channel": 0
+  },
+  "noise_seeds": [
+    777,
+    778
+  ],
+  "trial_seed": 22345,
+  "score": {
+    "classification": "AUC over the log-spaced training grid (mean held-out accuracy), averaged over readout seeds and noise seeds",
+    "mc": "memory capacity averaged over noise seeds"
+  },
+  "gate": {
+    "controls": [
+      "memoryless",
+      "zero",
+      "esn"
+    ],
+    "rule": "a task is confirmatory only if the ESN positive control (mean of 3) beats both memoryless and zero-core by >= 0.05 AUC (classification) or >= 1.0 MC, in both gain regimes",
+    "null_stage_scope": "the null stage evaluates only tasks that pass the gate; the gate uses control networks only (never native), so this choice cannot depend on the native-vs-null comparison"
+  },
+  "nulls": {
+    "strength": {
+      "draws": 99,
+      "sweeps_per_leg": 64,
+      "target": "uniform",
+      "method": "Besag-Clifford parallel hub"
+    },
+    "histogram": {
+      "draws": 19,
+      "method": "independent within-stratum permutations"
+    },
+    "rewire": {
+      "draws": 19,
+      "sweeps_per_leg": 20,
+      "method": "Besag-Clifford parallel hub"
+    }
+  },
+  "baselines": {
+    "reservoir": 5,
+    "esn": 3
+  },
+  "null_seed": 5000,
+  "inference": {
+    "statistic": "native score minus each null score, per task and gain regime",
+    "p_value": "two-sided Monte Carlo: (1 + #{|T_null - median(T_null)| >= |T_native - median(T_null)|}) / (B + 1); floor 1/(B+1) reported",
+    "primary": "strength null, common and matched regimes, every gated task; Holm correction across tasks x regimes",
+    "effect": "native minus mean null, with the null 2.5-97.5% range",
+    "equivalence_margin": {
+      "classification_auc": 0.02,
+      "mc": 1.0
+    }
+  },
+  "amendments": [
+    "2026-10-20, before any null-stage outcome: CX family blocks fixed (config/cx_type_families.csv; PFN*/PFG split, FB by layer, EPGt->EPG); null stage restricted to gated tasks.",
+    "2026-10-20, after the control-only gate and before any null outcome: strength draws 39 -> 99 (p floor 0.01). Gate outcome: only pdm confirmatory. Known design flaw, NOT changed post hoc: in the 'common' regime the Gaussian ESN inherits native's synapse-count gain (near-zero recurrence), which is why ctx and mc fail the both-regimes rule; ctx and mc are reported as exploratory only."
+  ]
+}

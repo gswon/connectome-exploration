@@ -1,0 +1,18 @@
+{
+  "net": "circuit:CX",
+  "kind": "strength",
+  "blocks": "family",
+  "sweeps": 64.0,
+  "seed": 1,
+  "lower_bound": 1,
+  "move_stats": {
+    "frozen_pick": 521,
+    "rect_tried": 21092791,
+    "rect_closed": 8821017,
+    "rect_moved": 4829173,
+    "hex_tried": 7034688,
+    "hex_closed": 2199517,
+    "hex_moved": 904905
+  },
+  "seconds": 16.0
+}

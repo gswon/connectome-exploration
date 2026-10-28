@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+results/graph/
+results/nulls/
+.pytest_cache/
+.claude-flow/
+.swarm/
+ruvector.db
+agentdb.rvf*
+*.log
+
+# large regenerable outputs (see docs/HANDOFF.md "Regenerate data")
+results/**/*.npz
+site/body/flysuite/walking.hdf5
+site/public/data/nulls/*.u16
+site/public/data/nulls/*.dst.u32
