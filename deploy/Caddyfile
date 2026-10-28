@@ -1,0 +1,45 @@
+# Caddy config for the fly-brain site (Newer-approach). Serves the static build copied to /srv/flybrain.
+# Caddy obtains and renews the HTTPS certificate automatically once the domain points at this VM.
+# Install: sudo apt install caddy   ·   then: sudo cp Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+(flybrain) {
+	root * /srv/flybrain
+	encode zstd gzip
+	file_server
+
+	# Required: cross-origin isolation lets the browser share the brain's memory between workers
+	# (SharedArrayBuffer). Without these headers the page falls back to a service worker.
+	header {
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Embedder-Policy "require-corp"
+		Cross-Origin-Resource-Policy "same-origin"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+
+	# Build assets carry a content hash in their name and never change.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	# Shuffled weights and recorded runs are replaced in place when re-exported: always revalidate.
+	@nulls path /data/nulls/*
+	header @nulls Cache-Control "no-cache"
+
+	# Optional: only invited people. Make a hash with `caddy hash-password`, then uncomment.
+	# (Caddy < 2.8 spells the directive `basicauth`.)
+	# basic_auth {
+	# 	advisor <paste-hash-here>
+	# }
+}
+
+# 1) With a domain (DNS A/AAAA record -> this VM; ports 80 and 443 open):
+flybrain.example.org {
+	import flybrain
+}
+
+# 2) No domain: serve only on the VM's localhost and reach it through an SSH tunnel,
+#    Tailscale or Cloudflare Tunnel (see deploy/README.md). Comment out block 1 and uncomment:
+# http://localhost:8080 {
+# 	bind 127.0.0.1
+# 	import flybrain
+# }

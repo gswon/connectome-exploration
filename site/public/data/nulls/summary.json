@@ -1,0 +1,264 @@
+{
+  "source": "fly-brain public/data graph_w3.bin (MaleCNS v1.0, Traced, w>=3)",
+  "edges": 10511038,
+  "neurons": 165122,
+  "lower_bound": 3,
+  "seed": 7,
+  "strata": 602,
+  "sign_names": [
+    "E",
+    "I",
+    "M",
+    "U"
+  ],
+  "sign_map": {
+    "acetylcholine": "E",
+    "gaba": "I",
+    "glutamate": "I",
+    "histamine": "I",
+    "dopamine": "M",
+    "octopamine": "M",
+    "serotonin": "M",
+    "unclear": "U",
+    "unknown": "U"
+  },
+  "seconds": 558.4,
+  "strength": {
+    "edges_changed_frac": 0.8348613143630534,
+    "native_mass_on_changed_frac": 0.9159888571988629,
+    "l1_rel": 0.6376488754083774,
+    "log_weight_corr": 0.46895376783860737,
+    "invariants": {
+      "min_weight": 3.0,
+      "lower_bound_ok": true,
+      "frozen_changed": 0,
+      "out_strength_by_sign_max_err": 0.0,
+      "in_strength_by_sign_max_err": 0.0,
+      "out_strength_by_stratum_max_err": 0.0,
+      "in_strength_by_stratum_max_err": 0.0,
+      "block_budget_max_err": 0.0
+    },
+    "strength_errors": [
+      {
+        "direction": "out",
+        "source_sign": "E",
+        "neurons": 103308,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "I",
+        "neurons": 55338,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "M",
+        "neurons": 521,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "U",
+        "neurons": 2513,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "E",
+        "neurons": 158438,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "I",
+        "neurons": 161843,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "M",
+        "neurons": 34701,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "U",
+        "neurons": 47302,
+        "rel_err_median": 0.0,
+        "rel_err_p95": 0.0,
+        "rel_err_max": 0.0,
+        "abs_err_max": 0.0
+      }
+    ],
+    "trace": [
+      {
+        "sweeps": 1.0,
+        "frozen_pick": 62,
+        "rect_tried": 7881163,
+        "rect_closed": 1085019,
+        "rect_moved": 729678,
+        "hex_tried": 2629813,
+        "hex_closed": 179925,
+        "hex_moved": 94596,
+        "edges_changed_frac": 0.24416123317221383,
+        "native_mass_on_changed_frac": 0.3364534043965756,
+        "l1_rel": 0.09366567443582152,
+        "log_weight_corr": 0.9480676798629719
+      },
+      {
+        "sweeps": 4.0,
+        "frozen_pick": 184,
+        "rect_tried": 23648342,
+        "rect_closed": 3257198,
+        "rect_moved": 2178067,
+        "hex_tried": 7884588,
+        "hex_closed": 541288,
+        "hex_moved": 283722,
+        "edges_changed_frac": 0.548361065767244,
+        "native_mass_on_changed_frac": 0.6829869468541415,
+        "l1_rel": 0.2524458311853422,
+        "log_weight_corr": 0.8389467656179094
+      },
+      {
+        "sweeps": 16.0,
+        "frozen_pick": 648,
+        "rect_tried": 94606978,
+        "rect_closed": 13014840,
+        "rect_moved": 8690469,
+        "hex_tried": 31524830,
+        "hex_closed": 2154792,
+        "hex_moved": 1146904,
+        "edges_changed_frac": 0.7727695399826354,
+        "native_mass_on_changed_frac": 0.8769247334312783,
+        "l1_rel": 0.47294544480602213,
+        "log_weight_corr": 0.642426043670236
+      },
+      {
+        "sweeps": 64.0,
+        "frozen_pick": 2638,
+        "rect_tried": 378379693,
+        "rect_closed": 52087504,
+        "rect_moved": 35041455,
+        "hex_tried": 126147493,
+        "hex_closed": 8629789,
+        "hex_moved": 4731304,
+        "edges_changed_frac": 0.8348613143630534,
+        "native_mass_on_changed_frac": 0.9159888571988629,
+        "l1_rel": 0.6376488754083774,
+        "log_weight_corr": 0.46895376783860737
+      }
+    ]
+  },
+  "histogram": {
+    "edges_changed_frac": 0.8821093597035802,
+    "native_mass_on_changed_frac": 0.9501504850823191,
+    "l1_rel": 0.9825925301994023,
+    "log_weight_corr": 0.04053934420338366,
+    "invariants": {
+      "min_weight": 3.0,
+      "lower_bound_ok": true,
+      "frozen_changed": 0,
+      "out_strength_by_sign_max_err": 83164.0,
+      "in_strength_by_sign_max_err": 84640.0,
+      "out_strength_by_stratum_max_err": 83184.0,
+      "in_strength_by_stratum_max_err": 84979.0,
+      "block_budget_max_err": 0.0
+    },
+    "strength_errors": [
+      {
+        "direction": "out",
+        "source_sign": "E",
+        "neurons": 103308,
+        "rel_err_median": 0.2677165354330709,
+        "rel_err_p95": 1.064121776085883,
+        "rel_err_max": 17.333333333333332,
+        "abs_err_max": 16787.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "I",
+        "neurons": 55338,
+        "rel_err_median": 0.3261853700304841,
+        "rel_err_p95": 1.2916666666666667,
+        "rel_err_max": 22.333333333333332,
+        "abs_err_max": 83164.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "M",
+        "neurons": 521,
+        "rel_err_median": 0.23684210526315788,
+        "rel_err_p95": 1.135135135135135,
+        "rel_err_max": 9.0,
+        "abs_err_max": 10533.0
+      },
+      {
+        "direction": "out",
+        "source_sign": "U",
+        "neurons": 2513,
+        "rel_err_median": 0.2638623326959847,
+        "rel_err_p95": 1.8409090909090926,
+        "rel_err_max": 21.833333333333332,
+        "abs_err_max": 22786.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "E",
+        "neurons": 158438,
+        "rel_err_median": 0.3442238645127351,
+        "rel_err_p95": 1.4679191879757945,
+        "rel_err_max": 35.25,
+        "abs_err_max": 84640.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "I",
+        "neurons": 161843,
+        "rel_err_median": 0.3415977961432507,
+        "rel_err_p95": 1.4922115305534984,
+        "rel_err_max": 58.0,
+        "abs_err_max": 13266.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "M",
+        "neurons": 34701,
+        "rel_err_median": 0.36363636363636365,
+        "rel_err_p95": 3.0,
+        "rel_err_max": 236.66666666666666,
+        "abs_err_max": 4138.0
+      },
+      {
+        "direction": "in",
+        "source_sign": "U",
+        "neurons": 47302,
+        "rel_err_median": 0.42292057535959976,
+        "rel_err_p95": 3.5799473684210494,
+        "rel_err_max": 206.66666666666666,
+        "abs_err_max": 2992.0
+      }
+    ]
+  }
+}
