@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Which Neurons Fire</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Which neurons are active during each fly behaviour, with normal versus shuffled brain wiring." />
+<script src="coi-serviceworker.js"></script>
+<link rel="stylesheet" href="/src/nulls/nulls.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
+<a href="./" >1 · See the shuffle</a>
+<a href="compare.html" >2 · Watch the fly</a>
+<a href="neurons.html" aria-current="page">3 · Which neurons fire</a>
+<a href="surrogates.html">4 · How to shuffle</a>
+</nav>
+<main id="main">
+  <h1>Which neurons fire during each behaviour?</h1>
+  <p class="lead">We ran the simulated fly in four scenes with the normal brain and each of the 11 shuffled brains, using the same starting point and the same random noise. Pick a scene and a behaviour to see which neurons were active.</p>
+  <div id="actions">
+    <section class="card">
+      <div class="step"><span class="num">1</span><div class="body"><span class="label" id="sceneLabel">Pick a scene</span><div class="pills" id="scenes" role="group" aria-labelledby="sceneLabel"></div></div></div>
+      <div class="step"><span class="num">2</span><div class="body"><label for="cmp">Compare the normal brain with</label><select id="cmp"></select><p class="hint" id="cmpHelp"></p></div></div>
+      <p class="compare-line" id="story" aria-live="polite"></p>
+      <h3>What each fly did over time</h3>
+      <div id="timelines"></div>
+      <div class="step"><span class="num">3</span><div class="body"><span class="label" id="actLabel">Pick a behaviour</span><div class="pills" id="acts" role="group" aria-labelledby="actLabel"></div></div></div>
+    </section>
+    <div class="two">
+      <section class="card"><h2 id="map-native-label">Normal brain</h2><canvas class="brainmap" id="map-native" role="img"></canvas><p class="hint" id="map-native-info"></p></section>
+      <section class="card"><h2 id="map-null-label"></h2><canvas class="brainmap" id="map-null" role="img"></canvas><p class="hint" id="map-null-info"></p></section>
+    </div>
+    <section class="card"><h2>How similar are they?</h2><p class="compare-line" id="overlap"></p>
+      <p class="hint">Each dot is one neuron seen from the front (brain on top, nerve cord below). Bigger, brighter dots fired faster. Both maps use the same scale.</p>
+      <details><summary>Firing rate by neuron class</summary><div id="scbars"></div></details>
+      <details><summary>Where each fly walked</summary><div id="traj"></div></details>
+      <p class="note" id="actions-meta"></p></section>
+  </div>
+</main>
+<script type="module" src="/src/nulls/neurons.js"></script>
+</body>
+</html>

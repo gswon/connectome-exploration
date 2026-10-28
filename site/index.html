@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Shuffled Fly Brain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="The fruit fly nervous system wiring as reconstructed, then with its synapse counts shuffled." />
+<script src="coi-serviceworker.js"></script>
+<link rel="stylesheet" href="/src/nulls/nulls.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
+<a href="./" aria-current="page">1 · See the shuffle</a>
+<a href="compare.html" >2 · Watch the fly</a>
+<a href="neurons.html" >3 · Which neurons fire</a>
+<a href="surrogates.html">4 · How to shuffle</a>
+</nav>
+<main id="main">
+  <h1>What happens when we shuffle a fly's brain wiring?</h1>
+  <p class="lead">This is the wiring map of a male fruit fly's nervous system (165,122 neurons). Each line is a connection between two neurons; brighter means more synapses. Pick one of 11 shuffles and press <b>Shuffle</b>. Most move synapses between connections that already exist; the two <i>rewired</i> brains move whole connections to new partners.</p>
+  <p class="hint" style="max-width:860px;margin-top:-12px">What exactly is shuffled: the 10.5 million connections with at least 3 synapses (41% of all reconstructed connections). The simulator only passes signals along connections with at least 6, so all shuffles except the original gentle and harsh ones change only those and leave weaker connections alone. The shuffled version you see is <b>one random draw</b>: a single example of what a shuffle can look like, not the full range of possibilities. Experiments compare the normal brain against many such draws.</p>
+  <div class="grid">
+    <section aria-label="3D view">
+      <div id="stage"><canvas id="c" role="img" aria-label="3D view of the fly nervous system and its strongest connections"></canvas>
+        <div class="overlay"><span class="badge" id="condbadge" aria-live="polite">Loading…</span><span class="badge" id="status">Loading neurons…</span></div>
+      </div>
+      <div class="legend" id="legend-weight"><span><i style="background:var(--e)"></i>Excitatory connection</span><span><i style="background:var(--i)"></i>Inhibitory connection</span><span>Drag to rotate · scroll to zoom</span></div>
+      <div class="legend" id="legend-change" hidden><span><i style="background:var(--gain)"></i>Got more synapses</span><span><i style="background:var(--loss)"></i>Lost synapses</span></div>
+      <p class="note" id="edgecount"></p>
+    </section>
+    <section class="card" aria-label="Controls">
+      <div class="step"><span class="num">1</span><div class="body"><label for="target">Pick a shuffle</label>
+        <select id="target"></select>
+        <p class="hint" id="targetHelp"></p>
+        <p class="hint"><a href="surrogates.html">What each shuffle keeps and tests</a></p></div></div>
+      <div class="step"><span class="num">2</span><div class="body"><span class="label">Shuffle it</span>
+        <div class="row"><button id="shuffle" class="primary big">Shuffle the wiring</button></div>
+        <div class="row"><button id="native" class="big">Back to the normal brain</button></div></div></div>
+      <div class="step"><span class="num">3</span><div class="body"><label for="alpha">Or slide between normal and shuffled: <span id="alphav">0%</span></label>
+        <input id="alpha" type="range" min="0" max="1" step="0.01" value="0" aria-valuetext="0% shuffled">
+        <label class="choice" style="margin-top:12px"><input type="checkbox" id="mode"><span>Highlight what changed<small>Green = gained synapses, pink = lost synapses.</small></span></label></div></div>
+      <p class="hint">Next: <a href="compare.html">watch a simulated fly use the normal or shuffled brain →</a></p>
+    </section>
+  </div>
+  <div class="two">
+    <section class="card"><h2>What the shuffle changed</h2><div id="stats"></div></section>
+    <section class="card"><h2>Look at one neuron</h2>
+      <label for="typeQuery">Type a cell name (for example <b>DNp01</b>, the giant fiber escape neuron)</label>
+      <div class="row" style="margin-top:6px"><input id="typeQuery" list="typeList" style="flex:1" autocomplete="off"><datalist id="typeList"></datalist><button id="inspect">Show</button></div>
+      <div id="inspector" aria-live="polite"><p class="hint">Shows how this neuron's outgoing synapses are shared among its partners before and after shuffling.</p></div>
+    </section>
+  </div>
+  <details class="card"><summary>Technical details</summary><div id="hist"></div>
+    <p class="note">Distribution of synapses per connection, normal brain versus the selected shuffle (dashed). Rewiring keeps this distribution exactly, because each connection takes its synapse count to its new partner. Shuffles run on the 10.5 million connections with ≥3 synapses that the simulator uses, within groups of the same transmitter sign and the same broad cell classes. Simulator and 3D assets: <a href="https://github.com/Lulzx/fly-brain">Lulzx/fly-brain</a> (MIT).</p></details>
+</main>
+<script type="module" src="/src/nulls/landing.js"></script>
+</body>
+</html>

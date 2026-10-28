@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Watch the Fly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="A simulated fly controlled by its normal or shuffled brain wiring." />
+<script src="coi-serviceworker.js"></script>
+<link rel="stylesheet" href="/src/nulls/nulls.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
+<a href="./" >1 · See the shuffle</a>
+<a href="compare.html" aria-current="page">2 · Watch the fly</a>
+<a href="neurons.html" >3 · Which neurons fire</a>
+<a href="surrogates.html">4 · How to shuffle</a>
+</nav>
+<main id="main">
+  <h1>Watch the fly with a normal or shuffled brain</h1>
+  <p class="lead">A simulated fly (physics body, eyes, and all 165,122 neurons) explores an arena. Switch its brain between the <b>normal</b> wiring and the <b>shuffled</b> wiring and see whether it behaves differently.</p>
+  <div class="grid sidebar-left">
+    <section class="card" aria-label="Controls">
+      <div class="step"><span class="num">1</span><div class="body"><span class="label" id="brainLabel">Choose the brain</span>
+        <div class="toggle" role="radiogroup" aria-labelledby="brainLabel">
+          <button role="radio" aria-checked="true" data-brain="native">Normal brain</button>
+          <button role="radio" aria-checked="false" data-brain="shuffled" class="shuffled">Shuffled brain</button>
+        </div>
+        <div id="kindBox">
+          <label for="kind" class="label" style="margin-top:10px">Which shuffle? (11 to choose from)</label>
+          <select id="kind"></select>
+          <p class="hint" id="kindHelp"></p>
+          <p class="hint"><a href="surrogates.html">What each shuffle keeps and tests</a></p>
+        </div>
+        <p class="hint">Switching restarts the fly with the other brain.</p></div></div>
+      <div class="step"><span class="num">2</span><div class="body"><label for="env">Choose a scene</label><select id="env"></select></div></div>
+      <div class="step"><span class="num">3</span><div class="body"><span class="label">Run it</span>
+        <div class="row"><button id="start" class="primary big">▶ Start</button></div>
+        <div class="row"><button id="threat" class="big" disabled>Send a looming threat</button></div>
+        <div class="row"><button id="takeoff" class="big" disabled>Trigger the escape neurons</button></div>
+        <label class="choice"><input type="checkbox" id="vision"><span>Faster mode<small>Turns off the fly's vision so the simulation runs about twice as fast.</small></span></label></div></div>
+      <details><summary>What am I looking at?</summary>
+        <p class="hint">The fly's brain is a spiking neuron simulation of the real male fly connectome. Its senses feed in, and a few descending neurons steer the body. The shuffled brain has exactly the same neurons and connections; only the number of synapses per connection is different.</p>
+        <p class="hint">Be careful with conclusions: each shuffled brain is one random draw, and the same normal brain can also behave differently from run to run because of random noise. Page 3 shows that run-to-run baseline.</p>
+        <p class="hint">Want the full arena with every control? <a href="arena.html">Open the full arena</a>.</p></details>
+    </section>
+    <section aria-label="Simulation">
+      <div class="status" id="status" role="status" aria-live="polite">Choose a brain and a scene, then press Start.</div>
+      <div class="readout" id="readout" aria-live="polite" hidden></div>
+      <div class="arena"><header><span id="arenaTitle">Normal brain</span><span class="note" id="arenaInfo"></span></header>
+        <div id="arenaBody"><div class="placeholder"><span class="big-num">▶</span>Press <b>Start</b> to load the fly (about 20–40 seconds the first time).</div></div></div>
+    </section>
+  </div>
+  <section class="card" id="live" aria-label="Live brain activity" style="margin-top:20px">
+    <h2>What is lighting up in the fly's brain</h2>
+    <p class="status" id="liveNow" role="status" aria-live="polite">Start the fly to see its brain activity.</p>
+    <div class="two">
+      <div>
+        <div class="pills" role="group" aria-label="Brain map view">
+          <button class="pill" data-view="live" aria-pressed="true">Live now</button>
+          <button class="pill" data-view="avg" aria-pressed="false">Average for this brain</button>
+          <button class="pill" data-view="diff" aria-pressed="false">Difference: normal vs shuffled</button>
+        </div>
+        <canvas class="brainmap" id="liveMap" role="img" style="margin-top:10px"></canvas>
+        <p class="hint" id="liveMapHint"></p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Brain areas, live</h3>
+        <div id="areaBars"></div>
+        <p class="hint">Thick bar: right now. Thin bars: recorded averages for the <b style="color:var(--nat)">normal brain</b> and the <b style="color:var(--str)">shuffled brain</b> (appear after you have run each).</p>
+      </div>
+    </div>
+    <h3>Compare the two brains</h3>
+    <div class="row"><label for="liveFilter">Behaviour</label><select id="liveFilter" style="width:auto"></select><button id="clearRec">Clear recordings</button></div>
+    <p class="hint" id="recInfo"></p>
+    <div id="compareTable"></div>
+  </section>
+</main>
+<script type="module" src="/src/nulls/compare.js"></script>
+</body>
+</html>
