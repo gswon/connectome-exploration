@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>How to Shuffle a Connectome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="What connectome synapse counts mean, what shuffling them tests, and a ladder of structure-preserving surrogates for the MaleCNS fly model." />
+<link rel="stylesheet" href="/src/nulls/nulls.css" />
+<style>
+  article { max-width: 920px; }
+  article h2 { font-size: 22px; margin: 34px 0 10px; }
+  article p, article li { max-width: 860px; }
+  .tldr { border-left: 4px solid var(--acc); }
+  .eq { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); padding: 10px 14px; border-radius: 8px; overflow-x: auto; white-space: pre; font-size: 14px; }
+  .tbl { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl table { min-width: 760px; }
+  .tbl td, .tbl th { text-align: left; vertical-align: top; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--dim); }
+  .tag.now { color: var(--acc); border-color: var(--acc); }
+  .tag.rec { color: var(--gain); border-color: var(--gain); }
+  ol.refs { font-size: 14px; color: var(--dim); }
+  code { font-size: 14px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
+<a href="./">1 · See the shuffle</a>
+<a href="compare.html">2 · Watch the fly</a>
+<a href="neurons.html">3 · Which neurons fire</a>
+<a href="surrogates.html" aria-current="page">4 · How to shuffle</a>
+</nav>
+<main id="main"><article>
+<h1>What a connectome weight means, and how to shuffle it honestly</h1>
+<p class="lead">A shuffled connectome is a <b>null hypothesis</b>. It can only answer the question that its constraints define. This page explains what the synapse counts in MaleCNS measure and what our two current shuffles actually test. It then proposes a ladder of surrogates, each answering a sharper question. Draft for review, 2026-10-28; v2 adds the implemented surrogate family, motif-aware nulls, and lessons from Shiu et al. 2024, Damicelli et al. 2022, Jin et al. 2026 and Lin et al. 2024.</p>
+
+<section class="card tldr">
+<h2 style="margin-top:0">In short</h2>
+<ul>
+  <li>A weight in this model is a <b>synapse count</b>: the number of presynaptic sites detected by machine learning in one electron-microscopy volume of one male fly. It is a reasonable proxy for maximum conductance, but it says nothing about release probability, quantal size, dendritic location, receptor kinetics, gap junctions or neuromodulation.</li>
+  <li>The "gentle" shuffle keeps every neuron's total input and output for each sign, within 602 coarse strata (source sign × superclass → superclass). Inside each stratum, it reassigns <i>which partner</i> gets the synapses across cell types. For computation, that is not gentle.</li>
+  <li>Case study, the loom escape (one seed): with native weights, LPLC2/LC4 respond, DNp02 rises from 4 to 14 Hz, the giant fibre bursts and the fly escapes (11 of 15 ground trials over 6 seeds). With the gentle shuffle, <b>LPLC2 goes silent and the giant fibre never fires</b>, even though loom→escape-DN synapse totals are almost unchanged (29.4k vs 30.4k). The function lives in the fine allocation <i>upstream</i>.</li>
+  <li>Both nulls were sampled on the w ≥ 3 graph, but the model only uses edges with w ≥ 6. So the gentle shuffle does <b>not</b> preserve the strengths the model actually integrates: the median change is 3.9%, the 90th percentile 12%. This needs fixing before any result can be trusted.</li>
+  <li><b>v2 (implemented):</b> nine new surrogates, all sampled on the w ≥ 6 graph (section 6). They cover a global shuffle, equal weights, a gentle shuffle on the effective graph, a motif-aware shuffle, a cell-type-preserving shuffle, a cell-type average brain, a "plausible other fly", and two rewired brains (with and without keeping reciprocal pairs). On the effective graph, reciprocal connections carry about 1.5× the synapses of one-way ones and 88% of synapse mass sits on triangle edges. A weight shuffle that ignores motifs therefore also changes motif weighting, which is why the motif-aware rung exists.</li>
+  <li><b>First screen of v2 (loom, 2 seeds):</b> the "plausible other fly" escapes like native (4/4) and the motif-aware shuffle mostly does (4/6). The gentle, cell-type-preserving and cell-type-average brains mostly fail (1 of 5–6). The global, equal-weight and rewired brains become hyperexcitable. Keeping type-level totals is not enough, because the loom computation lives in <i>retinotopic</i> allocation within types. Next rung: type pair × space.</li>
+  <li>Recommendation: keep the current pair as the coarse end of a ladder. Add (a) <b>cell-type-pair-preserving</b> surrogates, (b) <b>biological-variability</b> surrogates and (c) a <b>dose–response</b> axis, all defined on the model's effective graph and with gain matching.</li>
+</ul>
+</section>
+
+<h2>1 · What a connectome weight is</h2>
+<p><b>Measurement chain.</b> A block of fly CNS is imaged by electron microscopy and segmented into neurons. A classifier then detects presynaptic T-bars and their postsynaptic partners. The connectome "weight" from neuron <i>i</i> to <i>j</i> is the number of such detected synapses. MaleCNS (Berg et al. 2025) does this for the full male brain and nerve cord. Transmitter identity is <i>predicted</i> from EM appearance per neuron (Eckstein et al. 2024), not measured. Signs therefore come from a classifier plus a transmitter-to-sign rule. In the fly, glutamate is often inhibitory via GluCl, which is why our <code>sign_map</code> maps glutamate to I.</p>
+<p><b>What a count captures.</b> Physiologically, a connection's strength is roughly <i>n · p · q</i> (number of release sites × release probability × quantal response), filtered by where the synapses sit on the dendrite. Where this has been tested, count tracks part of it well. In the hemibrain lateral horn, connection strength measured by electrophysiology grows roughly linearly with synapse density, but synapse location also matters (Liu et al. 2022). In the larva, count and synaptic area are tightly related, but neither count nor input fraction guarantees strength. In the visual system, responses are poorly described by a count-weighted sum of inputs (Currier, Cosyne 2025). So a count is a <b>noisy, monotone proxy for maximum conductance</b>.</p>
+<p><b>What a count misses:</b> <i>p</i> and <i>q</i>; short-term facilitation and depression; dendritic attenuation and nonlinearity; receptor type and time constants (nicotinic vs muscarinic, GABA<sub>A</sub> vs GABA<sub>B</sub>); electrical synapses, which matter for the giant fibre (our <code>gfGap</code> scaffold stands in for one); volume transmission and neuromodulators; and plasticity, especially in the mushroom body.</p>
+<p><b>How reliable a count is.</b> Small counts are unreliable: detection errors, fragments and proofreading make 1–4-synapse edges inconsistent across hemispheres and animals. Cross-animal comparisons (Schlegel et al. 2024) find broad stereotypy at the <b>cell-type</b> level, with some variability in neuron numbers and connectivity. That defines the meaningful resolution of a weight: type-to-type totals are reproducible, while the exact split among individual neurons of a type is partly idiosyncratic to this animal.</p>
+<p><b>What a weight is <i>in this model</i>.</b> The browser model (<code>src/lifwasm.js</code> <code>writeGraph</code>) delivers, per edge:</p>
+<div class="eq">w_eff(i→j) = count(i→j) · [count ≥ minSyn=6] · wSyn · sign(i) · inhGain^[sign&lt;0] · inScale(j) · typeGain(i)</div>
+<p>Here <code>inScale(j)</code> is a size-dependent input normalisation (sizeAlpha), and <code>typeGain</code> holds fitted pathway gains. Each neuron is a conductance-based leaky integrate-and-fire unit. Behaviour is then read out from a few descending neurons, and <b>scaffold rules</b> (bout scheduler, CPG, avoidance, escape gating; see the scaffold ledger) turn the readout into movement. Two consequences follow:</p>
+<ol>
+  <li>A null must be defined on the quantities the model integrates: the <b>effective, thresholded</b> graph. Our current nulls were sampled on w ≥ 3, then gated at 6. Moving mass across the threshold changes effective degrees and strengths.</li>
+  <li>Much of spontaneous behaviour (when the fly walks, stops or grooms) is scheduled by rules shared by every brain. This is why the three brains "looked the same" on the Watch page. Brain-driven readouts such as loom escape, sugar feeding or the activity of specific circuits are where a weight null can show an effect.</li>
+</ol>
+
+<h2>2 · What shuffling means</h2>
+<p>A surrogate is a random draw from an <b>ensemble</b>: all networks that share a chosen set of properties <i>C</i> (degrees, strengths, signs, cell-type blocks…) and are otherwise as random as possible (maximum entropy). Comparing native with the ensemble tests one hypothesis: <i>"the observed behaviour is explained by C alone."</i> If native lies outside the null distribution, the information that native has beyond <i>C</i> matters. If it lies inside, <i>C</i> already explains the behaviour, at the resolution of that readout.</p>
+<p>Two classic failure modes:</p>
+<ul>
+  <li><b>Too-weak null.</b> If the null destroys a nuisance property that by itself changes the readout, the test rejects trivially. In cortex, apparent repeating "motifs" and "synfire songs" turned out to be reproduced by surrogates that preserved the coarse statistics of ongoing activity (Mokeichev et al. 2007). The counterpart here is our <b>harsh</b> shuffle. It changes per-neuron totals: the giant fibre's total input halves (36.2k → 18.6k), the network becomes hyperexcitable and the fly takes off spontaneously. That shows excitability matters. It does not show that the <i>native allocation</i> matters.</li>
+  <li><b>Constraints in the wrong currency.</b> If the null preserves totals the model doesn't integrate (pre-threshold counts), or at the wrong grouping (superclass instead of cell type), "preserved" does not mean preserved. Time-series surrogate theory makes the same point: generate <i>constrained realizations</i> that match exactly the statistics you mean to hold fixed (Schreiber 1998; Schreiber &amp; Schmitz 2000).</li>
+</ul>
+<p>There is also a sampling question. Edge-swap Markov chains must be run long enough to mix, and must sample the intended space (Fosdick et al. 2018 distinguish stub-labelled from vertex-labelled graph spaces). P-values from MCMC are valid under Besag &amp; Clifford (1989) when the chain is reversible and started from the data. Our sampler already does this.</p>
+
+<h2>3 · Case study: the loom escape under each brain</h2>
+<p>Headless runs, same scene, same noise seed (7), with a 700 ms looming disc launched from the front-left (<code>scripts/nulls_threat_check.mjs</code>). Rates are cell-type means over the loom. They are low because only the cells covering the disc respond.</p>
+<div class="tbl"><table>
+  <tr><th>brain</th><th>LPLC2 (Hz, pre → loom)</th><th>LC4</th><th>DNp02</th><th>giant fibre peak</th><th>escaped</th></tr>
+  <tr><td>native</td><td>1.7 → 0.9</td><td>6.7 → 7.6</td><td>4.0 → 13.6</td><td>47–76 Hz, bursts of 6–10 spikes / 50 ms</td><td>yes (11/15 ground trials, 6 seeds)</td></tr>
+  <tr><td>gentle (strength)</td><td>0 → 0</td><td>4.5 → 4.5</td><td>11.0 → 10.7</td><td>0 Hz</td><td>no (0/2)</td></tr>
+  <tr><td>harsh (histogram)</td><td colspan="3">hyperexcitable; flies spontaneously before the loom arrives</td><td>74–78 Hz</td><td>n/a (already flying)</td></tr>
+</table></div>
+<p>Synapse bookkeeping for the same pathway (LPLC2 + LC4 → DNp01/02/04):</p>
+<div class="tbl"><table>
+  <tr><th>brain</th><th>loom → escape-DN synapses</th><th>edges ≥ 6</th><th>GF total input</th><th>GF input from LPLC2/LC4</th></tr>
+  <tr><td>native</td><td>30,414</td><td>719</td><td>36,193</td><td>31.0%</td></tr>
+  <tr><td>gentle</td><td>29,417</td><td>678</td><td>36,193</td><td>30.8%</td></tr>
+  <tr><td>harsh</td><td>11,690</td><td>479</td><td>18,556</td><td>26.9%</td></tr>
+</table></div>
+<p><b>Reading.</b> The gentle shuffle kept the loom→GF totals almost exactly, yet the circuit failed one step upstream. LPLC2's loom tuning comes from <i>which</i> T4/T5 direction-selective inputs land on <i>which</i> dendritic arm. Superclass strata ("optic → optic") pool all of those types, so the shuffle scrambles the computation while keeping the totals. Any null that randomises within strata coarser than cell type will break such circuits. That is an answer to a fairly uninteresting question ("does wiring specificity below the superclass level matter?" – obviously yes). Single seed: a dose curve and more seeds are needed before this goes in a figure.</p>
+
+<h2>3b · A ladder of surrogates (concepts)</h2>
+<p>Ordered from least to most preserved structure. Each rung isolates one kind of information: native vs rung <i>k</i> asks whether what rung <i>k</i> randomises matters. <span class="tag now">current</span> marks what exists; <span class="tag rec">proposed</span> marks recommendations.</p>
+<div class="tbl"><table>
+  <tr><th>#</th><th>surrogate</th><th>keeps</th><th>randomises</th><th>question it answers</th><th>how</th></tr>
+  <tr><td>S0</td><td>Global weight permutation</td><td>topology, weight histogram</td><td>all weights, across everything</td><td>Does weight placement matter at all? (expected: trivially yes)</td><td>permute weights over edges</td></tr>
+  <tr><td>S1 <span class="tag now">current: harsh</span></td><td>Stratum permutation</td><td>topology, per-stratum weight histogram</td><td>weights within sign × superclass blocks; per-neuron totals change</td><td>Do neuron-level totals (excitability) matter?</td><td><code>histogram_shuffle</code></td></tr>
+  <tr><td>S2 <span class="tag now">current: gentle</span></td><td>Strength-preserving, coarse strata</td><td>topology, in/out strength by sign, block totals (602 strata)</td><td>which partner gets the mass, across cell types</td><td>Does allocation below the superclass level matter?</td><td>alternating-cycle MCMC (<code>StrengthSampler</code>); cf. Rubinov &amp; Sporns 2011; Milisav et al. 2025</td></tr>
+  <tr><td>S3 <span class="tag rec">proposed</span></td><td><b>Cell-type-pair-preserving</b></td><td>S2 + total synapses for every (pre type, post type) pair</td><td>how a type pair's synapses are split among the individual neurons</td><td>Does individual-neuron allocation matter <i>beyond the type-level wiring diagram</i>? This is the scientifically interesting rung.</td><td>same MCMC, strata = (sign, pre type, post type); report frozen fraction (type pairs with 1 edge cannot move)</td></tr>
+  <tr><td>S4 <span class="tag rec">proposed</span></td><td>Type-mean coarse-graining</td><td>type-pair totals; topology</td><td>replaces each edge by its type-pair mean (deterministic, integer-rounded to keep totals)</td><td>Same as S3, as a single deterministic "mean-field connectome"; cheap first look</td><td>groupby + largest-remainder rounding</td></tr>
+  <tr><td>S5 <span class="tag rec">proposed</span></td><td><b>Biological-variability</b></td><td>everything, up to measured noise</td><td>edge weights within the variation seen between hemispheres or animals for that type pair</td><td>Is behaviour robust to the differences real flies have? Native should sit <i>inside</i> this distribution; anything outside it is "not a plausible fly".</td><td>multiplicative noise per type pair with CV from left/right homologues (MaleCNS) and FlyWire vs MaleCNS; plus binomial thinning for detection errors</td></tr>
+  <tr><td>S6 <span class="tag rec">proposed</span></td><td>Constrained rewiring (topology null)</td><td>in/out degree, reciprocity, neuropil/type of partners; weights travel with edges</td><td>who connects to whom</td><td>Does the specific partner set matter, beyond degree and spatial overlap (Peters' rule)?</td><td>directed Maslov–Sneppen swaps restricted to the same neuropil and type pair; dk-series logic (Orsini et al. 2015)</td></tr>
+  <tr><td>S7</td><td>Maximum-entropy ensembles (canonical)</td><td>expected degrees and strengths</td><td>everything else, in expectation</td><td>Statistical tests of graph statistics (motifs, rich club)</td><td>enhanced configuration model (Mastrandrea et al. 2014). Constraints are soft, so individual samples violate them: fine for statistics, poor for simulation.</td></tr>
+  <tr><td>S8</td><td>Annealed constrained randomisation</td><td>any list of statistics you specify (strengths, per-neuron E/I ratio, spectral radius, effective edge count)</td><td>everything else</td><td>Lets you add model-relevant invariants that MCMC moves can't preserve exactly</td><td>simulated annealing on a cost function (Schreiber 1998; Milisav et al. 2025). Not uniform sampling, so p-values are approximate.</td></tr>
+</table></div>
+<p><b>Cross-cutting axes, applying to every rung:</b></p>
+<ul>
+  <li><b>Dose–response.</b> Report behaviour against the fraction of mass reallocated (or MCMC sweeps from native), not a single on/off draw. A smooth curve separates "fragile at any perturbation" from "robust until a threshold".</li>
+  <li><b>Gain matching.</b> Refit one global gain (wSyn) per null so that baseline population rate matches native, as in the cx-v2 benchmark. This separates <i>regime</i> effects (too much or too little activity) from <i>allocation</i> effects.</li>
+  <li><b>Controls.</b> Positive: targeted ablation of LPLC2→GF should abolish escape. Negative: native under different noise seeds, which is the run-to-run baseline already on page 3.</li>
+  <li><b>Replication.</b> Use B = 19 draws for screening and 99 for confirmation, with Besag–Clifford ranks and mixing diagnostics (split R̂), as in the existing pipeline.</li>
+</ul>
+
+<h2>4 · What the new sources add</h2>
+<div class="tbl"><table>
+  <tr><th>source</th><th>nulls / controls used</th><th>lesson for us</th></tr>
+  <tr><td>Shiu et al. 2024 (Nature; bioRxiv 2023.05.02.539144), the LIF whole-brain model ours descends from</td><td>Weights "shuffled randomly (while maintaining the global connectivity weight distribution)". Sugar→MN9 fired in 100% of native runs and 1 of 100 shuffled runs. Robustness: W<sub>syn</sub> ±30% kept 90–95% of 164 predictions; inhibitory:excitatory ratio ±50% kept 95–96%.</td><td>A global shuffle only proves the model uses weights at all (our <code>global</code>, S0). Their robustness tests are the <b>gain axis</b>: predictions survive global gain changes, so a null that changes only overall excitability should be gain-matched, not counted as "wiring matters".</td></tr>
+  <tr><td>Damicelli, Hilgetag &amp; Goulas 2022 (PLoS Comput Biol), connectomes as echo-state reservoirs</td><td><i>Bio (rank)</i>: empirical "who connects to whom" with weights placed in the empirical rank order. <i>Bio (no-rank)</i>: same mask, weights placed at random. <i>Random (density / k / full)</i>: random wiring. Up-scaled areas with <i>homogeneous</i> vs <i>heterogeneous</i> partition of inter-area weight.</td><td>Biological wiring matched random reservoirs on memory tasks "provided a minimum level of randomness and diversity of connections"; rank-ordered weights did worse and homogeneous partitions hurt. So heterogeneity is itself a variable: our <code>binary</code> (homogeneous everywhere) and <code>typemean</code> (homogeneous within each type pair) test exactly this, at neuron scale.</td></tr>
+  <tr><td>Jin, Zhu, Zhang &amp; Sui 2026 (arXiv 2602.17997, FlyGM), FlyWire as a graph controller trained to drive flybody in MuJoCo</td><td>Degree-preserving rewiring ("randomly shuffled edges while preserving each neuron's in-degree and out-degree"), Erdős–Rényi with matched counts, unweighted (all edges unit strength), shared and absent per-neuron descriptors, MLP, SNN and GNN baselines.</td><td>When the connectome is a <b>trained architecture</b>, "the topology itself drives most of the inductive bias"; specific wiring beat degree-preserving rewiring, and signed weights added "complementary information". Ours is the opposite regime, an <b>untrained</b> fixed-weight dynamical system, where weights carry function directly. Our <code>rewire</code> is their rewire made strength-exact; our <code>binary</code> is their "unweighted".</td></tr>
+  <tr><td>Lin et al. 2024 (Nature), network statistics of FlyWire</td><td>Configuration-model comparisons; reciprocity; rich club (≈30% of neurons); 2- and 3-node motif prevalence across species.</td><td>Reciprocity and triangle motifs are first-order features of the fly graph. A topology null that destroys them answers a different question from one that keeps them, which is why <code>rewire</code> and <code>rewirerecip</code> both exist.</td></tr>
+</table></div>
+<p class="hint">Your Connectome Computation Atlas site returned 401 (it needs a login), so it is not reflected here. Paste or export its text and I'll fold it in.</p>
+
+<h2>5 · Motifs, and why weights and motifs can't be shuffled independently</h2>
+<p>A <b>motif</b> is a small directed subgraph: a mutual dyad (a↔b), a feed-forward triangle (a→b, a→k→b), a 3-cycle and so on, 16 triad classes in all. Motif counts are compared with a null that keeps lower-order structure, in the dk-series ladder (Orsini et al. 2015): density → degrees → joint degrees → clustering. In cortex, reciprocal pairs and triangles are over-represented and reciprocal connections are stronger (Song et al. 2005). On our effective graph (w ≥ 6) the same coupling holds (table below): reciprocal edges carry about 1.5× the synapses of one-way edges, and weight rises with the number of triangles an edge closes. A weight shuffle that ignores motifs therefore also moves mass <i>off</i> loops and triangles. That is a second, hidden change on top of "allocation". The <code>motif</code> surrogate keeps synapse totals per motif class (reciprocal × triangle-count bin) inside each superclass block, so <i>native vs motif</i> isolates allocation, while <i>motif vs strength6</i> isolates the weight–motif coupling.</p>
+<p>For topology, <code>rewire</code> swaps partners between equal-weight edges of the same block (degrees, strengths and weight multisets exact) and destroys reciprocity and triangles. <code>rewirerecip</code> forbids moves that create or break a mutual pair, so the dyad census is exact and the effect of triangles and specific partners can be read off separately. Keeping the full triad census needs triangle-reversal moves; those are listed as future work.</p>
+
+<h2>6 · The implemented family</h2>
+<p>All new surrogates act on the effective graph: edges with w ≥ 6 move, and edges of 3–5 synapses (inert in the model) stay fixed. Each is a file in <code>public/data/nulls/</code>, selectable on the Watch page and in the arena with <code>?weights=&lt;name&gt;</code>. They are built by <code>scripts/09_export_surrogates.py</code> using <code>src/mcns_nulls/surrogates.py</code> (tests: <code>tests/test_surrogates.py</code>).</p>
+<div class="tbl"><table>
+  <tr><th>name</th><th>rung</th><th>keeps exactly</th><th>question</th></tr>
+  <tr><td><code>global</code></td><td>S0</td><td>topology, weight multiset</td><td>Does placement matter at all? (Shiu control)</td></tr>
+  <tr><td><code>binary</code></td><td>magnitude</td><td>effective wiring diagram, total mass</td><td>Do counts matter beyond who-connects-to-whom? (FlyGM "unweighted")</td></tr>
+  <tr><td><code>histogram</code> · <code>strength</code></td><td>S1 · S2 (v1)</td><td>as before; sampled on w ≥ 3, so effective strengths drift</td><td>kept for comparison with earlier results</td></tr>
+  <tr><td><code>strength6</code></td><td>S2 fixed</td><td>effective in/out strength by sign, superclass-block totals</td><td>Allocation below the superclass level?</td></tr>
+  <tr><td><code>motif</code></td><td>S2 + motif</td><td>strength6 + totals per motif class</td><td>Allocation beyond the weight–motif coupling?</td></tr>
+  <tr><td><code>typepair</code></td><td>S3</td><td>effective strengths + every (sign, pre type, post type) total</td><td>Individual-neuron allocation beyond the cell-type wiring diagram?</td></tr>
+  <tr><td><code>typemean</code></td><td>S4</td><td>type-pair totals (each edge = type-pair mean)</td><td>Is the type-level mean-field connectome enough? Is within-type heterogeneity needed?</td></tr>
+  <tr><td><code>variability</code></td><td>S5</td><td>within-type allocation; type-pair strengths jittered with σ from left/right homologues</td><td>Does behaviour survive the differences between real flies?</td></tr>
+  <tr><td><code>rewire</code></td><td>S6</td><td>degrees, strengths, weight multisets per block</td><td>Do specific partners matter? (motifs destroyed)</td></tr>
+  <tr><td><code>rewirerecip</code></td><td>S6 + dyads</td><td>rewire + mutual-dyad count</td><td>Do specific partners matter beyond reciprocity?</td></tr>
+</table></div>
+<h3>Measured invariants and motif census (loaded from <code>surrogates.json</code>)</h3>
+<div id="census" class="tbl"><p class="hint">loading…</p></div>
+<h3>Loom escape under each surrogate</h3>
+<div id="loom" class="tbl"><table>
+  <tr><th>brain</th><th>escapes (looms arriving on the ground)</th><th>time airborne in 8.5 s</th><th>giant fibre peak in loom</th><th>reading</th></tr>
+  <tr><td><code>native</code></td><td>5/5</td><td>46–48%</td><td>69–163 Hz</td><td>reference</td></tr>
+  <tr><td><code>variability</code></td><td>4/4</td><td>54–55%</td><td>81–142 Hz</td><td>a plausible other fly escapes like native: behaviour is robust to left/right-sized differences</td></tr>
+  <tr><td><code>motif</code></td><td>4/6</td><td>19–25%</td><td>0–142 Hz</td><td>keeping the weight–motif coupling restores much of the loom response that strength6 loses</td></tr>
+  <tr><td><code>strength6</code></td><td>1/6</td><td>0–7%</td><td>0–45 Hz</td><td>loom pathway mostly silent, fly hypo-active (the v1 gentle-shuffle failure persists on the effective graph)</td></tr>
+  <tr><td><code>typepair</code></td><td>1/5</td><td>0–35%</td><td>0–58 Hz</td><td>type-level totals are <b>not</b> enough</td></tr>
+  <tr><td><code>typemean</code></td><td>1/6</td><td>0–19%</td><td>0–138 Hz</td><td>the type-average brain loses the loom response too</td></tr>
+  <tr><td><code>global</code> · <code>binary</code></td><td>3/3 · 1/1</td><td>64–78%</td><td>150–185 Hz (saturated)</td><td>hyperexcitable regime: flies off without a stimulus; uninterpretable without gain matching</td></tr>
+  <tr><td><code>rewire</code> · <code>rewirerecip</code></td><td>1/1 · 3/3</td><td>71–73%</td><td>48–77 Hz (tonic)</td><td>also hyperexcitable; few ground trials</td></tr>
+</table></div>
+<p>Headless, <code>scripts/nulls_threat_check.mjs</code>, seeds 7 and 1, looms at 2.0, 4.5 and 7.0 s, one surrogate draw each. Small numbers: treat as a screen, not a result.</p>
+<p><b>The most informative pattern:</b> <code>typepair</code> and <code>typemean</code> keep every cell-type-to-cell-type total, yet lose the escape. In the optic lobe, the "type" is not the computational unit. T4/T5, LPLC2 and LC4 are columnar or retinotopic: <i>which</i> T4 cell (which visual column) feeds <i>which</i> LPLC2 cell is the computation, and that is exactly the within-type allocation these rungs randomise. So the type-pair rung should be refined with <b>space</b>: stratify by (type pair × retinotopic position, or presynaptic-to-postsynaptic soma distance bin). That turns the S3 question into "does allocation matter beyond type <i>and</i> topography?". This matches the dk-series lesson: specify the constraints at the resolution where the structure actually lives.</p>
+<p class="hint">Not yet included: S7 (canonical max-entropy ensembles, which suit graph statistics more than simulation) and S8 (annealed constrained randomisation). Still needed: a dose–response axis, gain matching and B ≥ 19 draws per rung.</p>
+
+<h2>7 · Design rules for this project</h2>
+<ol>
+  <li><b>Sample on the effective graph</b> (now done for every v2 surrogate). Under v1, effective in-strength drifted by a median of 3.9% (90th percentile 12%).</li>
+  <li><b>Respect Dale's law.</b> Sign is per neuron, and every stratum includes the presynaptic sign.</li>
+  <li><b>Choose strata at the resolution of your claim.</b> The interesting comparisons are typepair, variability and motif; global, binary, histogram and strength6 are sanity rungs.</li>
+  <li><b>Separate regime from allocation.</b> Gain-match (Shiu-style W<sub>syn</sub> refit) before calling a difference "wiring".</li>
+  <li><b>Choose brain-driven readouts.</b> Loom escape, sugar → MN9, odour → KC sparseness, CX heading. Not bout timing, which scaffold rules generate.</li>
+  <li><b>Report the frozen set.</b> Type pairs with a single edge cannot move under typepair; the fraction moved is in the table above.</li>
+</ol>
+
+<h2>8 · Next steps (for your review)</h2>
+<ol>
+  <li>Loom, sugar and odour assays: 10 seeds × 3 stimuli per surrogate, B = 19 draws for MCMC rungs, gain-matched, plus an LPLC2→GF ablation as positive control.</li>
+  <li><b>Spatial type-pair rung</b> (type pair × retinotopic column / soma-distance bin), the refinement the loom screen points to.</li>
+  <li>Gain-matched versions of global, binary and rewire, so that their hyperexcitability doesn't mask the allocation question.</li>
+  <li>Dose–response for typepair and motif (0.1, 1, 4, 16 sweeps).</li>
+  <li>Triad-preserving rewiring (triangle reversals plus a neuropil mask) and S8 annealing with a spectral-radius term.</li>
+  <li>Mixing diagnostics (split R̂) for the type-pair and motif chains at 16 vs 64 sweeps.</li>
+</ol>
+<p class="hint">Open questions: (a) Is the headline claim S3 ("allocation beats the type-level diagram") or S5 ("native beats plausible flies")? (b) Should gain matching be part of every null? (c) Restrict confirmatory tests to sub-circuits (loom, CX) to get mixing on bigger strata?</p>
+
+<script type="module">
+// Fills the invariants/motif table from the exported summary, so the page always matches the files.
+const el = document.getElementById('census');
+const pc = (x) => (x == null ? '–' : `${(100 * x).toFixed(1)}%`), k = (x) => (x == null ? '–' : Number(x).toLocaleString());
+fetch('data/nulls/surrogates.json').then((r) => r.json()).then((S) => {
+  const order = ['native', 'global', 'binary', 'strength6', 'motif', 'typepair', 'typemean', 'variability', 'rewire', 'rewirerecip'];
+  const rows = order.filter((c) => S.census[c]).map((c) => {
+    const m = S.census[c], v = S.conditions[c]?.invariants || {};
+    return `<tr><td><code>${c}</code></td><td>${pc(v.edges_weight_changed_frac)} / ${pc(v.edges_rewired_frac)}</td><td>${pc(v.in_strength_rel_err_p50)} · ${pc(v.in_strength_rel_err_p90)}</td><td>${pc(v.type_pair_total_max_rel_err)}</td><td>${k(m.mutual_dyads)}</td><td>${k(m.ff_triangles)}</td><td>${m.mean_w_reciprocal.toFixed(1)} / ${m.mean_w_nonreciprocal.toFixed(1)}</td><td>${m.w_ff_corr.toFixed(2)}</td></tr>`;
+  }).join('');
+  el.innerHTML = `<table><tr><th>condition</th><th>edges reweighted / rewired</th><th>effective in-strength change (median · p90)</th><th>worst type-pair total change</th><th>mutual dyads</th><th>feed-forward triangles</th><th>mean w reciprocal / one-way</th><th>corr(log w, log 1+triangles)</th></tr>${rows}</table>
+  <p class="hint">Effective graph: w ≥ ${S.min_effective}. Strata: ${Object.entries(S.strata).map(([a, b]) => `${a.replace(/_/g, ' ')} ${b.toLocaleString()}`).join(', ')}. MCMC ${S.sweeps} sweeps, rewiring ${S.rewire_sweeps} sweeps, seed ${S.seed}.${S.conditions.variability ? ` Variability σ = ${S.conditions.variability.sigma.toFixed(3)} (log units) from ${S.conditions.variability.homologue_pairs} left/right type pairs.` : ''}</p>`;
+}).catch((e) => { el.innerHTML = `<p class="warn">Could not load surrogates.json (${e.message}).</p>`; });
+</script>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>Berg S. et al. (2025) Sexual dimorphism in the complete connectome of the <i>Drosophila</i> male central nervous system. bioRxiv 10.1101/2025.10.09.680999. <a href="https://male-cns.janelia.org">male-cns.janelia.org</a></li>
+  <li>Schlegel P. et al. (2024) Whole-brain annotation and multi-connectome cell typing of <i>Drosophila</i>. Nature 634:139–152.</li>
+  <li>Eckstein N. et al. (2024) Neurotransmitter classification from electron microscopy images at synaptic sites in <i>Drosophila melanogaster</i>. Cell 187.</li>
+  <li>Liu T.X., Davoudian P.A., Lizbinski K.M., Jeanne J.M. (2022) Connectomic features underlying diverse synaptic connection strengths and subcellular computation. Curr Biol 32. (<a href="https://www.biorxiv.org/content/10.1101/2021.08.19.456845v1">preprint</a>)</li>
+  <li>Shiu P.K. et al. (2024) A <i>Drosophila</i> computational brain model reveals sensorimotor processing. Nature 634.</li>
+  <li>Lappalainen J.K. et al. (2024) Connectome-constrained networks predict neural activity across the fly visual system. Nature 634.</li>
+  <li>Maslov S., Sneppen K. (2002) Specificity and stability in topology of protein networks. Science 296:910–913.</li>
+  <li>Rubinov M., Sporns O. (2011) Weight-conserving characterization of complex functional brain networks. NeuroImage 56:2068–2079.</li>
+  <li>Milisav F., Bazinet V., Betzel R.F., Misic B. (2025) A simulated annealing algorithm for randomizing weighted networks. Nat Comput Sci. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11774763/">PMC11774763</a></li>
+  <li>Mastrandrea R., Squartini T., Fagiolo G., Garlaschelli D. (2014) Enhanced reconstruction of weighted networks from strengths and degrees. New J Phys 16:043022.</li>
+  <li>Orsini C. et al. (2015) Quantifying randomness in real networks. Nat Commun 6:8627.</li>
+  <li>Fosdick B.K., Larremore D.B., Nishimura J., Ugander J. (2018) Configuring random graph models with fixed degree sequences. SIAM Rev 60:315–355.</li>
+  <li>Besag J., Clifford P. (1989) Generalized Monte Carlo significance tests. Biometrika 76:633–642.</li>
+  <li>Schreiber T. (1998) Constrained randomization of time series data. Phys Rev Lett 80:2105. · Schreiber T., Schmitz A. (2000) Surrogate time series. Physica D 142:346–382.</li>
+  <li>Ikegaya Y. et al. (2004) Synfire chains and cortical songs. Science 304:559–564. · Mokeichev A. et al. (2007) Stochastic emergence of repeating cortical motifs in spontaneous membrane potential fluctuations in vivo. Neuron 53:413–425.</li>
+  <li>Damicelli F., Hilgetag C.C., Goulas A. (2022) Brain connectivity meets reservoir computing. PLoS Comput Biol 18:e1010639.</li>
+  <li>Jin Z., Zhu Y., Zhang C., Sui Y. (2026) Whole-brain connectomic graph model enables whole-body locomotion control in fruit fly. arXiv:2602.17997.</li>
+  <li>Lin A. et al. (2024) Network statistics of the whole-brain connectome of <i>Drosophila</i>. Nature 634.</li>
+  <li>Song S., Sjöström P.J., Reigl M., Nelson S., Chklovskii D.B. (2005) Highly nonrandom features of synaptic connectivity in local cortical circuits. PLoS Biol 3:e68.</li>
+  <li>von Reyn C.R. et al. (2014) A spike-timing mechanism for action selection. Nat Neurosci 17:962–970. (giant fibre vs non-GF escape)</li>
+</ol>
+</article></main>
+</body>
+</html>

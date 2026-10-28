@@ -1,0 +1,302 @@
+{
+ "source": "graph_w3.bin (MaleCNS v1.0, w>=3); surrogates act on w>=6 (minSyn)",
+ "min_effective": 6,
+ "seed": 11,
+ "sweeps": 16,
+ "rewire_sweeps": 8,
+ "strata": {
+  "superclass_block": 602,
+  "type_pair": 1616919,
+  "motif_class_block": 2294
+ },
+ "census": {
+  "native": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 22.853375588726188,
+   "mean_w_nonreciprocal": 15.417071106982917,
+   "mass_on_triangle_edges": 0.8828885132668196,
+   "w_ff_corr": 0.3605574658980158
+  },
+  "global": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 16.53831838852888,
+   "mean_w_nonreciprocal": 16.490604846667246,
+   "mass_on_triangle_edges": 0.8133279112225612,
+   "w_ff_corr": 0.0009711076015005525
+  },
+  "binary": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 16.0,
+   "mean_w_nonreciprocal": 16.0,
+   "mass_on_triangle_edges": 0.8131154436142313,
+   "w_ff_corr": -2.507400864926758e-15
+  },
+  "typemean": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 21.344413436133767,
+   "mean_w_nonreciprocal": 15.673588464048827,
+   "mass_on_triangle_edges": 0.874654771603681,
+   "w_ff_corr": 0.37118024268532035
+  },
+  "variability": {
+   "effective_edges": 4632290,
+   "mutual_dyads": 321128,
+   "ff_triangles": 23475560,
+   "mean_w_reciprocal": 24.596791622032335,
+   "mean_w_nonreciprocal": 16.60369485573306,
+   "mass_on_triangle_edges": 0.8644660414555878,
+   "w_ff_corr": 0.3484292905455861
+  },
+  "strength6": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 21.863126313442216,
+   "mean_w_nonreciprocal": 15.58540940923647,
+   "mass_on_triangle_edges": 0.879754271069744,
+   "w_ff_corr": 0.3329436001984093
+  },
+  "typepair": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 22.29336234449858,
+   "mean_w_nonreciprocal": 15.512271054234326,
+   "mass_on_triangle_edges": 0.8816125017185616,
+   "w_ff_corr": 0.3364478863342855
+  },
+  "motif": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 28092443,
+   "mean_w_reciprocal": 22.853375588726188,
+   "mean_w_nonreciprocal": 15.417071106982917,
+   "mass_on_triangle_edges": 0.8828885132668196,
+   "w_ff_corr": 0.34242893427886845
+  },
+  "rewire": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 18790,
+   "ff_triangles": 3385412,
+   "mean_w_reciprocal": 28.211090710731487,
+   "mean_w_nonreciprocal": 16.4104554481456,
+   "mass_on_triangle_edges": 0.37355489811576376,
+   "w_ff_corr": 0.20589622847976463
+  },
+  "rewirerecip": {
+   "effective_edges": 5092668,
+   "mutual_dyads": 369972,
+   "ff_triangles": 6370114,
+   "mean_w_reciprocal": 22.853375588726188,
+   "mean_w_nonreciprocal": 15.417071106982917,
+   "mass_on_triangle_edges": 0.4374781062301336,
+   "w_ff_corr": 0.2506734096293236
+  }
+ },
+ "conditions": {
+  "global": {
+   "question": "S0 (Shiu et al. 2024 control): does weight placement matter at all?",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.3497942386831276,
+    "out_strength_rel_err_p90": 1.0218978102189782,
+    "in_strength_rel_err_p50": 0.3804670527035565,
+    "in_strength_rel_err_p90": 1.0961538461538463,
+    "edges_weight_changed_frac": 0.9284722664033862,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 13.529411764705882,
+    "type_pair_total_max_rel_err": 373.6666666666667,
+    "motif_class_block_total_max_rel_err": 13.529411764705882
+   }
+  },
+  "binary": {
+   "question": "Magnitudes (FlyGM 'unweighted'): do synapse counts matter beyond the effective wiring diagram?",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.37602228412256267,
+    "out_strength_rel_err_p90": 0.7967914438502673,
+    "in_strength_rel_err_p50": 0.3786407766990291,
+    "in_strength_rel_err_p90": 0.8461538461538461,
+    "edges_weight_changed_frac": 0.976303776330992,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 1.6666666666666667,
+    "type_pair_total_max_rel_err": 1.6666666666666667,
+    "motif_class_block_total_max_rel_err": 1.6666666666666667
+   }
+  },
+  "typemean": {
+   "question": "S4: the type-level mean-field connectome (deterministic).",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.07861635220125786,
+    "out_strength_rel_err_p90": 0.2336448598130841,
+    "in_strength_rel_err_p50": 0.08947368421052632,
+    "in_strength_rel_err_p90": 0.25896751435123644,
+    "edges_weight_changed_frac": 0.836708577900621,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 2.109375,
+    "type_pair_total_max_rel_err": 0.0,
+    "motif_class_block_total_max_rel_err": 3.930817610062893
+   }
+  },
+  "variability": {
+   "question": "S5: a plausible other fly, type-pair strengths jittered by the measured left/right spread.",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 4632290,
+    "out_strength_rel_err_p50": 0.06086956521739131,
+    "out_strength_rel_err_p90": 0.1744186046511628,
+    "in_strength_rel_err_p50": 0.08955223880597014,
+    "in_strength_rel_err_p90": 0.2543859649122807,
+    "edges_weight_changed_frac": 0.8257306386357799,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 1.0,
+    "type_pair_total_max_rel_err": 1.7619047619047619,
+    "motif_class_block_total_max_rel_err": 1.0
+   },
+   "sigma": 0.21848956532512967,
+   "homologue_pairs": 60638
+  },
+  "strength6": {
+   "question": "S2 on the effective graph: does allocation below the superclass level matter, with every neuron's effective in/out strength by sign exact?",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.0,
+    "out_strength_rel_err_p90": 0.0,
+    "in_strength_rel_err_p50": 0.0,
+    "in_strength_rel_err_p90": 0.0,
+    "edges_weight_changed_frac": 0.7809315274429828,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 0.0,
+    "type_pair_total_max_rel_err": 42.5,
+    "motif_class_block_total_max_rel_err": 1.7857142857142858
+   },
+   "moves": {
+    "frozen_pick": 461,
+    "c4_moved": 4910107,
+    "c6_moved": 703079,
+    "c8_moved": 180073,
+    "c10_moved": 62557,
+    "c12_moved": 25645,
+    "c14_moved": 12549,
+    "c16_moved": 5448
+   }
+  },
+  "typepair": {
+   "question": "S3: does individual-neuron allocation matter beyond the cell-type wiring diagram?",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.0,
+    "out_strength_rel_err_p90": 0.0,
+    "in_strength_rel_err_p50": 0.0,
+    "in_strength_rel_err_p90": 0.0,
+    "edges_weight_changed_frac": 0.30201909882992567,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 0.0001795213394181619,
+    "type_pair_total_max_rel_err": 0.0,
+    "motif_class_block_total_max_rel_err": 4.056603773584905
+   },
+   "moves": {
+    "frozen_pick": 473,
+    "c4_moved": 3490446,
+    "c6_moved": 237491,
+    "c8_moved": 39597,
+    "c10_moved": 8894,
+    "c12_moved": 2554,
+    "c14_moved": 852,
+    "c16_moved": 296
+   }
+  },
+  "motif": {
+   "question": "Weight-motif coupling: S2 plus totals per motif class (reciprocal x feed-forward-triangle bin). Native vs this asks whether allocation matters beyond how strongly reciprocal and triangle-embedded edges are weighted.",
+   "topology": false,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.0,
+    "out_strength_rel_err_p90": 0.0,
+    "in_strength_rel_err_p50": 0.0,
+    "in_strength_rel_err_p90": 0.0,
+    "edges_weight_changed_frac": 0.5749330213554075,
+    "edges_rewired_frac": 0.0,
+    "superclass_block_total_max_rel_err": 0.0,
+    "type_pair_total_max_rel_err": 40.42857142857143,
+    "motif_class_block_total_max_rel_err": 0.0
+   },
+   "moves": {
+    "frozen_pick": 465,
+    "c4_moved": 3596513,
+    "c6_moved": 465474,
+    "c8_moved": 114742,
+    "c10_moved": 38997,
+    "c12_moved": 16059,
+    "c14_moved": 7848,
+    "c16_moved": 3589
+   }
+  },
+  "rewire": {
+   "question": "Topology (FlyGM degree-preserving rewiring, strength-exact): does who-connects-to-whom matter? Destroys reciprocity and triangles.",
+   "topology": true,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.0,
+    "out_strength_rel_err_p90": 0.0,
+    "in_strength_rel_err_p50": 0.0,
+    "in_strength_rel_err_p90": 0.0,
+    "edges_weight_changed_frac": 0.0,
+    "edges_rewired_frac": 0.9931597740123644,
+    "superclass_block_total_max_rel_err": 0.0,
+    "type_pair_total_max_rel_err": 0.0,
+    "motif_class_block_total_max_rel_err": 0.0
+   },
+   "moves": {
+    "tried": 40741344,
+    "group_singleton": 67234,
+    "swapped": 38905192
+   }
+  },
+  "rewirerecip": {
+   "question": "Topology, motif-aware: as rewire but the dyad census (mutual pairs) is kept exactly.",
+   "topology": true,
+   "invariants": {
+    "effective_edges_native": 5092668,
+    "effective_edges_null": 5092668,
+    "out_strength_rel_err_p50": 0.0,
+    "out_strength_rel_err_p90": 0.0,
+    "in_strength_rel_err_p50": 0.0,
+    "in_strength_rel_err_p90": 0.0,
+    "edges_weight_changed_frac": 0.0,
+    "edges_rewired_frac": 0.8489440112726767,
+    "superclass_block_total_max_rel_err": 0.0,
+    "type_pair_total_max_rel_err": 0.0,
+    "motif_class_block_total_max_rel_err": 0.0
+   },
+   "moves": {
+    "tried": 40741344,
+    "skipped_reciprocal": 0,
+    "swapped": 38852582
+   }
+  }
+ },
+ "seconds": 355.9
+}
