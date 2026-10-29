@@ -9,9 +9,11 @@ results/nulls/
 ruvector.db
 agentdb.rvf*
 *.log
+data/
 
 # large regenerable outputs (see docs/HANDOFF.md "Regenerate data")
 results/**/*.npz
 site/body/flysuite/walking.hdf5
 site/public/data/nulls/*.u16
 site/public/data/nulls/*.dst.u32
+

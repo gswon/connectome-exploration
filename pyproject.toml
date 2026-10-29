@@ -3,7 +3,7 @@ name = "mcns-nulls"
 version = "0.1.0"
 description = "Constrained weight/topology null models for the MaleCNS v1.0 connectome"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0", "pandas>=2.2", "pyarrow>=15", "scipy>=1.13", "numba>=0.60"]
+dependencies = ["numpy>=2.0", "pandas>=2.2", "pyarrow>=15", "scipy>=1.13", "numba>=0.60", "torch>=2.2", "neurogym"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

@@ -23,14 +23,44 @@ Purpose: let a fresh Claude Code session on a VM pick up exactly where the Mac s
 ## 3. Setup on the VM
 ```sh
 # python pipeline
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e '.[dev]' numba
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e '.[dev]'
 .venv/bin/python -m pytest -q tests          # 22 tests should pass
 # site
 cd site && npm ci && npm run build && npx vite preview --port 4173
 node scripts/nulls_smoke.mjs http://localhost:4173/   # all checks pass
 ```
-Inputs that live outside this repo (copy from the Mac, `scp`): `../data/` (MaleCNS tables used by
-`src/mcns_nulls/graph.py`, see `config/default.json`), `../repos/flybody` (optional).
+### Data layout (VM, since the 2026-10-28 import)
+The MaleCNS tables now live **inside** the repo at `data/` (git-ignored), not at `../data/` as on the Mac.
+`config/default.json` paths are relative to the repo root (`PROJECT` in `src/mcns_nulls/graph.py`):
+
+| path | used by |
+|---|---|
+| `data/processed/traced-edges.parquet` | `graph.py` (`edges`) |
+| `data/raw/body-annotations.feather` | `graph.py` (`annotations`) |
+| `data/raw/body-neurotransmitters.feather` | `graph.py` (`neurotransmitters`) |
+| `data/raw/connectome-weights.feather` | `site/scripts/prep_graph.py` (full flat connectome) |
+| `site/data/raw/*-male-cns-v1.0*.feather` | symlinks into `data/raw/` under the long names the `site/scripts/prep_*` scripts expect |
+
+Verified: the three pipeline inputs hash-match the Mac `results/graph-manifest.json`, and `load_graph`
+returns 165,122 neurons / 25,563,197 edges / 124,025,046 synapses as recorded there.
+
+`results/graph-audit.json` (prior FlyWire audit) arrived a little after the rest of `data/` (the import
+was still trickling in); `01_pin_graph.py` now tolerates it being absent (`matches_prior_audit: null`
+instead of failing) but it is present here, so re-pinning gives the real cross-check again (`true`,
+same `source_sha256` as the Mac manifest) — committed `results/graph-manifest.json` reflects that re-run.
+Still absent: the raw neuroglancer skeleton set (`data/raw/skeletons/`, only 2 `.swc` files came
+over) — `public/data/skeletons.flys` is already built, so only `prep_skel_tree.mjs` is blocked.
+`../repos/flybody` (optional) was not imported. `data/reference/` (fig_*.csv, parquet traces) came
+over but no current script reads it.
+
+Also fixed: `pyproject.toml` was missing `torch` and `neurogym`, both imported at module scope by
+`src/mcns_nulls/bench.py` — only worked on the Mac because they'd been installed ad hoc into that venv.
+Both are now declared deps; `uv pip install -e '.[dev]'` alone is enough (dropped the old `numba` extra
+arg, which was already a core dependency).
+
+VM gaps: no `node`/`npm` (site build/preview and all `site/scripts/*.mjs` blocked) and **no GPU**
+(`nvidia-smi` absent), which the section-7 plan assumes. `bench.py` only selects `mps` or `cpu` — will
+fall back to `cpu` here, untested at full 165k-neuron scale.
 
 ## 4. Regenerate data (git-ignored large files)
 | file(s) | regenerate with | time |

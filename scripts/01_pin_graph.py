@@ -1,6 +1,10 @@
 """Pin inputs (hashes, counts) and summarize sign/block composition of the Traced cohort graph.
 
-Writes results/graph-manifest.json. Read-only with respect to ../data.
+Writes results/graph-manifest.json. Read-only with respect to data/.
+
+The cross-check against the prior FlyWire audit needs config paths.prior_graph_audit
+(results/graph-audit.json), which lives outside this repo. If it is absent the manifest
+records the cross-check as null instead of failing.
 """
 import json
 import sys
@@ -16,7 +20,8 @@ def main(config_path=None):
     cfg = load_config(config_path)
     t0 = time.time()
     g = load_graph(cfg)
-    prior = json.loads(resolve(cfg, "prior_graph_audit").read_text())
+    audit = resolve(cfg, "prior_graph_audit")
+    prior = json.loads(audit.read_text()) if audit.exists() else None
 
     n_sign = len(g.sign_names)
     sign_src = g.node_sign[g.src]
@@ -32,14 +37,16 @@ def main(config_path=None):
         "cohort": cfg["cohort"],
         "inputs": {k: {"path": str(resolve(cfg, k)), "sha256": sha256(resolve(cfg, k))}
                    for k in ["edges", "annotations", "neurotransmitters"]},
-        "raw_edges_sha256_from_prior_audit": prior["source_sha256"],
+        "raw_edges_sha256_from_prior_audit": prior["source_sha256"] if prior else None,
         "neurons": g.n_nodes,
         "edges": g.n_edges,
         "synapses": int(g.weight.sum()),
         "autapses": int((g.src == g.dst).sum()),
         "matches_prior_audit": {"neurons": g.n_nodes == prior["neuron_count"],
                                 "edges": g.n_edges == prior["retained_rows"],
-                                "synapses": int(g.weight.sum()) == prior["retained_synapses"]},
+                                "synapses": int(g.weight.sum()) == prior["retained_synapses"]}
+        if prior else None,
+        "prior_audit_path": str(audit) if prior else f"absent: {audit}",
         "weight_quantiles": dict(zip(["p50", "p90", "p99", "max"],
                                      np.quantile(g.weight, [0.5, 0.9, 0.99, 1.0]).tolist())),
         "frac_edges_weight_1": float((g.weight == 1).mean()),

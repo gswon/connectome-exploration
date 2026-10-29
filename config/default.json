@@ -2,10 +2,10 @@
   "dataset": "male-cns:v1.0",
   "cohort": "both endpoints have status == Traced (inherited from ../analysis/audit_graph.py)",
   "paths": {
-    "edges": "../data/processed/traced-edges.parquet",
-    "annotations": "../data/raw/body-annotations.feather",
-    "neurotransmitters": "../data/raw/body-neurotransmitters.feather",
-    "prior_graph_audit": "../results/graph-audit.json"
+    "edges": "data/processed/traced-edges.parquet",
+    "annotations": "data/raw/body-annotations.feather",
+    "neurotransmitters": "data/raw/body-neurotransmitters.feather",
+    "prior_graph_audit": "results/graph-audit.json"
   },
   "nt_column": "consensus_nt",
   "sign_map": {
