@@ -1,0 +1,12 @@
+{
+  "env": "neurogym:PerceptualDecisionMaking-v0",
+  "episodes": 400,
+  "use_cx_circuit": true,
+  "k_steps": 10,
+  "seed": 0,
+  "max_steps": 60,
+  "mean_return_all": 0.8,
+  "mean_return_last_fifth": 0.7875,
+  "total_seconds": 1514.6350536346436,
+  "log_csv": "results/online_rl/pdm_cx_400ep/log.csv"
+}

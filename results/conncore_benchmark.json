@@ -1,0 +1,87 @@
+{
+  "machine": "CPU-only VM: 1 vCPU, 5.8 GiB RAM, aarch64, no GPU (see docs/HANDOFF.md)",
+  "correctness_scale": [
+    {
+      "K": 10,
+      "n_nodes": 40,
+      "n_edges_stored": 187,
+      "n_edges_effective": 187,
+      "forward_only": {
+        "compile_s": 0.3337,
+        "steady_s": 0.0002,
+        "ms_per_env_step": 0.023
+      },
+      "forward_and_backward": {
+        "compile_s": 0.7969,
+        "steady_s": 0.0001,
+        "ms_per_env_step": 0.013
+      },
+      "projected_1e6_env_steps": {
+        "seconds": 12.9,
+        "hours": 0.0
+      }
+    },
+    {
+      "K": 20,
+      "n_nodes": 40,
+      "n_edges_stored": 187,
+      "n_edges_effective": 187,
+      "forward_only": {
+        "compile_s": 0.3078,
+        "steady_s": 0.0002,
+        "ms_per_env_step": 0.01
+      },
+      "forward_and_backward": {
+        "compile_s": 0.7714,
+        "steady_s": 0.0002,
+        "ms_per_env_step": 0.01
+      },
+      "projected_1e6_env_steps": {
+        "seconds": 10.4,
+        "hours": 0.0
+      }
+    }
+  ],
+  "subcircuit_scale": [
+    {
+      "K": 10,
+      "n_nodes": 61852,
+      "n_edges_stored": 4950490,
+      "n_edges_effective": 2591981,
+      "forward_only": {
+        "compile_s": 2.5364,
+        "steady_s": 0.1482,
+        "ms_per_env_step": 14.818
+      },
+      "forward_and_backward": {
+        "compile_s": 4.0723,
+        "steady_s": 0.6095,
+        "ms_per_env_step": 60.954
+      },
+      "projected_1e6_env_steps": {
+        "seconds": 60953.6,
+        "hours": 16.93
+      }
+    },
+    {
+      "K": 20,
+      "n_nodes": 61852,
+      "n_edges_stored": 4950490,
+      "n_edges_effective": 2591981,
+      "forward_only": {
+        "compile_s": 2.8856,
+        "steady_s": 0.3235,
+        "ms_per_env_step": 16.176
+      },
+      "forward_and_backward": {
+        "compile_s": 4.6489,
+        "steady_s": 1.297,
+        "ms_per_env_step": 64.85
+      },
+      "projected_1e6_env_steps": {
+        "seconds": 64849.8,
+        "hours": 18.01
+      }
+    }
+  ]
+}

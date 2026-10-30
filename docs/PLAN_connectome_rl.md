@@ -117,3 +117,81 @@ Mac has 28 GB free and no CUDA; whole matrix = 8 actors × 8 seeds × 4 envs × 
 - OGBench MLP baseline on antmaze-medium-navigate reproduces published success within CI (pipeline sanity).
 - Pilot: native connectome actor, 1 seed, 200k steps, success > 0.
 - Full: learning curves + zero-shot success table; k-shot curves; site page summarising results.
+
+## 2026-10-30 update: R5 (e-prop) promoted to primary arm; eval tiers added below OGBench
+
+Context: `results/conncore_benchmark.json` (Stage 1 benchmark, this VM: 1 vCPU, 5.8 GiB RAM, no GPU)
+measured full BPTT-through-the-connectome (what R1's "actor-critic + BPTT" actually costs, since
+OGBench's own reference agents -- GCIVL/GCIQL/HIQL/CRL, now vendored at `third_party/ogbench-impls/` --
+are themselves one-step-TD, offline, i.i.d.-minibatch, never touching the env during training,
+confirmed by reading `main.py`'s loop) at ~17-18 CPU-hours per 1,000,000 steps for one actor/seed/env.
+That's the expensive, least Sutton-&-Barto-aligned path.
+
+**R5 (e-prop) is now the primary training arm**, not one ablation among several: online, step-by-step,
+eligibility-trace-based (Ch. 12-13), no BPTT. R3/R3b (three-factor Hebbian, DAN-gated vs.
+external-RPE-gated) remain a close biological variant worth comparing -- R3b's "M = external
+reward-prediction error" *is* the TD error. **R1 (offline BPTT) is demoted to a GPU-gated stretch goal**,
+revisit only if a GPU becomes available; it's not wrong, just the expensive path this VM already measured.
+
+**Eval tiers**, cheapest/most-grounding first, replacing a single OGBench commitment (OGBench itself
+stays as the already-benchmarked, GPU-gated stretch goal, not the near-term training target):
+1. Correctness floor (no connectome, no env): `tests/test_eligibility.py`, TD(lambda) validated against
+   the book's own 19-state random walk.
+2. NeuroGym (`src/mcns_nulls/gym_adapter.py` + `online_rl.py`), on the existing CX circuit
+   (`networks.load_net("circuit:CX", cfg)`, 2,950 neurons) -- `PerceptualDecisionMaking-v0` is the one
+   task already proven to carry signal on this circuit (`config/benchmark_v2.json`'s gate).
+3. Plain Farama Gymnasium classic-control tasks (`CartPole-v1`, `MountainCarContinuous-v0`) through the
+   *same* adapter -- both literally Sutton & Barto's own worked examples.
+4. VizDoom (`vizdoom:VizdoomBasic-v1`, headless via `SDL_VIDEODRIVER=dummy`, no X11 needed -- confirmed
+   working on this VM, aarch64 wheel available, no source build) through the same adapter, as the
+   highest-compute/"funky" tier.
+
+**Logging + visualization**: `scripts/12_online_rl.py` writes a per-episode CSV
+(`results/online_rl/<run-name>/log.csv`: episode, steps, return, mean |TD error|, gain mean/min/max/std,
+wall-clock) plus a `summary.json`, every run, by default -- not just stdout. `scripts/13_plot_online_rl.py`
+turns that CSV into `training_curves.png` (return, TD-error magnitude, gain distribution over episodes,
+one y-scale each, never combined on a dual axis). Committed PNGs render inline in GitHub's file/PR view
+with no server needed, which is why that's the format here rather than an interactive web page.
+
+Still not built: dm_control, bsuite/Gymnax, Brax/JaxGCRL, R3/R3b/R4 plasticity variants, OGBench-scale
+training -- documented next rungs, not re-opened unless asked.
+
+**Real bug found and fixed via the first full `pdm_cx_400ep` run**: `online_rl.build_cx_actor`'s original
+defaults (16 random input/output neurons out of 2,950, theta=0.5) left only ~1 neuron ever active on the
+real CX circuit, and the 16 random output neurons essentially never included it -- `grad_log_pi` was
+*exactly* zero every step, so gains never moved in a 400-episode run. Fixed to n_in=n_out=256, theta=0.1
+(docstring in `online_rl.py` explains why); re-run showed real gradient signal and gain movement
+(0.81-1.33 range by episode 160). Caught by watching the training-curves plot, not by unit tests --
+`tests/test_online_rl.py`'s fast synthetic-net check doesn't exercise this failure mode, since a small
+random net doesn't have the same density/threshold sensitivity as the real 2,950-neuron circuit.
+
+## 2026-10-30: site rework -- shared nav, unified theme, live RL dashboard
+
+The site (`site/`) had two incompatible, undocumented nav systems (a hardcoded "1 · See the shuffle /
+2 · Watch the fly / ..." bar copy-pasted into 4 files, vs. ad hoc 1-2-line cross-links on the other 4,
+neither linking to the other) and 5 independently-defined `:root` color themes. Reworked into:
+- `site/src/nav.js` -- one shared nav component (same technique `structures.js` already used for its
+  in-page TOC, applied site-wide), four non-linear pathway groups (Shuffle / Connectome / Simulation /
+  Train), any page reachable from any other.
+- `site/index.html` is now a hub (4 pathway cards); its old "step 1" shuffle content moved to the new
+  `site/shuffle.html`.
+- `site/src/theme.css` -- one shared color-token file, consolidating the 5 `:root` blocks. `fly.css`
+  kept its own deliberate light("studio")/dark("dark field") macro-photography toggle rather than being
+  forced dark (a real working feature, not an accidental inconsistency) -- imports theme.css for the
+  broader shared vocabulary, keeps its own overrides for the tokens that intentionally differ per mode.
+  `textbook.html`/`textbook.css` untouched (separate "ebook reader" sub-app, not one of the 4 pathways).
+- Found and fixed a pre-existing bug along the way: `arena.html`/`fly.html`/`structures.html`'s prose
+  said `<a href="./">brain viewer</a>` -- but `./` was the shuffle page, not `viewer.html`. Fixed to
+  point at `viewer.html` directly.
+- `site/online-rl.html` + `site/src/online-rl.js` -- the new RL training dashboard: run picker, three
+  `linLines`-based charts (return, |TD error|, gain band), live auto-refresh (`setInterval` poll, new
+  pattern -- none existed in the site before). `scripts/14_export_online_rl.py [--watch]` exports
+  `results/online_rl/` into `site/public/data/online_rl/` for the dashboard to fetch; `--watch` loops for
+  live monitoring (needs `npm run dev`, not `vite preview`, which serves a built, unchanging snapshot).
+- Added `linLines` to `site/src/nulls/charts.js` (logLines is log-log only, filters non-positive values,
+  unusable for return/TD-error which can be negative). Found and fixed a real bug in it during
+  verification: a rolling-mean series' unfilled leading window (`NaN`) poisoned the whole chart's
+  coordinate scale via `Math.min/max`'s NaN propagation -- bounds and polylines now filter to finite
+  values first.
+- `scripts/nulls_smoke.mjs` updated to check the new page layout (hub at `/`, shuffle content now at
+  `shuffle.html`, plus a dashboard check) -- all checks pass against a full `npm run build`.
