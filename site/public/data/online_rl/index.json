@@ -1,1 +1,1 @@
-[{"name": "pdm_cx_400ep", "env": "neurogym:PerceptualDecisionMaking-v0", "episodes": 400, "last_updated": 1793373639.778524}]
+[{"name": "pdm_cx_400ep", "env": "neurogym:PerceptualDecisionMaking-v0", "episodes": 400, "last_updated": 1793386760.7385678}, {"name": "vizdoom_defendcenter_demo", "env": "vizdoom:VizdoomDefendCenter-v1", "episodes": 300, "last_updated": 1793386760.7429368}]

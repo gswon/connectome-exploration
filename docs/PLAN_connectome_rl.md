@@ -195,3 +195,49 @@ neither linking to the other) and 5 independently-defined `:root` color themes. 
   values first.
 - `scripts/nulls_smoke.mjs` updated to check the new page layout (hub at `/`, shuffle content now at
   `shuffle.html`, plus a dashboard check) -- all checks pass against a full `npm run build`.
+
+## 2026-10-30: epoch/checkpoint training, dashboard-triggered runs, compare view, VizDoom gameplay
+
+`online_rl.run()` is now epoch-structured (`epochs`, `episodes_per_epoch`) and checkpoints after every
+epoch (`save_checkpoint`/`load_checkpoint` in `online_rl.py`: gain_actor.theta, critic.w, and the actor's
+w_in/w_out projections as one `.npz` + a `.json` sidecar). `resume_from=<checkpoint>` continues training
+from a saved one -- `GymnasiumActor` gained optional `w_in`/`w_out` constructor fields for this, since
+`__post_init__` JIT-compiles closures over them and JAX bakes closed-over array *values* in as
+compile-time constants on first trace; mutating them on an already-constructed actor would silently keep
+using the stale value forever. Checkpoints under `results/online_rl/*/checkpoints/*.npz` are small
+(tens of KB) and committed, not gitignored like the other `results/**/*.npz` outputs -- they're the
+saved/resumable state, not a regenerable derived artifact.
+
+New `scripts/15_control_server.py`: a local control server (Python stdlib `http.server` only, no new
+dependency) so `online-rl.html`'s new "Start a run" panel can list environments/runs and start/stop
+training from the browser, spawning `scripts/12_online_rl.py` as a background subprocess. New "Compare"
+panel overlays two runs' rolling-mean return/TD-error/gain curves plus a side-by-side summary table.
+
+**Four-terminal workflow** for live dashboard-driven training:
+1. `npm run dev` (serves `public/` directly from disk -- `vite preview` serves a frozen `dist/` snapshot)
+2. `.venv/bin/python scripts/15_control_server.py` (lets the dashboard start/stop runs)
+3. `.venv/bin/python scripts/14_export_online_rl.py --watch` (keeps the dashboard's data fresh)
+4. optional: `.venv/bin/python scripts/12_online_rl.py ...` directly from a terminal instead of the
+   dashboard -- the dashboard is a convenience layer, never required to train.
+(Confirmed: the control server itself is reachable from a page served either way, `npm run dev` or
+`vite preview` -- only the *live data* needs `npm run dev`, not the control server.)
+
+**VizDoom now actually plays a game**: `VizdoomDefendCenter-v1` (survival combat, real win/lose) is the
+featured VizDoom preset, not just `VizdoomBasic-v1`'s one-shot smoke test (kept as the cheap
+compatibility check). Getting a real training run stable on it surfaced two real numerical bugs, both
+fixed in `gym_adapter.py`/`eligibility.py`:
+- VizDoom's screen is raw uint8 0-255 with no normalization -- fed straight into the linear critic, it
+  overflowed to NaN within 2-3 episodes (`w += alpha*delta*trace` with an un-normalized ~230,400-dim
+  feature vector). Fixed: `_flatten_obs` now min-max normalizes `Box` observations against the space's
+  own bounds -- which uncovered a second issue, gymnasium's convention for "unbounded" is a *finite*
+  sentinel (`+-3.4028235e+38`, float32's own max), not actual `inf`, so a plain `np.isfinite` check
+  doesn't catch it and `hi - lo` overflows by itself; fixed with a magnitude threshold instead.
+- Even normalized, 230,400 dims is still enough to make plain linear TD diverge (the "deadly triad":
+  bootstrapping + function approximation + online updates) -- confirmed empirically, NaN by episode 2-3
+  regardless. Fixed two ways: `_downsample_hw` block-mean-pools large image observations down to ~1,700
+  dims before they reach the critic/actor, and `TDLambdaCritic` gained a `value_bound` clip (the same
+  discipline `online_rl.run()`'s `gain_bounds` already applied to the actor, now applied to the critic
+  too) so a few still-large steps can no longer cascade into overflow. `obs_dim()` -- used to size the
+  actor's `w_in` -- was rewritten to encode a dummy zero observation rather than compute the size
+  separately, so it can never drift out of sync with `encode_obs`'s actual (now variable) output length
+  again.

@@ -1,0 +1,16 @@
+{
+  "env": "vizdoom:VizdoomDefendCenter-v1",
+  "epochs": 5,
+  "episodes_per_epoch": 60,
+  "episodes": 300,
+  "use_cx_circuit": false,
+  "k_steps": 5,
+  "seed": 0,
+  "max_steps": 150,
+  "resumed_from": null,
+  "mean_return_all": 0.6266666666666667,
+  "mean_return_last_fifth": 0.5,
+  "total_seconds": 585.5705955028534,
+  "log_csv": "results/online_rl/vizdoom_defendcenter_demo/log.csv",
+  "checkpoint_dir": "results/online_rl/vizdoom_defendcenter_demo/checkpoints"
+}

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from mcns_nulls import conncore_jax as cc
-from mcns_nulls.gym_adapter import GymnasiumActor, default_input_output_neurons, make_env
+from mcns_nulls.gym_adapter import GymnasiumActor, default_input_output_neurons, encode_obs, make_env, obs_dim
 
 
 def _tiny_edges_and_params(n=20, m=60, seed=0):
@@ -59,7 +59,34 @@ def test_neurogym_suite_prefix_resolves():
 def test_vizdoom_suite_prefix_resolves(monkeypatch):
     """VizDoom's Dict({'screen': image, 'gamevariables': ...}) observation space exercises
     gym_adapter.encode_obs's Dict-flattening path -- the other two tests only cover Discrete/Box.
-    Headless: SDL_VIDEODRIVER=dummy, no X11/display needed (confirmed working on this VM)."""
+    Headless: SDL_VIDEODRIVER=dummy, no X11/display needed (confirmed working on this VM). Basic-v1 is
+    kept as the cheap compatibility check; VizdoomDefendCenter-v1 (real survival gameplay, the "play the
+    game" default) is covered separately below since it exercises a different code path (see
+    test_encode_obs_normalizes_and_downsamples_large_image_observations)."""
     pytest.importorskip("vizdoom")
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     _round_trip(make_env("vizdoom:VizdoomBasic-v1"), n=20)
+
+
+def test_encode_obs_normalizes_and_downsamples_large_image_observations(monkeypatch):
+    """Regression test for a real bug: VizDoom's raw uint8 screen (0-255, 230,400 dims flattened)
+    overflowed the linear critic's weights to NaN within 2-3 episodes of real training (see
+    eligibility.TDLambdaCritic's value_bound and gym_adapter._downsample_hw docstrings for the full
+    diagnosis). Checks: (1) encode_obs's output is finite and roughly unit-scaled, not raw 0-255 pixel
+    values; (2) it's been downsampled, not the full 230,402-dim flatten; (3) obs_dim() -- used to size
+    GymnasiumActor.w_in -- agrees with encode_obs's actual output length (the two drifting apart would
+    silently break the matrix multiply in GymnasiumActor._ext)."""
+    pytest.importorskip("vizdoom")
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    env = make_env("vizdoom:VizdoomDefendCenter-v1")
+    obs, _ = env.reset(seed=0)
+    v = encode_obs(obs, env.observation_space)
+    env.close()
+
+    assert np.all(np.isfinite(v))
+    # the vast majority of dims are normalized screen pixels (~[0,1]); a couple raw gamevariable dims
+    # (e.g. health up to 100) are excluded from normalization on purpose (unbounded-sentinel dims, see
+    # _flatten_obs's docstring) -- median catches "pixels are normalized" without tripping on those.
+    assert np.median(np.abs(v)) <= 10.0
+    assert v.shape[0] < 4096  # genuinely downsampled from the raw ~230,402-dim observation
+    assert v.shape[0] == obs_dim(env.observation_space)

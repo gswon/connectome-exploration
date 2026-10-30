@@ -46,16 +46,69 @@ def make_env(name: str) -> gym.Env:
     raise ValueError(f"unknown suite {suite!r} (expected neurogym, gym, or vizdoom)")
 
 
-def _flatten_obs(obs) -> np.ndarray:
-    return np.asarray(obs, dtype=np.float32).reshape(-1)
+def _downsample_hw(x: np.ndarray, target: int = 24) -> np.ndarray:
+    """Block-mean downsample the first two axes of an (H, W[, ...]) array to roughly `target` bins each.
+    Normalization alone isn't enough for image observations: even scaled to [0,1], VizDoom's 240x320x3
+    screen is a 230,400-dim feature vector, and a plain linear TD critic with alpha tuned for small envs
+    (3-4 dims for NeuroGym/CartPole) diverges to NaN within a handful of steps at that dimensionality --
+    confirmed empirically (overflow within 2-3 episodes). Crops a few trailing rows/cols first so the
+    bin counts always divide evenly (e.g. 320 // (320 // 24) = 312, not 320 -- cropping 8 pixels is
+    harmless here, there's no scientific precision need)."""
+    h, w = x.shape[0], x.shape[1]
+    bh, bw = max(1, h // target), max(1, w // target)
+    if bh <= 1 and bw <= 1:
+        return x
+    h2, w2 = (h // bh) * bh, (w // bw) * bw
+    reshaped = x[:h2, :w2].reshape(h2 // bh, bh, w2 // bw, bw, *x.shape[2:])
+    return reshaped.mean(axis=(1, 3))
+
+
+def _flatten_obs(obs, space: gym.Space | None = None) -> np.ndarray:
+    """Flattens to float32, min-max normalized to [0, 1] against the space's own finite bounds (e.g.
+    VizDoom's screen is uint8 0-255 -- fed in raw, it overflows the linear critic's weights within a few
+    episodes: w += alpha * delta * trace accumulates a trace on the order of sqrt(230400)*255, and that
+    blows up float32 in a handful of steps, confirmed empirically). Dims with no usefully small bound are
+    left raw (common for unbounded velocity/angle components, e.g. CartPole -- and confirmed the hard
+    way for VizDoom's 'gamevariables': gymnasium's convention for "unbounded" is a *finite* sentinel,
+    +-3.4028235e+38 (float32's own max), not actual inf, so a plain np.isfinite check doesn't catch it --
+    hi - lo for a dim with both sentinels then overflows float32 by itself, confirmed empirically. BOUND
+    = 1e6 catches both the real-inf and the sentinel-finite-inf cases with one threshold.
+
+    Large image-like observations (ndim >= 2, e.g. VizDoom's (240,320,3) screen) are block-mean
+    downsampled (_downsample_hw) AFTER normalization, not before: normalization is an affine map with a
+    uniform bound across an image's pixels, so it commutes with averaging -- normalize-then-pool and
+    pool-then-normalize give the same result, and normalizing first lets the bound arrays (lo/hi) match
+    the original observation's shape exactly, which they wouldn't after pooling."""
+    x = np.asarray(obs, dtype=np.float32)
+    orig_shape = x.shape
+    flat = x.reshape(-1)
+    if space is not None and isinstance(space, gym.spaces.Box):
+        BOUND = 1e6
+        lo, hi = np.asarray(space.low, np.float32).reshape(-1), np.asarray(space.high, np.float32).reshape(-1)
+        boundable = (np.abs(lo) < BOUND) & (np.abs(hi) < BOUND) & (hi > lo)
+        # the unboundable branch's own (flat - lo) / (hi - lo) is computed (and discarded) by np.where
+        # regardless of the mask -- for the float32-max sentinel case that's a deliberate, harmless
+        # overflow to inf on values np.where then throws away; errstate just silences the resulting
+        # warning rather than letting it spam every single training step.
+        with np.errstate(over="ignore", invalid="ignore"):
+            flat = np.where(boundable, (flat - lo) / np.where(boundable, hi - lo, 1.0), flat)
+    if flat.size > 4096 and len(orig_shape) >= 2:
+        flat = _downsample_hw(flat.reshape(orig_shape)).reshape(-1)
+    return flat
 
 
 def obs_dim(space: gym.Space) -> int:
-    if isinstance(space, gym.spaces.Discrete):
-        return int(space.n)
+    """The actual length of encode_obs(obs, space)'s output -- computed by encoding a dummy zero
+    observation rather than recomputing the size math separately, so this can never drift out of sync
+    with encode_obs's own downsampling (_downsample_hw) for large image observations. This is only
+    called once, at actor-construction time, so the extra work is immaterial."""
+    return len(encode_obs(space.sample() if isinstance(space, gym.spaces.Discrete) else _zeros_like_space(space), space))
+
+
+def _zeros_like_space(space: gym.Space):
     if isinstance(space, gym.spaces.Dict):
-        return sum(obs_dim(s) for s in space.spaces.values())
-    return int(np.prod(space.shape))
+        return {k: _zeros_like_space(s) for k, s in space.spaces.items()}
+    return np.zeros(space.shape, dtype=space.dtype)
 
 
 def encode_obs(obs, space: gym.Space) -> np.ndarray:
@@ -67,7 +120,7 @@ def encode_obs(obs, space: gym.Space) -> np.ndarray:
         return v
     if isinstance(space, gym.spaces.Dict):
         return np.concatenate([encode_obs(obs[k], s) for k, s in space.spaces.items()])
-    return _flatten_obs(obs)
+    return _flatten_obs(obs, space)
 
 
 @dataclass
@@ -81,18 +134,28 @@ class GymnasiumActor:
     k_steps: int = 10
     seed: int = 0
     action_std: float = 0.3      # fixed std for continuous (Box) actions
+    # Checkpoint restore hook: if given, used verbatim instead of a fresh random projection. Must be
+    # set here, in the constructor -- __post_init__ JIT-compiles self._rollout/self._logp_grad as
+    # closures over self.w_in/self.w_out, and JAX bakes closed-over array VALUES in as compile-time
+    # constants on first trace. Mutating .w_in/.w_out on an already-constructed (and therefore already
+    # traced) actor would silently keep using the stale pre-mutation value forever -- there is no safe
+    # way to "load a checkpoint into" a live actor, only to construct a new one with the loaded arrays.
+    w_in: jnp.ndarray | None = None
+    w_out: jnp.ndarray | None = None
 
     def __post_init__(self):
         rng = np.random.default_rng(self.seed)
         n_obs = obs_dim(self.obs_space)
-        self.w_in = jnp.asarray(rng.normal(0, 1.0 / max(n_obs, 1) ** 0.5,
-                                            (len(self.input_neurons), n_obs)).astype(np.float32))
+        if self.w_in is None:
+            self.w_in = jnp.asarray(rng.normal(0, 1.0 / max(n_obs, 1) ** 0.5,
+                                                (len(self.input_neurons), n_obs)).astype(np.float32))
         if isinstance(self.action_space, gym.spaces.Discrete):
             act_dim = int(self.action_space.n)
         else:
             act_dim = int(np.prod(self.action_space.shape))
-        self.w_out = jnp.asarray(rng.normal(0, 1.0 / max(len(self.output_neurons), 1) ** 0.5,
-                                             (act_dim, len(self.output_neurons))).astype(np.float32))
+        if self.w_out is None:
+            self.w_out = jnp.asarray(rng.normal(0, 1.0 / max(len(self.output_neurons), 1) ** 0.5,
+                                                 (act_dim, len(self.output_neurons))).astype(np.float32))
         self.n_nodes = self.edges.n_nodes
         self.rng = rng
         self.discrete = isinstance(self.action_space, gym.spaces.Discrete)

@@ -1,0 +1,17 @@
+{
+  "env": "vizdoom:VizdoomDefendCenter-v1",
+  "seed": 0,
+  "k_steps": 5,
+  "use_cx_circuit": false,
+  "alpha_critic": 0.01,
+  "alpha_actor": 0.05,
+  "gamma": 0.99,
+  "lam": 0.9,
+  "gain_bounds": [
+    0.05,
+    5.0
+  ],
+  "epoch": 4,
+  "episode": 299,
+  "mean_return_this_epoch": 0.5
+}

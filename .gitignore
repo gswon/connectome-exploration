@@ -17,6 +17,10 @@ third_party/
 
 # large regenerable outputs (see docs/HANDOFF.md "Regenerate data")
 results/**/*.npz
+# ...except online_rl checkpoints: these ARE the saved/resumable training state (gain_theta, critic.w,
+# the actor's w_in/w_out), small (tens of KB -- a few thousand floats at most), and the whole point of
+# checkpointing is that they're kept, not regenerable from anything else.
+!results/online_rl/**/checkpoints/*.npz
 site/body/flysuite/walking.hdf5
 site/public/data/nulls/*.u16
 site/public/data/nulls/*.dst.u32

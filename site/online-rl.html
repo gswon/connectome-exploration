@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <title>RL Training Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Live monitor for online actor-critic + eligibility-trace training of the connectome policy." />
+<meta name="description" content="Start, monitor, and compare online actor-critic + eligibility-trace training runs of the connectome policy." />
 <link rel="stylesheet" href="/src/nulls/nulls.css" />
 </head>
 <body>
@@ -14,21 +14,65 @@
 <main id="main">
   <h1>Online RL training dashboard</h1>
   <p class="lead">Training uses actor-critic with eligibility traces (Sutton &amp; Barto Ch. 12-13), not backprop-through-time: a small linear critic learns a TD(&lambda;) value function over the raw observation, and the connectome's per-neuron gains are updated by the same TD error each step, traced with a decaying eligibility trace. See <code>src/mcns_nulls/online_rl.py</code>.</p>
-  <section class="card" aria-label="Controls">
+
+  <section class="card" aria-label="Start a run">
+    <h2 style="margin-top:0">Start a run</h2>
+    <p class="hint" id="serverHelp">Checking for <code>scripts/15_control_server.py</code>…</p>
+    <div id="startPanel" hidden>
+      <div class="step"><span class="num">1</span><div class="body"><label for="envPick">Environment</label>
+        <select id="envPick"></select>
+        <p class="hint" id="envHelp"></p></div></div>
+      <div class="step"><span class="num">2</span><div class="body"><span class="label">Training shape</span>
+        <div class="row">
+          <label style="flex:1">epochs <input id="epochs" type="number" value="5" min="1" style="width:100%"></label>
+          <label style="flex:1">episodes/epoch <input id="episodesPerEpoch" type="number" value="60" min="1" style="width:100%"></label>
+        </div>
+        <label for="runName">run name (optional)</label>
+        <input id="runName" type="text" placeholder="auto: env + timestamp">
+        <label for="resumeFrom">resume from checkpoint (optional)</label>
+        <input id="resumeFrom" type="text" placeholder="e.g. results/online_rl/&lt;run&gt;/checkpoints/latest"></div></div>
+      <div class="step"><span class="num">3</span><div class="body"><span class="label">Run it</span>
+        <div class="row"><button id="startBtn" class="primary big">▶ Start training</button>
+        <button id="stopBtn" class="big" disabled>■ Stop</button></div>
+        <p class="hint" id="trainStatus" aria-live="polite"></p></div></div>
+    </div>
+    <div id="cliFallback" hidden><p class="hint">Control server not reachable -- it isn't running (this is unrelated to <code>npm run dev</code> vs <code>vite preview</code>: the control server is a separate process on its own port, reachable from a page served either way). Start it with:</p>
+      <div class="eq" style="background:var(--card);padding:10px 14px;border-radius:8px;font-family:ui-monospace,monospace">.venv/bin/python scripts/15_control_server.py</div>
+      <p class="hint">...then reload this page. Or just train from a terminal directly: <code>.venv/bin/python scripts/12_online_rl.py --env &lt;suite:id&gt; --epochs 5 --episodes-per-epoch 60</code></p></div>
+  </section>
+
+  <section class="card" aria-label="Monitor">
+    <h2 style="margin-top:0">Monitor</h2>
     <div class="step"><span class="num">1</span><div class="body"><label for="run">Pick a run</label>
       <select id="run"></select>
       <p class="hint" id="runHelp"></p></div></div>
     <div class="step"><span class="num">2</span><div class="body"><span class="label">Live updates</span>
-      <label class="choice"><input type="checkbox" id="live" checked><span>Auto-refresh every 3s<small>Polls the exported snapshot. Only shows real live updates under <code>npm run dev</code> (not <code>vite preview</code>, which serves a built, unchanging copy) alongside <code>scripts/14_export_online_rl.py --watch</code> run next to an active <code>scripts/12_online_rl.py</code> training run.</small></span></label>
+      <label class="choice"><input type="checkbox" id="live" checked><span>Auto-refresh every 3s<small>Polls the exported snapshot. Only shows real live updates under <code>npm run dev</code> (not <code>vite preview</code>, which serves a built, unchanging copy) alongside <code>scripts/14_export_online_rl.py --watch</code> run next to an active training run.</small></span></label>
       <p class="hint" id="updated" aria-live="polite"></p></div></div>
   </section>
-  <section class="card" id="empty" hidden><p class="hint">No runs found. Run <code>scripts/12_online_rl.py</code> then <code>scripts/14_export_online_rl.py</code> to populate this page.</p></section>
+  <section class="card" id="empty" hidden><p class="hint">No runs found. Start one above, or run <code>scripts/12_online_rl.py</code> then <code>scripts/14_export_online_rl.py</code> from a terminal.</p></section>
   <div id="charts" hidden>
     <section class="card"><h2>Episode return</h2><div id="chart-return"></div></section>
     <section class="card"><h2>Mean |TD error| per episode</h2><p class="hint">The book's own convergence diagnostic: should trend down as the critic's value estimates settle.</p><div id="chart-td"></div></section>
-    <section class="card"><h2>Actor gain distribution</h2><p class="hint">Per-neuron gain g_i (w_eff = w &middot; g_i). Flat at 1.0 means the actor isn't receiving gradient signal -- check that enough output neurons overlap with active ones (see <code>online_rl.build_cx_actor</code>'s docstring for a real example of this failure mode and its fix).</p><div id="chart-gain"></div></section>
+    <section class="card"><h2>Actor gain distribution</h2><p class="hint">Per-neuron gain g_i (w_eff = w &middot; g_i). Flat at 1.0 means the actor isn't receiving gradient signal -- check that enough output neurons overlap with active ones (see <code>online_rl.build_actor</code>'s docstring for a real example of this failure mode and its fix).</p><div id="chart-gain"></div></section>
     <section class="card"><h2>Run summary</h2><div id="summary"></div></section>
   </div>
+
+  <section class="card" aria-label="Compare two runs">
+    <h2 style="margin-top:0">Compare</h2>
+    <p class="hint">Two runs (or two checkpoints/epochs of the same training, exported as separate runs), overlaid.</p>
+    <div class="row">
+      <label style="flex:1">Run A <select id="runA" style="width:100%"></select></label>
+      <label style="flex:1">Run B <select id="runB" style="width:100%"></select></label>
+    </div>
+    <div id="compareEmpty" class="hint">Need at least 2 exported runs to compare.</div>
+    <div id="compareCharts" hidden>
+      <h3>Episode return (rolling mean)</h3><div id="cmp-return"></div>
+      <h3>Mean |TD error| (rolling mean)</h3><div id="cmp-td"></div>
+      <h3>Gain mean</h3><div id="cmp-gain"></div>
+      <h3>Side by side</h3><div id="cmp-summary"></div>
+    </div>
+  </section>
 </main>
 <script type="module" src="/src/online-rl.js"></script>
 </body>

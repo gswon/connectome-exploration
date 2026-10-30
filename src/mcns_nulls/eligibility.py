@@ -42,13 +42,22 @@ class TDLambdaCritic:
     gradient dv/dw is just `features` itself, which is what gets traced.
     """
 
-    def __init__(self, n_features: int, alpha: float, gamma: float, lam: float):
+    def __init__(self, n_features: int, alpha: float, gamma: float, lam: float, value_bound: float = 1000.0):
         self.w = np.zeros(n_features)
         self.e = np.zeros(n_features)
         self.alpha, self.gamma, self.lam = alpha, gamma, lam
+        # High-dimensional, correlated features (e.g. a downsampled VizDoom screen -- still ~1,700
+        # dims after mcns_nulls.gym_adapter._downsample_hw) can make plain linear TD diverge within a
+        # handful of steps: v(s)=w.features and w grow together, delta grows, so does the next w update
+        # -- the classic "deadly triad" (bootstrapping + function approximation + online updates), not a
+        # one-off bug, confirmed empirically on VizDoom (overflow to NaN by episode 2-3 without this
+        # bound). Clipping the VALUE ESTIMATE (not the weights -- a few saturated weight components
+        # wouldn't blow up a high-dim dot product the same way) keeps delta, and therefore every
+        # downstream update, bounded. 1000 is generous relative to every env's actual reward scale here.
+        self.value_bound = value_bound
 
     def value(self, features: np.ndarray) -> float:
-        return float(self.w @ features)
+        return float(np.clip(self.w @ features, -self.value_bound, self.value_bound))
 
     def reset_episode(self) -> None:
         """Eligibility traces reset at the start of each episode; weights persist (that's the learning)."""
