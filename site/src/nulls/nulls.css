@@ -1,17 +1,12 @@
 /* Newer-approach pages: high-contrast, large-type, keyboard-friendly. */
-:root { --bg:#0b0e14; --panel:#131824; --card:#1a2030; --fg:#eef1f7; --dim:#b4bdcf; --acc:#ffb347; --acc-ink:#1a1200;
-  --e:#ff9f40; --i:#5aa9ff; --gain:#3ddc97; --loss:#ff6fb5; --line:#2c3446; --nat:#eef1f7; --str:#ffb347; --his:#c9a0ff; --focus:#7cc4ff; }
+@import "../theme.css";
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color:var(--acc); }
 :focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:6px; }
 .skip { position:absolute; left:-999px; top:8px; background:var(--acc); color:var(--acc-ink); padding:8px 12px; border-radius:6px; z-index:20; }
 .skip:focus { left:8px; }
-nav { position:sticky; top:0; z-index:5; display:flex; gap:6px; align-items:center; padding:10px 20px; background:rgba(11,14,20,.96); border-bottom:1px solid var(--line); flex-wrap:wrap; }
-nav .brand { font-weight:700; margin-right:14px; }
-nav a { color:var(--dim); text-decoration:none; padding:8px 12px; border-radius:8px; font-weight:500; }
-nav a:hover { color:var(--fg); background:var(--card); }
-nav a[aria-current="page"] { color:var(--acc-ink); background:var(--acc); }
+/* site-wide nav bar styling lives in src/nav.js (self-contained .site-nav rules) */
 main { max-width:1300px; margin:0 auto; padding:24px 20px 60px; }
 h1 { font-size:30px; line-height:1.25; margin:6px 0 10px; font-weight:700; }
 h2 { font-size:19px; margin:0 0 10px; font-weight:650; }

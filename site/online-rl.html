@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RL Training Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Live monitor for online actor-critic + eligibility-trace training of the connectome policy." />
+<link rel="stylesheet" href="/src/nulls/nulls.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-nav"></div>
+<script type="module">import { renderNav } from '/src/nav.js'; renderNav('online-rl.html');</script>
+<main id="main">
+  <h1>Online RL training dashboard</h1>
+  <p class="lead">Training uses actor-critic with eligibility traces (Sutton &amp; Barto Ch. 12-13), not backprop-through-time: a small linear critic learns a TD(&lambda;) value function over the raw observation, and the connectome's per-neuron gains are updated by the same TD error each step, traced with a decaying eligibility trace. See <code>src/mcns_nulls/online_rl.py</code>.</p>
+  <section class="card" aria-label="Controls">
+    <div class="step"><span class="num">1</span><div class="body"><label for="run">Pick a run</label>
+      <select id="run"></select>
+      <p class="hint" id="runHelp"></p></div></div>
+    <div class="step"><span class="num">2</span><div class="body"><span class="label">Live updates</span>
+      <label class="choice"><input type="checkbox" id="live" checked><span>Auto-refresh every 3s<small>Polls the exported snapshot. Only shows real live updates under <code>npm run dev</code> (not <code>vite preview</code>, which serves a built, unchanging copy) alongside <code>scripts/14_export_online_rl.py --watch</code> run next to an active <code>scripts/12_online_rl.py</code> training run.</small></span></label>
+      <p class="hint" id="updated" aria-live="polite"></p></div></div>
+  </section>
+  <section class="card" id="empty" hidden><p class="hint">No runs found. Run <code>scripts/12_online_rl.py</code> then <code>scripts/14_export_online_rl.py</code> to populate this page.</p></section>
+  <div id="charts" hidden>
+    <section class="card"><h2>Episode return</h2><div id="chart-return"></div></section>
+    <section class="card"><h2>Mean |TD error| per episode</h2><p class="hint">The book's own convergence diagnostic: should trend down as the critic's value estimates settle.</p><div id="chart-td"></div></section>
+    <section class="card"><h2>Actor gain distribution</h2><p class="hint">Per-neuron gain g_i (w_eff = w &middot; g_i). Flat at 1.0 means the actor isn't receiving gradient signal -- check that enough output neurons overlap with active ones (see <code>online_rl.build_cx_actor</code>'s docstring for a real example of this failure mode and its fix).</p><div id="chart-gain"></div></section>
+    <section class="card"><h2>Run summary</h2><div id="summary"></div></section>
+  </div>
+</main>
+<script type="module" src="/src/online-rl.js"></script>
+</body>
+</html>

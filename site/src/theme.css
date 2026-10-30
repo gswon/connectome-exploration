@@ -1,0 +1,19 @@
+/* Shared design tokens for every page on the site (consolidates what were 5 independently-defined
+   :root blocks: nulls.css, style.css, structures.css, fly.css, textbook.css -- same role names used to
+   have different hex values in each). One page's stylesheet still owns its own layout rules; only
+   color tokens live here. Loaded first via @import in every page's own stylesheet. */
+:root {
+  --bg:#0b0e14; --panel:#131824; --card:#1a2030; --fg:#eef1f7; --dim:#b4bdcf;
+  --acc:#ffb347; --acc-ink:#1a1200; --line:#2c3446; --focus:#7cc4ff;
+  /* sign / excitatory-inhibitory-modulatory, used across connectome + structures pages */
+  --e:#ff9f40; --i:#5aa9ff; --mod:#a855f7; --ok:#4ade80;
+  /* condition colors (native/gentle/harsh shuffle), referenced by src/nulls/charts.js's COND map */
+  --nat:#eef1f7; --str:#ffb347; --his:#c9a0ff;
+  /* generic positive/negative change (gained vs lost synapses, return up vs down, etc.) */
+  --gain:#3ddc97; --loss:#ff6fb5;
+  /* left/right body side (arena, fly body) */
+  --left:#6cb6ff; --right:#ff9f5a;
+  /* monospace + serif, for the textbook reader */
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: ui-serif, Georgia, "Times New Roman", serif;
+}

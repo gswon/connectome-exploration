@@ -1,10 +1,10 @@
-:root { --bg:#07090f; --panel:rgba(12,15,24,.88); --fg:#d7dbe6; --dim:#7d8597; --acc:#ffb347; --line:rgba(255,255,255,.08);
-  --exc:#38bdf8; --inh:#f43f5e; --mod:#a855f7; --ok:#4ade80; }
+@import "theme.css";
+:root { --panel:rgba(12,15,24,.88); --line:rgba(255,255,255,.08); --exc:#38bdf8; --inh:#f43f5e; }
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
 code { font:12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--dim); }
-#top { position:sticky; top:0; z-index:5; background:var(--panel); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:14px 24px 0; }
+#top { position:sticky; top:44px; z-index:5; background:var(--panel); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:14px 24px 0; } /* 44px clears the fixed site-wide nav (src/nav.js) */
 #top h1 { margin:0; font-size:18px; font-weight:600; }
 #top .sub { margin:2px 0 8px; color:var(--dim); font-size:12px; }
 #nav { display:flex; flex-wrap:wrap; gap:2px 14px; padding-bottom:8px; }

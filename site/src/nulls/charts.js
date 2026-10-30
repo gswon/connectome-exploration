@@ -48,6 +48,43 @@ export function logLines(series, { w = 520, h = 260, xlabel = '', ylabel = '' } 
   return s;
 }
 
+/** linear-scale line chart (unlike logLines, handles negative/zero values -- e.g. return, TD error).
+    series: [{name, color, xs, ys, dash, fill}]; optional {band:[{x,lo,hi,color}]} draws a filled range
+    (e.g. a gain min-max band) under the lines. One y-axis only: call this once per chart, never twice
+    on the same <svg> with a second scale. */
+export function linLines(series, { w = 520, h = 220, xlabel = '', ylabel = '', band = null, zeroLine = null } = {}) {
+  const m = { l: 56, r: 10, t: 10, b: 36 };
+  // NaN/undefined points (e.g. a rolling mean's unfilled leading window) must not poison the scale --
+  // Math.min/max propagate a single NaN to the whole result -- so bounds are computed over finite
+  // values only; individual series below separately drop their own non-finite points when drawing.
+  const finite = (arr) => arr.filter(Number.isFinite);
+  const allY = finite(series.flatMap((s) => s.ys).concat(band ? band.flatMap((b) => [b.lo, b.hi]) : []).concat(zeroLine != null ? [zeroLine] : []));
+  const allX = finite(series.flatMap((s) => s.xs));
+  const [x0, x1] = [Math.min(...allX), Math.max(...allX)];
+  const [y0r, y1r] = [Math.min(...allY), Math.max(...allY)];
+  const pad = (y1r - y0r) * 0.08 || 1;
+  const [y0, y1] = [y0r - pad, y1r + pad];
+  const X = (x) => m.l + (x - x0) / (x1 - x0 || 1) * (w - m.l - m.r);
+  const Y = (y) => h - m.b - (y - y0) / (y1 - y0 || 1) * (h - m.t - m.b);
+  const niceTicks = (a, b, n = 5) => { const step = (b - a) / n; const t = []; for (let i = 0; i <= n; i++) t.push(a + i * step); return t; };
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(ylabel)} versus ${esc(xlabel)}" style="font-size:13px">`;
+  for (const t of niceTicks(y0r, y1r)) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#2c3446"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(2)}</text>`;
+  if (zeroLine != null) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(zeroLine)}" y2="${Y(zeroLine)}" stroke="#52514e" stroke-dasharray="4 3"/>`;
+  if (band) {
+    const top = band.map((b) => `${X(b.x).toFixed(1)},${Y(b.hi).toFixed(1)}`).join(' ');
+    const bot = band.slice().reverse().map((b) => `${X(b.x).toFixed(1)},${Y(b.lo).toFixed(1)}`).join(' ');
+    s += `<polygon points="${top} ${bot}" fill="${band[0]?.color || 'var(--acc)'}" opacity="0.25"/>`;
+  }
+  for (const ser of series) {
+    const pts = ser.xs.map((x, i) => [x, ser.ys[i]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+      .map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+    s += `<polyline points="${pts}" fill="none" stroke="${ser.color}" stroke-width="${ser.bold ? 2.2 : 1.2}" stroke-dasharray="${ser.dash || ''}"/>`;
+  }
+  s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 4}" text-anchor="middle" fill="var(--dim)">${esc(xlabel)}</text>`;
+  s += `<text x="14" y="${(m.t + h - m.b) / 2}" transform="rotate(-90 14 ${(m.t + h - m.b) / 2})" text-anchor="middle" fill="var(--dim)">${esc(ylabel)}</text></svg>`;
+  return s;
+}
+
 /** readable HTML bar rows: rows [{label, values:[...]}], series [{name,color}] */
 export function htmlBars(rows, series, fmt = (v) => v) {
   const vmax = Math.max(1e-9, ...rows.flatMap((r) => r.values));

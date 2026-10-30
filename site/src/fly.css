@@ -1,3 +1,8 @@
+/* This page has its own deliberate light("studio")/dark("dark field") macro-photography toggle --
+   not an inconsistency to unify away. @import theme.css for the shared token vocabulary (--e/--i/
+   --left/--right/etc, used nowhere else in this file) but keep these pages' own --fg/--dim/--line/
+   --panel/--acc overrides, since later declarations win and these intentionally differ per mode. */
+@import "theme.css";
 :root { --fg:#231d17; --dim:#6f655b; --line:rgba(40,30,20,.14); --panel:rgba(250,247,242,.72); --acc:#8a4b12; }
 [hidden] { display:none !important; }
 body.dark { --fg:#ece6de; --dim:#9d948a; --line:rgba(255,255,255,.12); --panel:rgba(14,12,10,.6); --acc:#e0a060; }

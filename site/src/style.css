@@ -1,4 +1,5 @@
-:root { --bg:#07090f; --panel:rgba(12,15,24,.88); --fg:#d7dbe6; --dim:#7d8597; --acc:#ffb347; --line:rgba(255,255,255,.08); }
+@import "theme.css";
+:root { --panel:rgba(12,15,24,.88); --line:rgba(255,255,255,.08); } /* translucent overlay variants for panels-over-canvas */
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
 canvas#c { position:fixed; inset:0; width:100%; height:100%; display:block; }

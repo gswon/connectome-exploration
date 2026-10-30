@@ -19,9 +19,11 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
 const pages = [
-  ['index.html', '1 · See the shuffle', async () => (await page.locator('#stats table').count()) > 0],
+  ['index.html', 'Hub', async () => (await page.locator('.hub-card').count()) === 4],
+  ['shuffle.html', '1 · See the shuffle', async () => (await page.locator('#stats table').count()) > 0],
   ['compare.html', '2 · Watch the fly', async () => (await page.locator('#env option').count()) > 0],
   ['neurons.html', '3 · Which neurons fire', async () => ((await page.textContent('#story')) || '').length > 0],
+  ['online-rl.html', 'RL training dashboard', async () => (await page.locator('#run option').count()) > 0],
 ];
 for (const [path, label, ready] of pages) {
   errors.length = 0;

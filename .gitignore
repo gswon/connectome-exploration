@@ -9,7 +9,11 @@ results/nulls/
 ruvector.db
 agentdb.rvf*
 *.log
-data/
+/data/
+# runtime config vizdoom writes to cwd on first use
+_vizdoom.ini
+# vendored read-only reference code (e.g. ogbench's impls/), fetched by scripts/11_*
+third_party/
 
 # large regenerable outputs (see docs/HANDOFF.md "Regenerate data")
 results/**/*.npz

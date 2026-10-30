@@ -17,8 +17,8 @@ export default defineConfig({
   plugins: [dropUnpacked],
   define: { __DATA_FILES__: JSON.stringify(DATA_FILES) },
   server: { headers: isolation },
-  preview: { headers: isolation },
+  preview: { headers: isolation, allowedHosts: ['.trycloudflare.com'] }, // Cloudflare quick tunnel
   optimizeDeps: { exclude: ['@mujoco/mujoco'] },
   worker: { format: 'es' },
-  build: { target: 'esnext', rollupOptions: { input: { main: 'index.html', compare: 'compare.html', neurons: 'neurons.html', viewer: 'viewer.html', arena: 'arena.html', fly: 'fly.html', structures: 'structures.html', surrogates: 'surrogates.html' } } },
+  build: { target: 'esnext', rollupOptions: { input: { main: 'index.html', shuffle: 'shuffle.html', compare: 'compare.html', neurons: 'neurons.html', viewer: 'viewer.html', arena: 'arena.html', fly: 'fly.html', structures: 'structures.html', surrogates: 'surrogates.html', onlinerl: 'online-rl.html' } } },
 });

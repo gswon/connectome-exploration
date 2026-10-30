@@ -7,11 +7,13 @@
 <link rel="stylesheet" href="/src/structures.css" />
 </head>
 <body>
+<div id="site-nav"></div>
+<script type="module">import { renderNav } from '/src/nav.js'; renderNav('structures.html');</script>
 <header id="top">
   <h1>Algorithmic structures of the male fly CNS</h1>
   <p class="sub">What the wiring computes, measured directly on the 165,122-neuron connectome used by the simulation.
     Numbers come from <code>scripts/algo_structures.py</code>; the write-up is <a href="https://github.com/Lulzx/fly-brain/blob/main/docs/28-algorithmic-structures.md">doc 28</a>.
-    <a href="./">brain viewer</a> · <a href="arena.html">arena</a> · <a href="https://lulzx.com/fly-brain/textbook/">textbook</a></p>
+    <a href="viewer.html">brain viewer</a> · <a href="arena.html">arena</a> · <a href="https://lulzx.com/fly-brain/textbook/">textbook</a></p>
   <nav id="nav"></nav>
 </header>
 <main id="main"><div id="status">loading results…</div></main>

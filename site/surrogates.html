@@ -24,12 +24,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
-<a href="./">1 · See the shuffle</a>
-<a href="compare.html">2 · Watch the fly</a>
-<a href="neurons.html">3 · Which neurons fire</a>
-<a href="surrogates.html" aria-current="page">4 · How to shuffle</a>
-</nav>
+<div id="site-nav"></div>
+<script type="module">import { renderNav } from '/src/nav.js'; renderNav('surrogates.html');</script>
 <main id="main"><article>
 <h1>What a connectome weight means, and how to shuffle it honestly</h1>
 <p class="lead">A shuffled connectome is a <b>null hypothesis</b>. It can only answer the question that its constraints define. This page explains what the synapse counts in MaleCNS measure and what our two current shuffles actually test. It then proposes a ladder of surrogates, each answering a sharper question. Draft for review, 2026-10-28; v2 adds the implemented surrogate family, motif-aware nulls, and lessons from Shiu et al. 2024, Damicelli et al. 2022, Jin et al. 2026 and Lin et al. 2024.</p>

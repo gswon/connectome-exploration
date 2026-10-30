@@ -10,12 +10,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Pages"><span class="brand">Shuffled fly brain</span>
-<a href="./" >1 · See the shuffle</a>
-<a href="compare.html" aria-current="page">2 · Watch the fly</a>
-<a href="neurons.html" >3 · Which neurons fire</a>
-<a href="surrogates.html">4 · How to shuffle</a>
-</nav>
+<div id="site-nav"></div>
+<script type="module">import { renderNav } from '/src/nav.js'; renderNav('compare.html');</script>
 <main id="main">
   <h1>Watch the fly with a normal or shuffled brain</h1>
   <p class="lead">A simulated fly (physics body, eyes, and all 165,122 neurons) explores an arena. Switch its brain between the <b>normal</b> wiring and the <b>shuffled</b> wiring and see whether it behaves differently.</p>

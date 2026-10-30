@@ -7,11 +7,13 @@
 <link rel="stylesheet" href="/src/fly.css" />
 </head>
 <body>
+<div id="site-nav"></div>
+<script type="module">import { renderNav } from '/src/nav.js'; renderNav('fly.html');</script>
 <canvas id="c" aria-label="Interactive three-dimensional fruit fly. Drag to orbit and scroll or pinch to zoom."></canvas>
 <div id="loading"><div class="title">Drosophila melanogaster</div><div id="status">loading Blender body…</div></div>
 <header id="hud">
   <h1><i>Drosophila melanogaster</i></h1>
-  <div class="sub">Adult <span id="sexLabel">male</span>, ≈2.5 mm. A living macro study in 3D.<br><a href="./">brain viewer</a> · <a href="./arena.html">arena</a></div>
+  <div class="sub">Adult <span id="sexLabel">male</span>, ≈2.5 mm. A living macro study in 3D.<br><a href="viewer.html">brain viewer</a> · <a href="arena.html">arena</a></div>
 </header>
 <details id="controls" open>
   <summary>Display</summary>
