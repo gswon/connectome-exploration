@@ -6,14 +6,14 @@
 // the old index/compare/neurons/surrogates nav, hardcoded identically into 4 separate files):
 //   Shuffle:     shuffle.html, compare.html, neurons.html, surrogates.html
 //   Connectome:  viewer.html, structures.html
-//   Simulation:  arena.html, fly.html
+//   Simulation:  arena.html
 //   Train:       online-rl.html
 // Call renderNav('<this page's filename>') once, near the top of the page's own module script.
 
 const PATHWAYS = [
   { name: 'Shuffle', pages: [['shuffle.html', 'Shuffle'], ['compare.html', 'Watch'], ['neurons.html', 'Neurons'], ['surrogates.html', 'Surrogates']] },
   { name: 'Connectome', pages: [['viewer.html', 'Viewer'], ['structures.html', 'Structures']] },
-  { name: 'Simulation', pages: [['arena.html', 'Arena'], ['fly.html', 'Fly body']] },
+  { name: 'Simulation', pages: [['arena.html', 'Arena']] },
   { name: 'Train', pages: [['online-rl.html', 'RL training']] },
 ];
 

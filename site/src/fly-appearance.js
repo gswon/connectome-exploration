@@ -1,4 +1,4 @@
-// Shared scan geometry, cuticle, eyes, wing films and procedural anatomy for fly.html and arena.html.
+// Shared scan geometry, cuticle, eyes, wing films and procedural anatomy for arena.html.
 import * as THREE from 'three';
 
 // Blender-authored seamless data tile: relief, roughness and pigment in RGB. One shared mip chain.
