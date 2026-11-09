@@ -1,0 +1,15 @@
+{
+  "id": "E01_strength_diagnostic",
+  "question": "Did the gentle shuffle break motor and mushroom-body activation only because it changed each neuron's effective total input (the w>=3 sampler moves mass across the model's minSyn=6 gate)?",
+  "scenario": "nearodor",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "conditions": [
+    {"name": "real", "kind": "native"},
+    {"name": "gentle", "kind": "file", "file": "strength.u16", "note": "shipped W-strength MCMC on the w>=3 graph, one fixed draw (seed 7)"},
+    {"name": "strength_matched", "kind": "strength_matched", "note": "per-source permutation over existing targets + per-target E/I gain to native effective in-strength; new draw per seed"},
+    {"name": "strength6", "kind": "file", "file": "strength6.u16", "note": "extra arm: shipped W-strength MCMC on the effective w>=6 graph (in/out strength by stratum exact), one fixed draw"}
+  ]
+}

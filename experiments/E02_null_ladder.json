@@ -1,0 +1,16 @@
+{
+  "id": "E02_null_ladder",
+  "question": "Nested null ladder: how much activation accuracy per region does each added level of preserved structure recover? (a) in/out degree, (b) + in/out strength, (c) + cell-type blocks (SBM on types, Dale signs kept), (d) + spatial distance dependence, (e) real.",
+  "scenario": "nearodor",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "conditions": [
+    {"name": "a_degree", "kind": "ladder", "level": "a", "sweeps": 4},
+    {"name": "b_strength", "kind": "ladder", "level": "b", "sweeps": 4},
+    {"name": "c_typeblocks", "kind": "ladder", "level": "c", "sweeps": 4},
+    {"name": "d_space", "kind": "ladder", "level": "d", "sweeps": 4, "dist_bins": 16},
+    {"name": "e_real", "kind": "native"}
+  ]
+}

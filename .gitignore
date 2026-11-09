@@ -25,3 +25,6 @@ site/body/flysuite/walking.hdf5
 site/public/data/nulls/*.u16
 site/public/data/nulls/*.dst.u32
 
+# autoresearch: per-run spike vectors and generated null graphs (regenerable from experiments/*.json)
+results/autoresearch/*/spikes/
+results/autoresearch/cache/
