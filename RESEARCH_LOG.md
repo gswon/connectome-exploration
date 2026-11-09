@@ -233,3 +233,39 @@ Edges moved by target region (seed 1, same 24% overall):
    Even the loom pathway barely moves in this model within 2 s (LPLC2 1.2 → 1.75 spikes, GF/DNp01 ~1.5 spikes in both). So "fired at least once in 2 s" mostly scores the network's ongoing baseline state: which neurons are tonically recruited by the shared spontaneous and sensory drive. E01–E06 are therefore results about preserving the *baseline activation pattern*, not task-evoked computation. That makes it notable that KCs are 33% active without an odour-specific response. It may be tonic drive through PNs; this is a model property worth flagging.
 
 **Next.** E07: a stimulus-evoked metric. For each wiring and seed, Δᵢ = spikes(threat) − spikes(default), where default is the same start, seed and wiring with no disc. Runs are bit-identical until loom onset at 0.5 s, so Δ is the stimulus response plus post-onset chaotic divergence. The reference is native Δ averaged over seeds 101–103. Score per region: Pearson r between a condition's Δ and the reference Δ (per seed, then mean ± sd), with native seeds 1–5 as the ceiling. This reuses E06's threat runs; it needs paired `default` runs for every condition and seed.
+
+## E07 + E08: stimulus-evoked metric (`experiments/E07_default_pairs.json`, `experiments/E08_evoked_threat.json`, `scripts/autoresearch/evoked.py`)
+
+**What changed.**
+- E07 ran the paired no-stimulus control for every E06 condition and seed: scene `default`, the same start pose, seed and wiring, with no looming disc (25 runs + 3 reference runs).
+- E08 is analysis only. Per neuron, Δᵢ = spikes(threat) − spikes(default) from the same seed and wiring. Reference Δ = native averaged over seeds 101–103.
+- Scores per region: Pearson r of Δ vs reference Δ (`evoked_r`), the same restricted to the top-decile reference responders, sign agreement on responders (|Δ| ≥ 5 spikes), and the response gain (regression slope).
+
+**Results** (`evoked_r`, mean ± sd over 5 seeds; full tables in `results/autoresearch/E08_evoked_threat/summary.md`):
+
+| condition | VPN | optic intrinsic | DN | motor | CX | all internal |
+|---|---|---|---|---|---|---|
+| real (ceiling) | 0.089 ± 0.272 | 0.092 ± 0.319 | −0.035 ± 0.298 | −0.059 ± 0.146 | −0.352 ± 0.245 | −0.055 ± 0.270 |
+| gentle | −0.052 ± 0.235 | −0.058 ± 0.275 | −0.053 ± 0.169 | −0.036 ± 0.066 | 0.034 ± 0.094 | −0.065 ± 0.204 |
+| strength_matched | 0.033 ± 0.115 | 0.072 ± 0.168 | 0.017 ± 0.027 | −0.046 ± 0.084 | 0.018 ± 0.167 | 0.042 ± 0.132 |
+| (b) 24% | −0.012 ± 0.069 | −0.065 ± 0.096 | 0.006 ± 0.062 | −0.046 ± 0.089 | 0.024 ± 0.142 | −0.041 ± 0.081 |
+| (c) 24% | 0.098 ± 0.187 | 0.109 ± 0.200 | 0.027 ± 0.276 | 0.185 ± 0.123 | −0.063 ± 0.150 | 0.096 ± 0.193 |
+
+Reference responders (|Δ| ≥ 5 spikes): 349 / 9,201 VPN, 38 / 1,314 DN, 67 / 815 motor, 4 / 4,501 MB.
+
+**What it shows.**
+1. **There is no reproducible loom-evoked response at the single-neuron level in this model.** Even native wiring at new seeds correlates with the native reference response at r ≈ 0.09 ± 0.27 in VPN and ≈ 0 elsewhere, with sign agreement at chance (~0.5).
+2. The threat and control runs share everything until onset. After onset the network's chaotic sensitivity decorrelates them, so Δ is dominated by divergence noise, not by the stimulus. Responders are few (38 DNs, 4 MB neurons), consistent with E06's finding that GF/LPLC2 barely respond within 2 s.
+3. Consequently no null can be ranked on evoked computation with 5 seeds. The (c) arm's motor r = 0.19 ± 0.12 is the only value whose interval excludes 0, and it exceeds the native ceiling, which says the ceiling itself is noise.
+4. The informative readouts in this model remain the baseline activation pattern (E01–E06) and the type-level structure (E03).
+
+Making a task-evoked metric work would need trial averaging over many more seeds (≥ 20 per condition), a stronger or longer stimulus, or frozen-noise pairing (identical noise streams after onset). Each costs roughly 4× the runs, so it is deferred; the user's new method list takes priority.
+
+**Next.** The user asked to add the mathematical randomisation methods to the ladder. Repo check: none existed (max-entropy only cited in `research_notes/`; spectral code limited to a dense spectral radius; no eigenvector randomisation, spectrum-matched, low-rank or spatial-kernel nulls; **no synapse coordinates or skeletons**, so synapse-site reassignment is impossible). Built:
+- `src/mcns_nulls/maxent.py`: DCM, RBCM, block-DCM, distance-DCM by L-BFGS ML; weight models; analytic motif E and σ. Tests check σ against 300 sampled graphs.
+- `src/mcns_nulls/spectral.py`: spectrum, ARPACK cross-check, circular law, Henrici, SLQ, eigenvector randomisation, linear I/O map, W2.
+- `src/mcns_nulls/n7.py`: spectrum-matched Metropolis.
+- `src/mcns_nulls/subnulls.py` and `subcircuit.py`: subcircuits MB_R (2,609 neurons) and walk_T1R (1,728), embedding into the full brain with S_in re-matched.
+- `scripts/autoresearch/subcircuit_analysis.py`, and `sim.mjs` now accepts a full replacement CSR.
+
+E09 first checks MCMC mixing.

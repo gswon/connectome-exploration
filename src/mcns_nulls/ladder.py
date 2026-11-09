@@ -262,3 +262,48 @@ def invariants(G, dst, w, gain=None):
     kb, cb = tp(dst)
     out["type_pair_counts_exact"] = bool(len(ka) == len(kb) and (ka == kb).all() and (ca == cb).all())
     return out
+
+
+def ladder_trajectory(G, level: str, checkpoints, seed: int, n_dist_bins: int = 16, plateau_tol=None, log=None):
+    """Run one level-(level) chain on the full effective graph and record, at cumulative sweep counts
+    `checkpoints`, the fraction of slots retargeted and the Jaccard similarity of the effective edge
+    set to native (|E ∩ E'| / |E ∪ E'|; an edge counts as kept wherever it sits). Level a's weight
+    permutation does not affect topology, so it is skipped. Stops early once Jaccard changes by less
+    than plateau_tol between consecutive checkpoints (if given)."""
+    slots = np.flatnonzero(G["live"]).astype(np.int64)
+    s_src, s_w = G["src"][slots], G["w"][slots].astype(np.int64)
+    s_sign, s_tsrc = G["sign_class"][s_src], G["type_code"][s_src]
+    dist = np.sqrt(((G["soma"][s_src] - G["soma"][G["dst"][slots]]) ** 2).sum(1))
+    bin_edges = np.quantile(dist, np.linspace(0, 1, n_dist_bins + 1)[1:-1])
+    native = np.sort(G["src"][slots] * G["n"] + G["dst"][slots])
+    dst = G["dst"].copy()
+    stats = np.zeros(5, np.int64)
+    done, r, out = 0.0, 0, []
+    for cp in checkpoints:
+        chunk = cp - done
+        rounds = 1 if level in ("a", "b") else 2
+        for k in range(rounds):
+            if level == "a":
+                key = np.zeros(len(slots), np.int64)
+            elif level == "b":
+                key = _combine(s_w, s_sign)
+            elif r % 2 == 0:
+                key = _combine(s_w, s_sign, s_tsrc)
+            else:
+                key = _combine(s_w, s_sign, G["type_code"][dst[slots]])
+            o, p, g = _groups(key)
+            _swap_chain(G["src"], dst, slots, o, p, g, o, p, g, G["soma"], G["src"], dst.copy(),
+                        bin_edges, level == "d", G["n"], int(chunk / rounds * len(slots)), seed * 1009 + r, stats)
+            r += 1
+        done = cp
+        cur = G["src"][slots] * G["n"] + dst[slots]
+        shared = int(np.isin(cur, native, assume_unique=False).sum())
+        jac = shared / (2 * len(slots) - shared)
+        rec = {"sweeps": float(cp), "jaccard": jac, "retargeted": float((dst[slots] != G["dst"][slots]).mean()),
+               "accepted_swaps": int(stats[4])}
+        out.append(rec)
+        if log:
+            log(level, rec)
+        if plateau_tol is not None and len(out) > 1 and abs(out[-2]["jaccard"] - jac) < plateau_tol:
+            break
+    return out

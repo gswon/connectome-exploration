@@ -1,0 +1,7 @@
+{
+  "id": "E10_maxent",
+  "kind": "maxent",
+  "question": "Canonical max-entropy ladder (Squartini & Garlaschelli 2011) on the MB and walking subcircuits: which constraints does the real wiring need (log-likelihood, AIC, BIC per rung), and which 3-node motifs stay over/under-represented under each (analytic z-scores)? Includes the soma-distance kernel exp(-d/lambda) with lambda by profile maximum likelihood.",
+  "subcircuits": ["walk_T1R", "MB_R"],
+  "motif_models": ["DCM (a)", "RBCM (a+recip)", "BDCM (c)", "BDDCM (d)"]
+}

@@ -16,7 +16,7 @@ const [outPrefix, scenario = 'nearodor', seedArg = '1', secsArg = '2', condDir =
 const SEED = Number(seedArg), SECS = Number(secsArg), WINDOW = 50;
 const t0 = Date.now();
 const D0 = loadAll();
-const rd = (p, T) => { const b = fs.readFileSync(p); const a = new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); if (a.length !== D0.E) throw new Error(`${p}: ${a.length} != ${D0.E}`); return a; };
+const rd = (p, T, E = D0.E) => { const b = fs.readFileSync(p); const a = new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); if (E !== null && a.length !== E) throw new Error(`${p}: ${a.length} != ${E}`); return a; };
 const size = new Float32Array(fs.readFileSync('public/data/neuron_size.bin').buffer.slice(0));
 const sign = new Float32Array(fs.readFileSync('public/data/ntsign.bin').buffer.slice(0));
 const gait = JSON.parse(fs.readFileSync('public/body/gait.json'));
@@ -29,9 +29,13 @@ const mj = await loadMujoco();
 const over = {}; const opts = { ...calib };
 if (condDir) {
   const f = (n) => `${condDir}/${n}`;
-  if (fs.existsSync(f('indices.u32'))) over.indices = rd(f('indices.u32'), Uint32Array);
-  if (fs.existsSync(f('weights.u16'))) over.weights = rd(f('weights.u16'), Uint16Array);
-  if (fs.existsSync(f('edgegain.f32'))) opts.edgeGain = rd(f('edgegain.f32'), Float32Array);
+  // a full replacement CSR (indptr.u32 present) may change the edge count; otherwise rows are aligned with graph_w3.bin
+  let E = D0.E;
+  if (fs.existsSync(f('indptr.u32'))) { over.indptr = rd(f('indptr.u32'), Uint32Array, D0.N + 1); E = over.indptr[D0.N]; over.E = E; }
+  if (fs.existsSync(f('indices.u32'))) over.indices = rd(f('indices.u32'), Uint32Array, E);
+  if (fs.existsSync(f('weights.u16'))) over.weights = rd(f('weights.u16'), Uint16Array, E);
+  if (fs.existsSync(f('edgegain.f32'))) opts.edgeGain = rd(f('edgegain.f32'), Float32Array, E);
+  if (over.indptr && !(over.indices && over.weights)) throw new Error('indptr.u32 needs indices.u32 and weights.u16');
 }
 const D = { ...D0, ...over }; const data = { ...D, superclass: D.sc };
 const env = structuredClone(DEFAULT_ENV);

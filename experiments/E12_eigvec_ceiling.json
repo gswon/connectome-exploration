@@ -1,0 +1,13 @@
+{
+  "id": "E12_eigvec_ceiling",
+  "kind": "eigvec",
+  "question": "Eigenvector-randomisation ceiling: with the exact real spectrum but random eigenvectors (W' = Q Lambda Q^-1), how much of the subcircuit's linear input->output map survives, compared with wiring nulls that do not preserve the spectrum?",
+  "subcircuits": ["walk_T1R", "MB_R"],
+  "seeds": [1, 2, 3, 4, 5],
+  "g": 0.9,
+  "nulls": {
+    "rung c swap": {"method": "swap", "level": "c", "steps": 100, "batch": 1000},
+    "BDCM sample": {"method": "maxent", "model": "BDCM"},
+    "lowrank r=0": {"method": "lowrank", "r": 0}
+  }
+}

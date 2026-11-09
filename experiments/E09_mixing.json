@@ -1,0 +1,12 @@
+{
+  "id": "E09_mixing",
+  "kind": "mixing",
+  "question": "Are the swap chains mixed? Jaccard similarity of the effective edge set to real vs chain length, until it plateaus (full-graph ladder levels b, c, d as used in E02-E06; subcircuit chains for E11-E13).",
+  "seed": 1,
+  "plateau_tol": 0.002,
+  "full_graph": {"b": [0.25, 0.5, 1, 2, 4, 8, 16], "c": [0.25, 0.5, 1, 2, 4, 8, 16], "d": [1, 2, 4, 8, 16, 32, 64]},
+  "subcircuits": {
+    "MB_R": {"levels": ["b", "c"], "steps": 200, "batch": 1000, "checkpoint": 20},
+    "walk_T1R": {"levels": ["b", "c"], "steps": 200, "batch": 400, "checkpoint": 20}
+  }
+}

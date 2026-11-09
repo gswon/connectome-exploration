@@ -56,6 +56,10 @@ def regions(G):
         "cb_intrinsic": S == "cb_intrinsic", "vnc_intrinsic": S == "vnc_intrinsic",
     }
     R["all_internal"] = ~G["gated"]
+    R["MB_R"] = sub_mask(G, "MB_R")
+    R["walk_T1R"] = sub_mask(G, "walk_T1R")
+    R["KC_R"] = R["KC"] & R["MB_R"]
+    R["MBON_R"] = R["MBON"] & R["MB_R"]
     return R
 
 
@@ -89,7 +93,47 @@ def build_condition(G, cond, seed, out: Path):
         inv = invariants(G, dst, w)
         inv["chain"] = st
         return out, inv
+    if kind == "subcircuit":
+        return build_subcircuit(G, cond, nseed, out)
     raise ValueError(kind)
+
+
+_MASKS = {}
+
+
+def sub_mask(G, name):
+    from mcns_nulls.subcircuit import subcircuit_mask
+    if name not in _MASKS:
+        _MASKS[name] = subcircuit_mask(G, name, DATA, ROOT / "data/raw/body-annotations.feather")
+    return _MASKS[name]
+
+
+def build_subcircuit(G, cond, seed, out: Path):
+    """Subcircuit null embedded in the full brain, S_in re-matched (see src/mcns_nulls/subnulls.py)."""
+    from mcns_nulls import subnulls
+    from mcns_nulls.subcircuit import embed, write_condition
+    m = sub_mask(G, cond["sub"])
+    meth = cond["method"]
+    if meth in ("swap", "n7"):
+        (s, d, w), info = subnulls.swap_or_n7(G, m, seed, meth == "n7", cond["steps"], cond["batch"],
+                                              **cond.get("n7", {}))
+        info.pop("trajectory", None)
+    elif meth == "maxent":
+        D, lam = None, cond.get("lam")
+        if cond["model"] == "BDDCM":
+            idx = np.flatnonzero(m)
+            P = G["soma"][idx]
+            D = np.sqrt(((P[:, None] - P[None]) ** 2).sum(-1))
+        (s, d, w), info = subnulls.maxent_sample(G, m, seed, cond["model"], D, lam)
+    elif meth == "lowrank":
+        (s, d, w), info = subnulls.lowrank_residual(G, m, seed, cond["r"])
+    else:
+        raise ValueError(meth)
+    emb = embed(G, m, s, d, w, match_sin=cond.get("match_sin", True))
+    write_condition(out, emb)
+    info["sin_unmatched_frac"] = emb["sin_unmatched_frac"]
+    info["edgegain_pct"] = np.percentile(emb["edgegain"][emb["edgegain"] != 1], [5, 50, 95]).tolist() if (emb["edgegain"] != 1).any() else [1, 1, 1]
+    return out, info
 
 
 def simulate(prefix: Path, scenario, seed, secs, cond_dir):

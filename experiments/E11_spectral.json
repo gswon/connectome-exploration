@@ -1,0 +1,16 @@
+{
+  "id": "E11_spectral",
+  "kind": "spectral",
+  "question": "Spectral fingerprint of real vs nulls: spectral radius, circular-law radius and outliers, Henrici non-normality (subcircuits, dense); spectral radius (ARPACK) and singular-value density (stochastic Lanczos) on the full brain.",
+  "subcircuits": ["walk_T1R", "MB_R"],
+  "seeds": [1, 2, 3],
+  "nulls": {
+    "rung b swap": {"method": "swap", "level": "b", "steps": 100, "batch": 1000},
+    "rung c swap": {"method": "swap", "level": "c", "steps": 100, "batch": 1000},
+    "DCM sample": {"method": "maxent", "model": "DCM", "match_sin": true},
+    "RBCM sample": {"method": "maxent", "model": "RBCM"},
+    "BDCM sample": {"method": "maxent", "model": "BDCM", "match_sin": true},
+    "lowrank r=0": {"method": "lowrank", "r": 0}
+  },
+  "full_brain": {"levels": {"b": 4, "c": 4}, "probes": 10, "lanczos": 60}
+}

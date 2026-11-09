@@ -1,0 +1,12 @@
+{
+  "id": "E08_evoked_threat",
+  "kind": "evoked",
+  "question": "Do nulls reproduce the native loom-EVOKED response (threat minus paired no-threat run), as opposed to the baseline activation pattern?",
+  "stimulus_experiment": "E06_threat_replication",
+  "control_experiment": "E07_default_pairs",
+  "ref_seeds": [101, 102, 103],
+  "seeds": [1, 2, 3, 4, 5],
+  "resp_min": 5,
+  "report_regions": ["VPN", "ol_intrinsic", "DN", "motor", "CX", "MB", "all_internal"],
+  "conditions": ["real", "gentle", "strength_matched", "b_24", "c_24"]
+}
