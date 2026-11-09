@@ -203,3 +203,33 @@ Edges moved by target region (seed 1, same 24% overall):
 3. With type constraints, damage grows only slowly with perturbation size: all-internal type-level accuracy is 0.960 at 24% and 0.941 at 71%. Most of the activity pattern is therefore carried by the type-level wiring diagram (with exact neuron strengths). What remains is neuron identity within types (KC especially) plus a small type-level gap in motor/DN.
 
 **Next.** E06: test that the conclusions are not specific to the odour task. Rerun the key contrasts (real, gentle, strength_matched, (b) at 24%, (c) at 24%) on the `threat` scene (looming disc from 0.5 s: visual → LPLC2/GF → escape pathway).
+
+## E06: replication on the looming-threat scene (`experiments/E06_threat_replication.json`)
+
+**What changed.** Same contrasts as E01/E05 on scene `threat`: a disc looms from 0.5 s to 1.2 s and holds until 1.8 s. Real, gentle, strength_matched, (b) at 24% and (c) at 24% moved; 5 seeds; reference = native at seeds 101–103 on the same scene.
+
+**Results** (activation accuracy, mean ± sd):
+
+| condition | motor | MB | DN | VPN | CX | optic intrinsic | all internal | behaviour (labels, seeds 1–3) |
+|---|---|---|---|---|---|---|---|---|
+| real | 0.968 ± 0.008 | 0.989 ± 0.001 | 0.942 ± 0.006 | 0.974 ± 0.001 | 0.966 ± 0.010 | 0.962 ± 0.002 | 0.965 ± 0.001 | walk/turn/PER mix |
+| gentle | 0.853 ± 0.007 | 0.748 ± 0.003 | 0.767 ± 0.008 | 0.939 ± 0.001 | 0.817 ± 0.009 | 0.942 ± 0.008 | 0.866 ± 0.002 | no PER, more backward walking |
+| strength_matched | 0.840 ± 0.015 | 0.803 ± 0.007 | 0.719 ± 0.023 | 0.936 ± 0.004 | 0.795 ± 0.015 | 0.931 ± 0.013 | 0.844 ± 0.004 | stuck turning right / standing |
+| (b) 24% | 0.803 ± 0.011 | 0.755 ± 0.011 | 0.720 ± 0.011 | 0.923 ± 0.011 | 0.710 ± 0.015 | 0.911 ± 0.027 | 0.837 ± 0.008 | degenerate (100% walking backward on 2/3 seeds) |
+| (c) 24% | 0.940 ± 0.008 | 0.925 ± 0.003 | 0.916 ± 0.006 | 0.954 ± 0.002 | 0.939 ± 0.004 | 0.956 ± 0.002 | 0.937 ± 0.001 | real-like mix incl. PER |
+
+**What it shows.**
+1. Every E01/E05 conclusion replicates on a second scene with nearly identical numbers (within ~0.01), and the ordering is unchanged. The behaviour labels follow the same ordering, which is the first behavioural readout consistent with the activation ranking.
+2. **New, and methodologically important: the metric is almost task-insensitive.** The native reference activation sets of the two scenes agree as closely as two seeds of one scene do:
+
+   | region | odour ref vs threat ref (state agreement) | frac active (odour / threat) | log-rate r |
+   |---|---|---|---|
+   | motor | 0.977 | 0.580 / 0.567 | 0.995 |
+   | MB / KC | 0.990 / 0.990 | 0.335 / 0.334 | 0.999 |
+   | DN | 0.944 | 0.546 / 0.546 | 0.983 |
+   | VPN | 0.972 | 0.184 / 0.191 | 0.981 |
+   | all internal | 0.967 | 0.324 / 0.330 | 0.992 |
+
+   Even the loom pathway barely moves in this model within 2 s (LPLC2 1.2 → 1.75 spikes, GF/DNp01 ~1.5 spikes in both). So "fired at least once in 2 s" mostly scores the network's ongoing baseline state: which neurons are tonically recruited by the shared spontaneous and sensory drive. E01–E06 are therefore results about preserving the *baseline activation pattern*, not task-evoked computation. That makes it notable that KCs are 33% active without an odour-specific response. It may be tonic drive through PNs; this is a model property worth flagging.
+
+**Next.** E07: a stimulus-evoked metric. For each wiring and seed, Δᵢ = spikes(threat) − spikes(default), where default is the same start, seed and wiring with no disc. Runs are bit-identical until loom onset at 0.5 s, so Δ is the stimulus response plus post-onset chaotic divergence. The reference is native Δ averaged over seeds 101–103. Score per region: Pearson r between a condition's Δ and the reference Δ (per seed, then mean ± sd), with native seeds 1–5 as the ceiling. This reuses E06's threat runs; it needs paired `default` runs for every condition and seed.

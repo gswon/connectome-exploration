@@ -1,0 +1,16 @@
+{
+  "id": "E07_default_pairs",
+  "question": "Paired no-stimulus control runs for E06 (scene default: same start pose, seed and wiring, no looming disc), for the evoked-response metric.",
+  "scenario": "default",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "conditions": [
+    {"name": "real", "kind": "native"},
+    {"name": "gentle", "kind": "file", "file": "strength.u16"},
+    {"name": "strength_matched", "kind": "strength_matched"},
+    {"name": "b_24", "kind": "ladder", "level": "b", "sweeps": 0.14},
+    {"name": "c_24", "kind": "ladder", "level": "c", "sweeps": 0.33}
+  ]
+}
