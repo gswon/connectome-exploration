@@ -1,0 +1,14 @@
+{
+  "id": "E05_strength_vs_types_matched",
+  "question": "Does the (b)->(c) type-block gain survive at matched perturbation size? Level b with sweeps calibrated to move 24% and 71% of effective edges (c at those sizes: E04 c_matched, E02 c_typeblocks).",
+  "scenario": "nearodor",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "conditions": [
+    {"name": "b_24", "kind": "ladder", "level": "b", "sweeps": 0.14, "note": "calibrated: 0.1 -> 18%, 0.4 -> 55%"},
+    {"name": "b_71", "kind": "ladder", "level": "b", "sweeps": 0.63}
+  ],
+  "compare_with": {"E04_space_vs_perturbation": ["c_matched"], "E02_null_ladder": ["c_typeblocks", "b_strength", "e_real"]}
+}

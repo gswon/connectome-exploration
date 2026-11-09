@@ -1,0 +1,11 @@
+{
+  "id": "E04b_type_level",
+  "kind": "rescore",
+  "question": "Type-level re-score of E04 c_matched alongside E02 c and d.",
+  "active_min_spikes": 1, "min_type_size": 5,
+  "report_regions": ["motor", "MB", "KC", "DAN", "DN", "CX", "all_internal"],
+  "sources": [
+    {"experiment": "E02_null_ladder", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["c_typeblocks", "d_space", "e_real"]},
+    {"experiment": "E04_space_vs_perturbation", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["c_matched"]}
+  ]
+}

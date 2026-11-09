@@ -150,7 +150,34 @@ Each level used 4 sweeps, except (d), which used 16 because its distance constra
 **What it shows.**
 1. **The ladder's remaining MB gap is almost entirely identity, not computation.** At the type level, (c) and (d) recover MB to 0.983 and 0.988 (real 0.996), and KC sparseness is native (33% active). Yet 12–15 points of neuron-level KC accuracy are lost because a different subset of KCs fires. That is expected if the odour → KC code is set by the specific PN→KC wiring: type-preserving nulls keep the code's statistics but not the code itself.
 2. **The gentle and strength-matched failures are computational, not identity.** Their identity loss is small (0.01–0.04), but their type-level MB accuracy is 0.76 and 0.84 and the KC fraction active is badly off. E01's conclusion stands: they get the amount of activity per type wrong.
-3. **Motor needs type-pair allocation, not topology.** strength6 keeps the exact topology with weights shuffled within superclass-block strata, and gets motor type_acc 0.895. Level (c) rewires 71% of edges but keeps type-pair weight multisets, and gets 0.932, while strength6 beats (c) on MB (0.977 vs 0.983 at type level ≈ tie; neuron-level 0.928 vs 0.842). So motor/DN activation depends on how strongly each *type pair* is connected; KC identity depends on exactly *which* neurons are connected.
+3. **Motor needs type-pair allocation, not topology.** strength6 keeps the exact topology with weights shuffled within superclass-block strata, and gets motor type_acc 0.895. Level (c) rewires 71% of edges but keeps type-pair weight multisets, and gets 0.932. On MB the two tie at the type level (0.977 vs 0.983), but strength6 wins clearly at the neuron level (0.928 vs 0.842) because it keeps the exact PN→KC partners. So motor/DN activation depends on how strongly each *type pair* is connected; KC identity depends on exactly *which* neurons are connected.
 4. The remaining type-level gap to real is largest for DN (0.905 / 0.914 vs 0.939) and motor (0.93 vs 0.97). Space closes ~20–50% of the (c) → real gap at the type level (DAN 0.951 → 0.971, all 0.941 → 0.961), but this is still confounded by the number of edges moved.
 
 **Next.** E04: perturbation-matched control. Run level (c) with 0.33 sweeps, which retargets ~24% of edges like (d) (calibrated: 0.2 sweeps → 16%, 0.3 → 22%). If c_matched ≈ d, the "space" gain was only "fewer edges moved"; if d > c_matched, distance dependence carries information beyond type blocks.
+
+## E04: space vs perturbation size (`experiments/E04_space_vs_perturbation.json`)
+
+**What changed.** Level (c) was run with 0.33 sweeps, calibrated so it retargets the same 24% of effective edges as level (d) (measured 23.9–24.0% per seed). The type-level re-score is in `results/autoresearch/E04b_type_level/`.
+
+**Results** (mean ± sd, 5 seeds):
+
+| condition | edges moved | motor | MB | KC | DAN | DN | CX | all internal | MB type_acc | all type_acc |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (c) type blocks, 4 sweeps | 71% | 0.910 ± 0.018 | 0.842 ± 0.003 | 0.837 ± 0.003 | 0.855 ± 0.014 | 0.873 ± 0.006 | 0.906 ± 0.004 | 0.897 ± 0.002 | 0.983 | 0.941 |
+| (d) + space, 16 sweeps | 24% | 0.931 ± 0.030 | 0.870 ± 0.006 | 0.862 ± 0.006 | 0.937 ± 0.010 | 0.901 ± 0.033 | 0.945 ± 0.006 | 0.935 ± 0.007 | 0.988 | 0.961 |
+| **(c) matched, 0.33 sweeps** | 24% | 0.941 ± 0.007 | 0.924 ± 0.002 | 0.921 ± 0.002 | 0.944 ± 0.012 | 0.918 ± 0.006 | 0.941 ± 0.003 | 0.937 ± 0.003 | 0.991 | 0.960 |
+| real | 0 | 0.964 ± 0.012 | 0.989 ± 0.002 | 0.989 ± 0.002 | 0.993 ± 0.004 | 0.935 ± 0.009 | 0.969 ± 0.005 | 0.964 ± 0.004 | 0.996 | 0.975 |
+
+Edges moved by target region (seed 1, same 24% overall):
+
+| condition | KC | MBON | DAN | motor | DN | CX |
+|---|---|---|---|---|---|---|
+| c_matched | 31.6% | 18.1% | 12.2% | 15.1% | 10.2% | 8.6% |
+| d_space | 50.4% | 6.5% | 10.5% | 11.8% | 11.1% | 10.7% |
+
+**What it shows.**
+1. **The E02 "space" gain was a perturbation-size artefact.** At an equal number of moved edges, type blocks without space match or beat type blocks + space in every region. The ties are all internal (0.937 vs 0.935, type level 0.960 vs 0.961), CX and DAN; motor, DN and MB favour no-space. On this task and metric, soma-distance dependence carries no activation-relevant information beyond cell-type blocks.
+2. Level (d)'s MB deficit comes from *where* its freedom lies. KCs and their PN inputs are spatially compact, so distance bins rarely block their swaps while blocking many others: (d) moves half of all KC-input edges. This again ties the MB neuron-level gap to KC input identity (E03).
+3. Methodological lesson for the ladder: levels must be compared at matched perturbation size. Each added constraint also lowers the number of edges moved, so a raw ladder confounds "structure preserved" with "less perturbed". The (b) → (c) step has the same confound (99.9% vs 71% moved).
+
+**Next.** E05: run level (b) at matched sizes (24% and 71% edges moved; calibrated 0.14 and 0.63 sweeps), to test whether the type-block gain survives at equal perturbation.
