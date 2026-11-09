@@ -1,0 +1,17 @@
+{
+  "id": "E06_threat_replication",
+  "question": "Do E01/E05 conclusions hold on a different task? Looming-threat scene: real vs gentle vs strength_matched vs (b) 24% vs (c) 24%.",
+  "scenario": "threat",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "report_regions": ["motor", "MB", "KC", "DN", "VPN", "CX", "ol_intrinsic", "all_internal"],
+  "conditions": [
+    {"name": "real", "kind": "native"},
+    {"name": "gentle", "kind": "file", "file": "strength.u16"},
+    {"name": "strength_matched", "kind": "strength_matched"},
+    {"name": "b_24", "kind": "ladder", "level": "b", "sweeps": 0.14},
+    {"name": "c_24", "kind": "ladder", "level": "c", "sweeps": 0.33}
+  ]
+}

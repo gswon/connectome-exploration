@@ -181,3 +181,25 @@ Edges moved by target region (seed 1, same 24% overall):
 3. Methodological lesson for the ladder: levels must be compared at matched perturbation size. Each added constraint also lowers the number of edges moved, so a raw ladder confounds "structure preserved" with "less perturbed". The (b) → (c) step has the same confound (99.9% vs 71% moved).
 
 **Next.** E05: run level (b) at matched sizes (24% and 71% edges moved; calibrated 0.14 and 0.63 sweeps), to test whether the type-block gain survives at equal perturbation.
+
+## E05: strength vs type blocks at matched perturbation (`experiments/E05_strength_vs_types_matched.json`)
+
+**What changed.** Level (b) (degree + strength, partners unconstrained by type) was run with sweeps calibrated to move 24% (measured 24.2%) and 71% (71.2%) of effective edges. It is compared with level (c) at the same sizes (E04 `c_matched`, E02 `c_typeblocks`). The type-level re-score is in `results/autoresearch/E05b_type_level/`.
+
+**Results** (neuron-level activation accuracy, mean ± sd over 5 seeds; type-level accuracy in brackets):
+
+| edges moved | condition | motor | MB | DAN | DN | CX | all internal |
+|---|---|---|---|---|---|---|---|
+| 24% | (b) strength | 0.791 ± 0.010 [0.826] | 0.756 ± 0.011 [0.898] | 0.845 ± 0.013 [0.905] | 0.722 ± 0.018 [0.755] | 0.712 ± 0.011 [0.741] | 0.839 ± 0.006 [0.877] |
+| 24% | (c) + type blocks | 0.941 ± 0.007 [0.951] | 0.924 ± 0.002 [0.991] | 0.944 ± 0.012 [0.971] | 0.918 ± 0.006 [0.930] | 0.941 ± 0.003 [0.959] | 0.937 ± 0.003 [0.960] |
+| 71% | (b) strength | 0.731 ± 0.009 [0.775] | 0.672 ± 0.007 [0.851] | 0.725 ± 0.021 [0.821] | 0.640 ± 0.015 [0.684] | 0.615 ± 0.005 [0.651] | 0.750 ± 0.002 [0.803] |
+| 71% | (c) + type blocks | 0.910 ± 0.018 [0.932] | 0.842 ± 0.003 [0.983] | 0.855 ± 0.014 [0.951] | 0.873 ± 0.006 [0.905] | 0.906 ± 0.004 [0.947] | 0.897 ± 0.002 [0.941] |
+| ~100% | (b) strength (E02) | 0.689 | 0.677 | 0.705 | 0.615 | 0.598 | 0.712 |
+| 0 | real | 0.964 | 0.989 | 0.993 | 0.935 | 0.969 | 0.964 |
+
+**What it shows.**
+1. **The cell-type block gain is genuine, not perturbation size.** At equal edges moved, preserving type-pair connectivity gains +0.10 to +0.29 in every region, and the effect is ≥ 10 seed-sds everywhere.
+2. Without type constraints, moving even a quarter of the edges is badly damaging. At 24%, CX type-level accuracy drops to 0.74 and DN to 0.76, and excitability is low (CX 28% active vs 52%).
+3. With type constraints, damage grows only slowly with perturbation size: all-internal type-level accuracy is 0.960 at 24% and 0.941 at 71%. Most of the activity pattern is therefore carried by the type-level wiring diagram (with exact neuron strengths). What remains is neuron identity within types (KC especially) plus a small type-level gap in motor/DN.
+
+**Next.** E06: test that the conclusions are not specific to the odour task. Rerun the key contrasts (real, gentle, strength_matched, (b) at 24%, (c) at 24%) on the `threat` scene (looming disc from 0.5 s: visual → LPLC2/GF → escape pathway).

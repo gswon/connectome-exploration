@@ -1,0 +1,11 @@
+{
+  "id": "E05b_type_level", "kind": "rescore",
+  "question": "Type-level re-score of matched-size level b vs level c.",
+  "active_min_spikes": 1, "min_type_size": 5,
+  "report_regions": ["motor", "MB", "KC", "DAN", "DN", "CX", "all_internal"],
+  "sources": [
+    {"experiment": "E05_strength_vs_types_matched", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["b_24", "b_71"]},
+    {"experiment": "E04_space_vs_perturbation", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["c_matched"]},
+    {"experiment": "E02_null_ladder", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["c_typeblocks"]}
+  ]
+}
