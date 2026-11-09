@@ -89,3 +89,68 @@ Caveats:
 - strength_matched also perturbs out-strength, so out-strength and within-neuron allocation are confounded in point 3. E02 level (b) keeps both strengths exactly while rewiring.
 
 **Next.** E02, the nested null ladder (a) degree → (b) + strength → (c) + cell-type blocks → (d) + space → (e) real, with the same task, seeds and metric.
+
+## E02: nested null ladder (`experiments/E02_null_ladder.json`)
+
+**What changed.** `ladder_null` in `src/mcns_nulls/ladder.py` applies constrained target swaps on the 4.21M effective edges. Each level only narrows the allowed swaps, so the levels nest exactly, and Dale's-law signs are kept at every level (signs are per source).
+- (a) degree: any swap, then one global permutation of effective weights.
+- (b) + strength: partners need equal weight and equal source sign, so in/out strength and in-strength by sign stay exact.
+- (c) + cell-type blocks: (b), and partners share the source type or the target type (alternating rounds, groups rebuilt each round). Every (sign, pre type, post type) edge count and weight multiset stays exact: a degree- and strength-corrected microcanonical SBM on cell types.
+- (d) + space: (c), and each new edge must fall in the same soma-distance quantile bin (16 bins) as the edge it replaces.
+- (e) real.
+
+Each level used 4 sweeps, except (d), which used 16 because its distance constraint rejects ~44% of proposals.
+
+**Bug found and fixed mid-run.** The first level (d) runs were bit-identical to level (c): `distance_reject = 0`. Cause: 25,098 neurons (15%, mostly optic-lobe intrinsic and sensory) have no soma location. The resulting NaN distances made every quantile edge NaN, so the bin test always passed.
+- Fix: impute missing somas from the mean of the neuron's (type, side), falling back to (superclass, side).
+- Guard: `ladder_null` now raises if the bins are non-finite or if level (d) never rejects a swap.
+- The bad (d) rows were removed from `runs.jsonl`, and (d) was rerun (git 357ad0c-dirty → logged).
+
+**Results** (neuron-level activation accuracy, mean ± sd over 5 seeds; a new null draw per seed):
+
+| level | motor | MB | KC | MBON | DAN | DN | CX | all internal | edges retargeted | frac active (all) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (a) degree | 0.697 ± 0.012 | 0.565 ± 0.005 | 0.567 ± 0.005 | 0.697 ± 0.034 | 0.501 ± 0.034 | 0.564 ± 0.010 | 0.599 ± 0.004 | 0.497 ± 0.004 | 99.96% | 0.699 |
+| (b) + strength | 0.689 ± 0.014 | 0.677 ± 0.004 | 0.675 ± 0.004 | 0.643 ± 0.035 | 0.705 ± 0.013 | 0.615 ± 0.008 | 0.598 ± 0.007 | 0.712 ± 0.002 | 99.9% | 0.285 |
+| (c) + type blocks | 0.910 ± 0.018 | 0.842 ± 0.003 | 0.837 ± 0.003 | 0.988 ± 0.013 | 0.855 ± 0.014 | 0.873 ± 0.006 | 0.906 ± 0.004 | 0.897 ± 0.002 | 71% | 0.314 |
+| (d) + space | 0.931 ± 0.030 | 0.870 ± 0.006 | 0.862 ± 0.006 | 0.996 ± 0.006 | 0.937 ± 0.010 | 0.901 ± 0.033 | 0.945 ± 0.006 | 0.935 ± 0.007 | 24% | 0.318 |
+| (e) real | 0.964 ± 0.012 | 0.989 ± 0.002 | 0.989 ± 0.002 | 1.000 ± 0.000 | 0.993 ± 0.004 | 0.935 ± 0.009 | 0.969 ± 0.005 | 0.964 ± 0.004 | 0 | 0.331 |
+
+**What it shows.**
+1. Degree and strength alone do not preserve activation. Both (a) and (b) sit near 0.7 on motor, and they fail in opposite directions on excitability:
+   - (a), with weights placed at random, is hyperexcitable: 70% of internal neurons active vs 33%.
+   - (b), with strengths exact but partners random, is hypoactive: KCs 11% active vs 33%.
+   - Exact in/out strength buys MB +0.11 but nothing for motor. This agrees with E01: totals are not the active ingredient.
+2. Cell-type block structure is the big step: motor +0.22, MB +0.17, all-internal +0.19, and overall excitability back to native (0.314 vs 0.331).
+3. Space adds a further, consistent gain (all internal +0.04, DAN +0.08, CX +0.04). **But (d) also moves far fewer edges (24% vs 71%)**, so part of that gain may just be "closer to native". E04 controls for this.
+4. A clear gap to real remains on MB at the neuron level (0.87 vs 0.99). E03 asks whether that gap is computation or identity.
+
+**Next.** E03: re-score the saved spikes at the cell-type level to separate "wrong neurons of the right type fire" from "wrong amount of activity per type".
+
+## E03: type-level re-scoring (`experiments/E03_type_level.json`, `scripts/autoresearch/rescore_types.py`)
+
+**What changed.** No new simulations; E01 and E02 spike vectors were re-scored.
+- `type_acc` = 1 − Σₜ nₜ|fₜ − fₜʳᵉᶠ| / Σ nₜ, where fₜ is the fraction of cell type t active. This is the highest neuron-level accuracy achievable given the per-type active fractions.
+- `identity` = `type_acc` − `acc`: the part of the error due only to *which* neurons inside each type fire.
+- Per-run rows are appended to `runs.jsonl` under experiment `E03_type_level`.
+
+**Results** (mean over 5 seeds; full tables with sd in `results/autoresearch/E03_type_level/summary.md`):
+
+| condition | motor type_acc | MB type_acc | KC type_acc | DAN type_acc | all type_acc | MB identity loss | KC identity loss | MB per-type r |
+|---|---|---|---|---|---|---|---|---|
+| real | 0.969 | 0.996 | 0.996 | 0.993 | 0.975 | 0.007 | 0.008 | 0.998 |
+| gentle | 0.877 | 0.763 | 0.765 | 0.789 | 0.898 | 0.013 | 0.011 | 0.788 |
+| strength_matched | 0.870 | 0.842 | 0.839 | 0.888 | 0.878 | 0.039 | 0.037 | 0.774 |
+| strength6 | 0.895 | 0.977 | 0.978 | 0.976 | 0.948 | 0.049 | 0.053 | 0.990 |
+| (a) degree | 0.730 | 0.758 | 0.769 | 0.649 | 0.551 | 0.193 | 0.202 | 0.142 |
+| (b) + strength | 0.728 | 0.742 | 0.739 | 0.803 | 0.760 | 0.065 | 0.063 | 0.153 |
+| (c) + type blocks | 0.932 | 0.983 | 0.986 | 0.951 | 0.941 | 0.142 | 0.149 | 0.983 |
+| (d) + space | 0.937 | 0.988 | 0.989 | 0.971 | 0.961 | 0.117 | 0.127 | 0.991 |
+
+**What it shows.**
+1. **The ladder's remaining MB gap is almost entirely identity, not computation.** At the type level, (c) and (d) recover MB to 0.983 and 0.988 (real 0.996), and KC sparseness is native (33% active). Yet 12–15 points of neuron-level KC accuracy are lost because a different subset of KCs fires. That is expected if the odour → KC code is set by the specific PN→KC wiring: type-preserving nulls keep the code's statistics but not the code itself.
+2. **The gentle and strength-matched failures are computational, not identity.** Their identity loss is small (0.01–0.04), but their type-level MB accuracy is 0.76 and 0.84 and the KC fraction active is badly off. E01's conclusion stands: they get the amount of activity per type wrong.
+3. **Motor needs type-pair allocation, not topology.** strength6 keeps the exact topology with weights shuffled within superclass-block strata, and gets motor type_acc 0.895. Level (c) rewires 71% of edges but keeps type-pair weight multisets, and gets 0.932, while strength6 beats (c) on MB (0.977 vs 0.983 at type level ≈ tie; neuron-level 0.928 vs 0.842). So motor/DN activation depends on how strongly each *type pair* is connected; KC identity depends on exactly *which* neurons are connected.
+4. The remaining type-level gap to real is largest for DN (0.905 / 0.914 vs 0.939) and motor (0.93 vs 0.97). Space closes ~20–50% of the (c) → real gap at the type level (DAN 0.951 → 0.971, all 0.941 → 0.961), but this is still confounded by the number of edges moved.
+
+**Next.** E04: perturbation-matched control. Run level (c) with 0.33 sweeps, which retargets ~24% of edges like (d) (calibrated: 0.2 sweeps → 16%, 0.3 → 22%). If c_matched ≈ d, the "space" gain was only "fewer edges moved"; if d > c_matched, distance dependence carries information beyond type blocks.

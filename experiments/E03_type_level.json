@@ -1,0 +1,12 @@
+{
+  "id": "E03_type_level",
+  "kind": "rescore",
+  "question": "Is the ladder's neuron-level activation loss (especially in MB) a broken computation, or only a reshuffle of WHICH neurons within each cell type fire? Re-score E01+E02 spike vectors at the cell-type level.",
+  "active_min_spikes": 1,
+  "min_type_size": 5,
+  "report_regions": ["motor", "MB", "KC", "MBON", "DAN", "ALPN", "DN", "CX", "all_internal"],
+  "sources": [
+    {"experiment": "E01_strength_diagnostic", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["real", "gentle", "strength_matched", "strength6"]},
+    {"experiment": "E02_null_ladder", "ref_seeds": [101, 102, 103], "seeds": [1, 2, 3, 4, 5], "conditions": ["a_degree", "b_strength", "c_typeblocks", "d_space", "e_real"]}
+  ]
+}

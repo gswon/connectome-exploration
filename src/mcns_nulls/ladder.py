@@ -65,8 +65,26 @@ def load_site_graph(data_dir: Path, vision_map: Path | None = None) -> dict:
             for p in vm["eyes"][sd]["pairs"]:
                 gated[p[0]] = True
     live = (w >= MIN_EFFECTIVE) & ~gated[dst]
-    return dict(meta=meta, n=n, e=e, indptr=indptr, src=src, dst=dst, w=w, soma=soma, cls=cls, sc=sc,
+    soma, soma_imputed = impute_soma(soma, type_code.astype(np.int64), side, sc)
+    return dict(soma_imputed=soma_imputed, meta=meta, n=n, e=e, indptr=indptr, src=src, dst=dst, w=w, soma=soma, cls=cls, sc=sc,
                 side=side, sign_class=sign_class, type_code=type_code.astype(np.int64), gated=gated, live=live)
+
+
+def impute_soma(soma, type_code, side, sc):
+    """15% of neurons (mostly optic-lobe intrinsic and sensory) have no soma location. Fill each with
+    the mean soma of its (cell type, side), else its (superclass, side), else its superclass."""
+    soma = soma.copy()
+    bad = ~np.isfinite(soma).all(1)
+    for key in (type_code * 4 + side, sc * 4 + side, sc):
+        ok = np.isfinite(soma).all(1) & ~bad
+        m = key.max() + 1
+        cnt = np.bincount(key[ok], minlength=m)
+        mean = np.stack([np.bincount(key[ok], soma[ok, k], m) for k in range(3)], 1)
+        todo = ~np.isfinite(soma).all(1) & (cnt[key] > 0)
+        soma[todo] = mean[key[todo]] / cnt[key[todo], None]
+    rest = ~np.isfinite(soma).all(1)
+    soma[rest] = soma[~rest].mean(0)
+    return soma, bad
 
 
 def effective_mask(G, dst, w):
@@ -189,6 +207,8 @@ def ladder_null(G, level: str, sweeps: float, seed: int, n_dist_bins: int = 16):
     use_dist = level == "d"
     dist = np.sqrt(((G["soma"][s_src] - G["soma"][G["dst"][slots]]) ** 2).sum(1))
     bin_edges = np.quantile(dist, np.linspace(0, 1, n_dist_bins + 1)[1:-1])
+    if use_dist and not np.isfinite(bin_edges).all():
+        raise ValueError("non-finite soma distances: level d would silently equal level c")
     dst = G["dst"].copy()
     stats = np.zeros(5, np.int64)
     # Levels c/d alternate two partner schemes (same source type / same target type). A target-type
@@ -215,6 +235,8 @@ def ladder_null(G, level: str, sweeps: float, seed: int, n_dist_bins: int = 16):
         w[slots] = G["w"][slots][rng.permutation(len(slots))]
     st = dict(zip(["tried", "singleton_group", "duplicate", "distance_reject", "swapped"], stats.tolist()))
     st["edges_retargeted_frac"] = float((dst[slots] != G["dst"][slots]).mean())
+    if use_dist and st["distance_reject"] == 0:
+        raise RuntimeError("level d: the distance constraint never rejected a swap")
     return dst, w, st
 
 

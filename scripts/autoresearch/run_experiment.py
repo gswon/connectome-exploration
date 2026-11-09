@@ -131,12 +131,16 @@ def region_metrics(spikes, ref_active, ref_lograte, R, thr, secs):
     return out
 
 
-def logged(exp_id, chash):
+def logged(cfg):
+    """Runs already in the log for this experiment with the same condition spec, task and length
+    (matched per condition, so editing one condition of a config only reruns that condition)."""
+    specs = {c["name"]: c for c in cfg["conditions"]}
     done = {}
     if RUNS.exists():
         for line in RUNS.read_text().splitlines():
             r = json.loads(line)
-            if r["experiment"] == exp_id and r["config_hash"] == chash:
+            if (r["experiment"] == cfg["id"] and specs.get(r["condition"]) == r["cond_spec"]
+                    and r["scenario"] == cfg["scenario"] and r["secs"] == cfg["secs"]):
                 done[(r["condition"], r["seed"])] = r
     return done
 
@@ -157,7 +161,7 @@ def main():
     G = load_site_graph(DATA, SITE / "public/vision/flyvis_map.json")
     R = regions(G)
     scen, secs, thr = cfg["scenario"], cfg["secs"], cfg.get("active_min_spikes", 1)
-    done = {} if args.force else logged(exp, chash)
+    done = {} if args.force else logged(cfg)
     ghash = git_hash()
 
     # reference: native at held-out seeds

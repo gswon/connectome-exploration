@@ -1,0 +1,13 @@
+{
+  "id": "E04_space_vs_perturbation",
+  "question": "Is the (d) > (c) gain due to spatial distance structure, or only because (d) retargets fewer edges (24% vs 71%)? Level c with sweeps calibrated to retarget ~24% of edges.",
+  "scenario": "nearodor",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103],
+  "active_min_spikes": 1,
+  "conditions": [
+    {"name": "c_matched", "kind": "ladder", "level": "c", "sweeps": 0.33, "note": "calibrated: 0.3 sweeps -> 22% retargeted, d (16 sweeps) -> 24%"}
+  ],
+  "compare_with": {"E02_null_ladder": ["c_typeblocks", "d_space", "e_real"]}
+}

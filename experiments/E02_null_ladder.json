@@ -10,7 +10,7 @@
     {"name": "a_degree", "kind": "ladder", "level": "a", "sweeps": 4},
     {"name": "b_strength", "kind": "ladder", "level": "b", "sweeps": 4},
     {"name": "c_typeblocks", "kind": "ladder", "level": "c", "sweeps": 4},
-    {"name": "d_space", "kind": "ladder", "level": "d", "sweeps": 4, "dist_bins": 16},
+    {"name": "d_space", "kind": "ladder", "level": "d", "sweeps": 16, "dist_bins": 16, "note": "16 sweeps: the distance-bin constraint rejects ~44% of proposals, so 4 sweeps would leave it far less mixed than c"},
     {"name": "e_real", "kind": "native"}
   ]
 }
