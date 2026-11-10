@@ -37,7 +37,7 @@ def block_sum(X, B):
     return np.asarray((B.T @ np.asarray(B.T @ np.asarray(X).T).T))
 
 
-def _fit_xy(A, K, iters=3000, tol=1e-7, theta_blocks=None):
+def _fit_xy(A, K, iters=3000, tol=1e-7, theta_blocks=None, z0=None):
     """ML fit of p_ij = x_i y_j K_ij theta_{b_i b_j} / (1 + ...) by L-BFGS on the concave log-likelihood
     in log-parameters (gradient = observed - expected constraint). Nodes with zero out (in) degree get
     x = 0 (y = 0) and empty blocks theta = 0; they are not free parameters. Returns (P, info)."""
@@ -82,12 +82,13 @@ def _fit_xy(A, K, iters=3000, tol=1e-7, theta_blocks=None):
             g.append((Lab - block_sum(P, Bh))[fb])
         return -ll, -np.concatenate(g)
 
-    z0 = np.concatenate([np.log(kout[fo] / np.sqrt(L)), np.log(kin[fi] / np.sqrt(L))] + ([np.zeros(int(fb.sum()))] if theta_blocks is not None else []))
+    if z0 is None:
+        z0 = np.concatenate([np.log(kout[fo] / np.sqrt(L)), np.log(kin[fi] / np.sqrt(L))] + ([np.zeros(int(fb.sum()))] if theta_blocks is not None else []))
     r = minimize(f, z0, jac=True, method="L-BFGS-B", options={"maxiter": iters, "gtol": tol, "ftol": 1e-15, "maxcor": 30})
     _, P = P_of(r.x)
     err = float(np.abs(r.jac).max())
     k = na + nbv + (int(fb.sum()) if theta_blocks is not None else 0)
-    return P, {"iters": int(r.nit), "max_constraint_err": err, "k": k, "converged": bool(r.success)}
+    return P, {"iters": int(r.nit), "max_constraint_err": err, "k": k, "converged": bool(r.success), "z": r.x}
 
 
 def binary_loglik(A, P):
@@ -105,58 +106,59 @@ def fit_er(A):
     return P, {"k": 1}
 
 
+def _noz(r):
+    r[1].pop("z", None)
+    return r
+
+
 def fit_dcm(A):
-    return _fit_xy(A, np.ones(A.shape))
+    return _noz(_fit_xy(A, np.ones(A.shape)))
 
 
 def fit_bdcm(A, blocks):
     _, b = np.unique(blocks, return_inverse=True)
-    return _fit_xy(A, np.ones(A.shape), theta_blocks=(b, b.max() + 1))
+    return _noz(_fit_xy(A, np.ones(A.shape), theta_blocks=(b, b.max() + 1)))
 
 
-def fit_distance(A, D, blocks=None, lams=None):
-    """Profile ML over the length constant lam (same units as D). Returns (P, info) at the best lam."""
+def fit_distance(A, D, blocks=None, lams=None, refine=4):
+    """Profile ML over the length constant lam (same units as D): a log grid, then golden-section
+    refinement around the best grid point. Each fit warm-starts from the nearest previous lam.
+    Returns (P, info) at the best lam; info["profile"] lists (lam, loglik)."""
     if lams is None:
         med = np.median(D[A > 0])
-        lams = med * np.logspace(-1.3, 1.3, 9)
-    best = None
-    prof = []
+        lams = med * np.logspace(-1.2, 1.2, 7)
+    tb = None
+    if blocks is not None:
+        _, b = np.unique(blocks, return_inverse=True)
+        tb = (b, b.max() + 1)
+    sols = {}
+
+    def fit(lam):
+        near = min(sols, key=lambda l: abs(np.log(l / lam))) if sols else None
+        P, info = _fit_xy(A, np.exp(-D / lam), theta_blocks=tb, z0=sols[near] if near else None)
+        sols[lam] = info.pop("z")
+        return binary_loglik(A, P), P, info
+
+    best, prof = None, []
     for lam in lams:
-        K = np.exp(-D / lam)
-        if blocks is None:
-            P, info = _fit_xy(A, K)
-        else:
-            _, b = np.unique(blocks, return_inverse=True)
-            P, info = _fit_xy(A, K, theta_blocks=(b, b.max() + 1))
-        ll = binary_loglik(A, P)
+        ll, P, info = fit(float(lam))
         prof.append((float(lam), ll))
         if best is None or ll > best[0]:
-            best = (ll, lam, P, info)
-    # golden-section refinement around the grid optimum (log scale)
+            best = (ll, float(lam), P, info)
     i = int(np.argmax([p[1] for p in prof]))
     lo, hi = np.log(lams[max(i - 1, 0)]), np.log(lams[min(i + 1, len(lams) - 1)])
-    for _ in range(6):
+    for _ in range(refine):
         m1, m2 = lo + 0.382 * (hi - lo), lo + 0.618 * (hi - lo)
         r = []
-        for m in (m1, m2):
-            K = np.exp(-D / np.exp(m))
-            if blocks is None:
-                P, info = _fit_xy(A, K)
-            else:
-                _, b = np.unique(blocks, return_inverse=True)
-                P, info = _fit_xy(A, K, theta_blocks=(b, b.max() + 1))
-            ll = binary_loglik(A, P)
-            prof.append((float(np.exp(m)), ll))
+        for mm in (m1, m2):
+            ll, P, info = fit(float(np.exp(mm)))
+            prof.append((float(np.exp(mm)), ll))
             r.append(ll)
             if ll > best[0]:
-                best = (ll, np.exp(m), P, info)
-        if r[0] > r[1]:
-            hi = m2
-        else:
-            lo = m1
+                best = (ll, float(np.exp(mm)), P, info)
+        hi, lo = (m2, lo) if r[0] > r[1] else (hi, m1)
     ll, lam, P, info = best
-    info = dict(info, k=info["k"] + 1, lam=float(lam), profile=sorted(prof))
-    return P, info
+    return P, dict(info, k=info["k"] + 1, lam=float(lam), profile=sorted(prof))
 
 
 def fit_rbcm(A, iters=3000, tol=1e-7):
@@ -225,42 +227,58 @@ def info_criteria(ll, k, n_obs):
 
 
 # ----------------------------------------------------------------- weights given topology (rung b)
-def fit_weights(Wc, A, w0, blocks=None, iters=3000):
-    """Geometric excess-weight models on the observed support: w - w0 ~ Geom(q) with
-    P(w) = q^(w-w0) (1-q). Returns {model: info_criteria + fit stats}."""
+def fit_weights(Wc, A, w0, blocks=None, iters=500, tol=1e-6):
+    """Geometric excess-weight models on the observed support: w - w0 ~ Geom(q), P(w) = q^(w-w0) (1-q),
+    log q_ij = a_i + b_j (+ t_{b_i b_j}). The log-likelihood is concave; it is maximised by block-
+    coordinate Newton steps on a, b, t (each block's coordinates are independent given the others),
+    with step halving to keep every q < 1. All sums run over edges only (O(m)).
+    Returns {model: info_criteria + max strength error}."""
     e = A > 0
     X = np.where(e, Wc - w0, 0).astype(float)
     m = int(e.sum())
     out = {}
     q = X[e].mean() / (1 + X[e].mean())
-    ll = float((X[e] * np.log(q) + np.log(1 - q)).sum())
-    out["WG"] = info_criteria(ll, 1, m)
-    sout, sin = X.sum(1), X.sum(0)
+    out["WG"] = info_criteria(float((X[e] * np.log(q) + np.log(1 - q)).sum()), 1, m)
+    ii, jj = np.nonzero(e)
+    xe = X[ii, jj]
+    n = A.shape[0]
+    groups = [("a", ii, n), ("b", jj, n)]
     if blocks is not None:
-        _, b = np.unique(blocks, return_inverse=True)
-        nb = b.max() + 1
-    if blocks is not None:
-        Bh = _onehot(b, nb)
-        Sab = block_sum(X, Bh)
+        _, bb = np.unique(blocks, return_inverse=True)
+        _, pid = np.unique(bb[ii] * (bb.max() + 1) + bb[jj], return_inverse=True)
     for name in ("WCM", "BWCM") if blocks is not None else ("WCM",):
-        x = np.ones(len(sout))
-        y = np.ones(len(sin))
-        th = np.ones((nb, nb)) if name == "BWCM" else None
-        for it in range(60):
-            T = th[b][:, b] if th is not None else np.ones(X.shape)
-            x = _bisect_scale(lambda v: _ew(v[:, None] * y[None, :] * T, e).sum(1), sout, y[None, :] * T, e, axis=1)
-            y = _bisect_scale(lambda v: _ew(x[:, None] * v[None, :] * T, e).sum(0), sin, x[:, None] * T, e, axis=0)
-            if th is not None:
-                base = np.outer(x, y)
-                th = _bisect_blocks(base, e, b, nb, Sab, Bh)
-            T = th[b][:, b] if th is not None else np.ones(X.shape)
-            EW = _ew(np.outer(x, y) * T, e)
-            err = max(np.abs(EW.sum(1) - sout).max(), np.abs(EW.sum(0) - sin).max())
-            if err < 1e-6 * max(1.0, sout.max()):
+        gs = groups + ([("t", pid, pid.max() + 1)] if name == "BWCM" else [])
+        par = {g: np.zeros(size) for g, _, size in gs}
+        target = {g: np.bincount(ix, xe, size) for g, ix, size in gs}
+        active = {g: target[g] > 0 for g in par}
+        for g, ix, size in gs:
+            par[g][~active[g]] = -np.inf      # zero strength -> q = 0 on those edges
+        par["a"][active["a"]] = par["b"][active["b"]] = 0.5 * np.log(q)
+        lq = lambda: sum(par[g][ix] for g, ix, _ in gs)
+        keep = np.isfinite(lq())
+        for it in range(iters):
+            for g, ix, size in gs:
+                for _ in range(2):
+                    L = lq()
+                    qq = np.where(keep, np.exp(np.where(keep, L, -50)), 0.0)
+                    ew = qq / (1 - qq)
+                    grad = target[g] - np.bincount(ix, ew, size)
+                    hess = np.bincount(ix, ew / (1 - qq), size)          # d E[w] / d log q = q/(1-q)^2
+                    step = np.where(active[g] & (hess > 0), grad / np.maximum(hess, 1e-300), 0.0)
+                    # step halving: keep max log q over each coordinate's edges below 0
+                    mx = np.full(size, -np.inf)
+                    np.maximum.at(mx, ix[keep], L[keep])
+                    lim = np.where(np.isfinite(mx), -mx * 0.9, np.inf)    # stay inside q < 1
+                    step = np.where(step > 0, np.minimum(step, np.where(lim > 0, lim, 0)), step)
+                    par[g] = np.where(active[g], par[g] + step, par[g])
+            L = lq()
+            qq = np.where(keep, np.exp(np.where(keep, L, -50)), 0.0)
+            ew = qq / (1 - qq)
+            err = max(np.abs(target[g] - np.bincount(ix, ew, size))[active[g]].max() for g, ix, size in gs)
+            if err < tol * max(1.0, max(t.max() for t in target.values())):
                 break
-        Q = np.outer(x, y) * T
-        ll = float((X[e] * np.log(np.clip(Q[e], 1e-300, 1)) + np.log(np.clip(1 - Q[e], 1e-300, 1))).sum())
-        k = int((sout > 0).sum() + (sin > 0).sum() + (int((Sab > 0).sum()) if th is not None else 0))
+        ll = float((xe[keep] * L[keep]).sum() + np.log1p(-qq[keep]).sum())
+        k = int(sum(active[g].sum() for g in par))
         out[name] = dict(info_criteria(ll, k, m), strength_err=float(err), iters=it + 1)
     return out
 

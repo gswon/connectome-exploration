@@ -118,6 +118,10 @@ def run_maxent(cfg, G, git):
             rows.append({"condition": f"{sub}/motif/{k}", "seed": 0, "observed": obs[k],
                          **{f"z[{nm}]": z[nm][k][0] for nm in cfg["motif_models"]}, **{f"E[{nm}]": z[nm][k][1] for nm in cfg["motif_models"]}})
         md.append("")
+        log_rows(cfg, [r for r in rows if r["condition"].startswith(sub + "/")], git)   # logged per subcircuit
+        partial = RES / cfg["id"] / f"partial_{sub}.md"     # survive an interrupted run
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_text("\n".join(md) + "\n")
     return rows, md
 
 
@@ -289,7 +293,8 @@ def main():
     G = load_site_graph(DATA, SITE / "public/vision/flyvis_map.json")
     git = git_hash()
     rows, md = {"mixing": run_mixing, "maxent": run_maxent, "spectral": run_spectral, "eigvec": run_eigvec, "n7": run_n7}[cfg["kind"]](cfg, G, git)
-    log_rows(cfg, rows, git)
+    if cfg["kind"] != "maxent":       # maxent logs as it goes
+        log_rows(cfg, rows, git)
     od = RES / cfg["id"]
     od.mkdir(parents=True, exist_ok=True)
     (od / "summary.md").write_text("\n".join(md) + "\n")
