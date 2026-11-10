@@ -98,6 +98,22 @@ def build_condition(G, cond, seed, out: Path):
     raise ValueError(kind)
 
 
+def cached_build(G, cond, seed, out, shared):
+    """build_condition, optionally through a cache shared across experiments (same null graph for every
+    scene of a multi-scene readout): results/autoresearch/cache/shared/<spec hash>_s<seed>/."""
+    if not shared:
+        return build_condition(G, cond, seed, out)
+    spec = {k: v for k, v in cond.items() if k not in ("note", "name")}
+    h = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
+    d = RES / "cache" / "shared" / f"{h}_s{seed}"
+    if (d / "invariants.json").exists():
+        return (d if any(d.glob("*.u*")) or any(d.glob("*.f32")) else None), json.loads((d / "invariants.json").read_text())
+    cdir, inv = build_condition(G, cond, seed, d)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "invariants.json").write_text(json.dumps(inv, default=float))
+    return cdir, inv
+
+
 _MASKS = {}
 
 
@@ -189,6 +205,40 @@ def logged(cfg):
     return done
 
 
+class Reuse:
+    """Spike vectors from earlier experiments (cfg["reuse_from"]) with the same scene, length, seed and
+    condition spec (ignoring "note") are linked instead of re-simulated; the sim is deterministic."""
+
+    def __init__(self, cfg):
+        self.cfg, self.rows = cfg, []
+        src = set(cfg.get("reuse_from", []))
+        if src and RUNS.exists():
+            self.rows = [r for r in map(json.loads, RUNS.read_text().splitlines())
+                         if r.get("experiment") in src and r.get("scenario") == cfg["scenario"] and r.get("secs") == cfg["secs"]]
+
+    @staticmethod
+    def _spec(c):
+        return {k: v for k, v in (c or {}).items() if k != "note"}
+
+    def link_run(self, cond, seed, prefix):
+        for r in self.rows:
+            f = RES / r["experiment"] / "spikes" / f"{r['condition']}_s{seed}.spikes.u32"
+            if r["seed"] == seed and self._spec(r.get("cond_spec")) == self._spec(cond) and f.exists():
+                Path(f"{prefix}.spikes.u32").symlink_to(f.resolve())
+                return r
+        return None
+
+    def link_ref(self, seed, prefix):
+        for e in self.cfg.get("reuse_from", []):
+            f = RES / e / "spikes" / f"ref_native_s{seed}.spikes.u32"
+            cfgs = [json.loads(p.read_text()) for p in (ROOT / "experiments").glob("*.json")]
+            same = [c for c in cfgs if c.get("id") == e and c.get("scenario") == self.cfg["scenario"] and c.get("secs") == self.cfg["secs"]]
+            if same and f.exists():
+                Path(f"{prefix}.spikes.u32").symlink_to(f.resolve())
+                return True
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -208,11 +258,12 @@ def main():
     done = {} if args.force else logged(cfg)
     ghash = git_hash()
 
+    reuse = Reuse(cfg)
     # reference: native at held-out seeds
     ref = []
     for s in cfg["ref_seeds"]:
         p = spk_dir / f"ref_native_s{s}"
-        if not Path(f"{p}.spikes.u32").exists():
+        if not Path(f"{p}.spikes.u32").exists() and not reuse.link_ref(s, p):
             simulate(p, scen, s, secs, None)
         ref.append(np.fromfile(f"{p}.spikes.u32", np.uint32))
     ref = np.array(ref)
@@ -225,21 +276,33 @@ def main():
                 if (cond["name"], seed) in done:
                     continue
                 t0 = time.time()
-                cdir, inv = build_condition(G, cond, seed, cache / f"{cond['name']}_s{seed}")
-                t1 = time.time()
                 prefix = spk_dir / f"{cond['name']}_s{seed}"
-                spikes, info = simulate(prefix, scen, seed, secs, cdir)
-                rec = {"experiment": exp, "condition": cond["name"], "cond_spec": cond, "seed": seed,
-                       "scenario": scen, "secs": secs, "config_hash": chash, "git": ghash,
-                       "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "build_s": round(t1 - t0, 1),
-                       "sim_s": info["sim_s"], "invariants": inv,
-                       "regions": region_metrics(spikes, ref_active, ref_lograte, R, thr, secs),
-                       "behaviour": behaviour(info)}
+                old_rec = reuse.link_run(cond, seed, prefix)
+                if old_rec is not None:      # identical run already simulated in another experiment
+                    spikes = np.fromfile(f"{prefix}.spikes.u32", np.uint32)
+                    cdir = None
+                    rec = {"experiment": exp, "condition": cond["name"], "cond_spec": cond, "seed": seed,
+                           "scenario": scen, "secs": secs, "config_hash": chash, "git": ghash,
+                           "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "reused_from": old_rec["experiment"],
+                           "invariants": old_rec.get("invariants", {}),
+                           "regions": region_metrics(spikes, ref_active, ref_lograte, R, thr, secs),
+                           "behaviour": old_rec.get("behaviour")}
+                else:
+                    cdir, inv = cached_build(G, cond, seed, cache / f"{cond['name']}_s{seed}", cfg.get("shared_cache", False))
+                    t1 = time.time()
+                    spikes, info = simulate(prefix, scen, seed, secs, cdir)
+                    rec = {"experiment": exp, "condition": cond["name"], "cond_spec": cond, "seed": seed,
+                           "scenario": scen, "secs": secs, "config_hash": chash, "git": ghash,
+                           "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "build_s": round(t1 - t0, 1),
+                           "sim_s": info["sim_s"], "invariants": inv,
+                           "regions": region_metrics(spikes, ref_active, ref_lograte, R, thr, secs),
+                           "behaviour": behaviour(info)}
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()
                 done[(cond["name"], seed)] = rec
-                Path(f"{prefix}.json").unlink()   # timeline is in the log; keep only spikes
-                if cdir is not None:
+                if Path(f"{prefix}.json").exists():
+                    Path(f"{prefix}.json").unlink()   # timeline is in the log; keep only spikes
+                if cdir is not None and not cfg.get("shared_cache", False):
                     shutil.rmtree(cdir)
                 m = rec["regions"]
                 print(f"{cond['name']:>18s} s{seed}  motor acc {m['motor']['acc']:.3f}  MB acc {m['MB']['acc']:.3f}  "

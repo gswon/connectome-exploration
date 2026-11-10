@@ -1,5 +1,5 @@
 {
-  "id": "E11_spectral",
+  "id": "E12_spectral",
   "kind": "spectral",
   "question": "Spectral fingerprint of real vs nulls: spectral radius, circular-law radius and outliers, Henrici non-normality (subcircuits, dense); spectral radius (ARPACK) and singular-value density (stochastic Lanczos) on the full brain.",
   "subcircuits": ["walk_T1R", "MB_R"],

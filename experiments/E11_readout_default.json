@@ -1,0 +1,15 @@
+{
+  "id": "E11_readout_default",
+  "question": "Task-sensitive readout, data collection for scene 'default': real at 8 reference seeds (101-108) + real/gentle/strength_matched at eval seeds 1-5, paired with the other E11 scenes by seed and null draw.",
+  "scenario": "default",
+  "secs": 2,
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103, 104, 105, 106, 107, 108],
+  "active_min_spikes": 1,
+  "reuse_from": ["E07_default_pairs"],
+  "conditions": [
+    {"name": "real", "kind": "native"},
+    {"name": "gentle", "kind": "file", "file": "strength.u16"},
+    {"name": "strength_matched", "kind": "strength_matched"}
+  ]
+}

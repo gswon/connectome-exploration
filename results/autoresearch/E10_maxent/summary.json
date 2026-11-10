@@ -1,0 +1,273 @@
+{
+ "config": {
+  "id": "E10_maxent",
+  "note": "walk_T1R results: partial_walk_T1R.md (first run); this config completes MB_R",
+  "kind": "maxent",
+  "question": "Canonical max-entropy ladder (Squartini & Garlaschelli 2011) on the MB and walking subcircuits: which constraints does the real wiring need (log-likelihood, AIC, BIC per rung), and which 3-node motifs stay over/under-represented under each (analytic z-scores)? Includes the soma-distance kernel exp(-d/lambda) with lambda by profile maximum likelihood.",
+  "subcircuits": [
+   "MB_R"
+  ],
+  "motif_models": [
+   "DCM (a)",
+   "RBCM (a+recip)",
+   "BDCM (c)",
+   "BDDCM (d)"
+  ]
+ },
+ "git": "a790d6167362a03d2a016debcb013479c329dc52-dirty",
+ "rows": [
+  {
+   "condition": "MB_R/ER",
+   "seed": 0,
+   "loglik": -269827.4253924349,
+   "k": 1,
+   "AIC": 539656.8507848697,
+   "BIC": 539670.5838460779,
+   "lam": null,
+   "constraint_err": null
+  },
+  {
+   "condition": "MB_R/DCM (a)",
+   "seed": 0,
+   "loglik": -165023.7541933964,
+   "k": 5101,
+   "AIC": 340249.5083867928,
+   "BIC": 410301.85360973567,
+   "lam": null,
+   "constraint_err": 0.007572537982923677
+  },
+  {
+   "condition": "MB_R/RBCM (a+recip)",
+   "seed": 0,
+   "loglik": -150812.26839217043,
+   "k": 7397,
+   "AIC": 316418.53678434086,
+   "BIC": 418001.99054127256,
+   "lam": null,
+   "constraint_err": 7.769150272451952e-05
+  },
+  {
+   "condition": "MB_R/BDCM (c)",
+   "seed": 0,
+   "loglik": -97667.64938671888,
+   "k": 7807,
+   "AIC": 210949.29877343777,
+   "BIC": 318163.3076257246,
+   "lam": null,
+   "constraint_err": 1.9656050851115197
+  },
+  {
+   "condition": "MB_R/DDCM (a+space)",
+   "seed": 0,
+   "loglik": -164899.37234145383,
+   "k": 5102,
+   "AIC": 340002.74468290765,
+   "BIC": 410068.8229670587,
+   "lam": 77139.34693847991,
+   "constraint_err": 0.009445336829912776
+  },
+  {
+   "condition": "MB_R/BDDCM (d)",
+   "seed": 0,
+   "loglik": -96798.89268509106,
+   "k": 7808,
+   "AIC": 209213.78537018213,
+   "BIC": 316441.52728367713,
+   "lam": 7518.998244170218,
+   "constraint_err": 1.0
+  },
+  {
+   "condition": "MB_R/weights/WG",
+   "seed": 0,
+   "loglik": -154744.5904206454,
+   "k": 1,
+   "AIC": 309491.1808412908,
+   "BIC": 309499.8914518212
+  },
+  {
+   "condition": "MB_R/weights/WCM",
+   "seed": 0,
+   "loglik": -139368.6330270995,
+   "k": 5074,
+   "AIC": 288885.266054199,
+   "BIC": 333082.90388549684
+  },
+  {
+   "condition": "MB_R/weights/BWCM",
+   "seed": 0,
+   "loglik": -125502.58492840675,
+   "k": 7536,
+   "AIC": 266077.1698568135,
+   "BIC": 331720.3308139795
+  },
+  {
+   "condition": "MB_R/motif/021D",
+   "seed": 0,
+   "observed": 883872.0,
+   "z[DCM (a)]": -9.156854077856256,
+   "z[RBCM (a+recip)]": 0.8048567855941088,
+   "z[BDCM (c)]": -2.8325441311380906,
+   "z[BDDCM (d)]": -2.7968606358692014,
+   "E[DCM (a)]": 1056571.0951012056,
+   "E[RBCM (a+recip)]": 869972.4797589573,
+   "E[BDCM (c)]": 933661.9410449524,
+   "E[BDDCM (d)]": 932959.5604011323
+  },
+  {
+   "condition": "MB_R/motif/021U",
+   "seed": 0,
+   "observed": 4169072.0,
+   "z[DCM (a)]": -5.330177093033938,
+   "z[RBCM (a+recip)]": 0.04086828665534719,
+   "z[BDCM (c)]": -2.5099790352060163,
+   "z[BDDCM (d)]": -2.4919477207717096,
+   "E[DCM (a)]": 4493990.967932948,
+   "E[RBCM (a+recip)]": 4166673.532002264,
+   "E[BDCM (c)]": 4255662.763700633,
+   "E[BDDCM (d)]": 4254505.944392224
+  },
+  {
+   "condition": "MB_R/motif/021C",
+   "seed": 0,
+   "observed": 305504.0,
+   "z[DCM (a)]": -28.120546303556136,
+   "z[RBCM (a+recip)]": 2.7463849188390927,
+   "z[BDCM (c)]": -16.289863341032326,
+   "z[BDDCM (d)]": -16.030696820768448,
+   "E[DCM (a)]": 805504.7959092432,
+   "E[RBCM (a+recip)]": 280480.77776802215,
+   "E[BDCM (c)]": 434071.48343060067,
+   "E[BDDCM (d)]": 430705.64810113056
+  },
+  {
+   "condition": "MB_R/motif/111D",
+   "seed": 0,
+   "observed": 1093253.0,
+   "z[DCM (a)]": -14.699760153667212,
+   "z[RBCM (a+recip)]": -0.15858499016066122,
+   "z[BDCM (c)]": -0.11166713421325722,
+   "z[BDDCM (d)]": -0.10942589105136206,
+   "E[DCM (a)]": 1593145.406240078,
+   "E[RBCM (a+recip)]": 1097919.8702592887,
+   "E[BDCM (c)]": 1095723.0048313614,
+   "E[BDDCM (d)]": 1095664.0684714569
+  },
+  {
+   "condition": "MB_R/motif/111U",
+   "seed": 0,
+   "observed": 235873.0,
+   "z[DCM (a)]": -22.344729258149705,
+   "z[RBCM (a+recip)]": -1.7545197577287373,
+   "z[BDCM (c)]": -3.824576064738535,
+   "z[BDDCM (d)]": -3.81124068424891,
+   "E[DCM (a)]": 909902.8785997839,
+   "E[RBCM (a+recip)]": 263491.1792007529,
+   "E[BDCM (c)]": 284350.1022924077,
+   "E[BDDCM (d)]": 283971.8116858891
+  },
+  {
+   "condition": "MB_R/motif/030T",
+   "seed": 0,
+   "observed": 45628.0,
+   "z[DCM (a)]": -25.578689112934974,
+   "z[RBCM (a+recip)]": -16.92529691640245,
+   "z[BDCM (c)]": -27.108999342463076,
+   "z[BDDCM (d)]": -26.83734747686235,
+   "E[DCM (a)]": 95678.09752986695,
+   "E[RBCM (a+recip)]": 73649.73705499583,
+   "E[BDCM (c)]": 72286.45948387039,
+   "E[BDDCM (d)]": 71706.45275200484
+  },
+  {
+   "condition": "MB_R/motif/030C",
+   "seed": 0,
+   "observed": 748.0,
+   "z[DCM (a)]": -8.131428842933065,
+   "z[RBCM (a+recip)]": 15.684235531370671,
+   "z[BDCM (c)]": -19.27302994503155,
+   "z[BDDCM (d)]": -18.94745680451087,
+   "E[DCM (a)]": 1294.8309745731497,
+   "E[RBCM (a+recip)]": 276.75765070744126,
+   "E[BDCM (c)]": 2454.9881268052495,
+   "E[BDDCM (d)]": 2370.361120465074
+  },
+  {
+   "condition": "MB_R/motif/201",
+   "seed": 0,
+   "observed": 3322691.0,
+   "z[DCM (a)]": 18.169328414221486,
+   "z[RBCM (a+recip)]": -0.18572818141497113,
+   "z[BDCM (c)]": 3.3234735126139743,
+   "z[BDDCM (d)]": 3.2744373686571633,
+   "E[DCM (a)]": 2480351.940506343,
+   "E[RBCM (a+recip)]": 3330465.9630692173,
+   "E[BDCM (c)]": 3234727.417399343,
+   "E[BDDCM (d)]": 3236378.0802206355
+  },
+  {
+   "condition": "MB_R/motif/120D",
+   "seed": 0,
+   "observed": 12711.0,
+   "z[DCM (a)]": -2.9110507817933495,
+   "z[RBCM (a+recip)]": 1.5723441509557459,
+   "z[BDCM (c)]": 0.016986626919586047,
+   "z[BDDCM (d)]": -0.02218078783757268,
+   "E[DCM (a)]": 15739.924721599085,
+   "E[RBCM (a+recip)]": 11620.738064475283,
+   "E[BDCM (c)]": 12704.854834540887,
+   "E[BDDCM (d)]": 12718.989156392445
+  },
+  {
+   "condition": "MB_R/motif/120U",
+   "seed": 0,
+   "observed": 26603.0,
+   "z[DCM (a)]": 20.724178107007184,
+   "z[RBCM (a+recip)]": 9.697785288165862,
+   "z[BDCM (c)]": 13.27168792686608,
+   "z[BDDCM (d)]": 12.987811552589944,
+   "E[DCM (a)]": 7646.51013026451,
+   "E[RBCM (a+recip)]": 14011.57591454161,
+   "E[BDCM (c)]": 16913.828732840066,
+   "E[BDDCM (d)]": 17091.872313896554
+  },
+  {
+   "condition": "MB_R/motif/120C",
+   "seed": 0,
+   "observed": 4838.0,
+   "z[DCM (a)]": -13.131832479160094,
+   "z[RBCM (a+recip)]": 4.738096091785487,
+   "z[BDCM (c)]": -4.859202594388956,
+   "z[BDDCM (d)]": -5.085304872327404,
+   "E[DCM (a)]": 8777.125343999513,
+   "E[RBCM (a+recip)]": 3137.2434385521333,
+   "E[BDCM (c)]": 5691.301360284488,
+   "E[BDDCM (d)]": 5724.364632334192
+  },
+  {
+   "condition": "MB_R/motif/210",
+   "seed": 0,
+   "observed": 31404.0,
+   "z[DCM (a)]": -4.914707240116758,
+   "z[RBCM (a+recip)]": 0.7864948662161508,
+   "z[BDCM (c)]": -4.490144373080824,
+   "z[BDDCM (d)]": -4.422164853079455,
+   "E[DCM (a)]": 37018.02029819761,
+   "E[RBCM (a+recip)]": 30293.49832854076,
+   "E[BDCM (c)]": 34826.77729447748,
+   "E[BDDCM (d)]": 34778.998349507776
+  },
+  {
+   "condition": "MB_R/motif/300",
+   "seed": 0,
+   "observed": 6515.0,
+   "z[DCM (a)]": 167.02239608300908,
+   "z[RBCM (a+recip)]": 2.1963128235657705,
+   "z[BDCM (c)]": 66.86494517604814,
+   "z[BDDCM (d)]": 63.72755396567776,
+   "E[DCM (a)]": 1169.3742295263085,
+   "E[RBCM (a+recip)]": 6241.518911689632,
+   "E[BDCM (c)]": 2657.536538717764,
+   "E[BDDCM (d)]": 2727.8405507593748
+  }
+ ]
+}

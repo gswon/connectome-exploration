@@ -1,0 +1,16 @@
+{
+  "id": "E11_readout",
+  "kind": "readout",
+  "question": "Validate a task-sensitive readout: trial-averaged, seed-paired cell-type response profiles (scene minus default) and scene decoding, real vs gentle vs strength-matched shuffle.",
+  "secs": 2,
+  "baseline": "default",
+  "scenes": {"default": "E11_readout_default", "nearodor": "E11_readout_nearodor", "onfood": "E11_readout_onfood"},
+  "contrasts": ["nearodor", "onfood"],
+  "seeds": [1, 2, 3, 4, 5],
+  "ref_seeds": [101, 102, 103, 104, 105, 106, 107, 108],
+  "conditions": ["real", "gentle", "strength_matched"],
+  "type_groups": {"motor+DN": ["motor", "DN"], "MB": ["MB"], "CX": ["CX"]},
+  "top_frac": 0.02,
+  "n_boot": 2000,
+  "decode_features": 200
+}

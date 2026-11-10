@@ -1,5 +1,5 @@
 {
-  "id": "E12_eigvec_ceiling",
+  "id": "E14_eigvec_ceiling",
   "kind": "eigvec",
   "question": "Eigenvector-randomisation ceiling: with the exact real spectrum but random eigenvectors (W' = Q Lambda Q^-1), how much of the subcircuit's linear input->output map survives, compared with wiring nulls that do not preserve the spectrum?",
   "subcircuits": ["walk_T1R", "MB_R"],

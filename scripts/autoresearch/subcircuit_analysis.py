@@ -75,13 +75,15 @@ def run_maxent(cfg, G, git):
         D = distances(G, m)
         n_obs = n * (n - 1)
         fits, states = {}, {}
+        keep = set(cfg["motif_models"])     # store dyad states only for motif models, lazily (E10b OOM)
+        lazy = lambda name, P: states.__setitem__(name, P) if name in keep else None
         t = time.time()
-        P, i = me.fit_er(A); fits["ER"] = (me.binary_loglik(A, P), i); states["ER"] = me.dcm_states(P)
-        P, i = me.fit_dcm(A); fits["DCM (a)"] = (me.binary_loglik(A, P), i); states["DCM (a)"] = me.dcm_states(P)
-        st, i = me.fit_rbcm(A); fits["RBCM (a+recip)"] = (me.rbcm_loglik(A, st), i); states["RBCM (a+recip)"] = st
-        P, i = me.fit_bdcm(A, blocks); fits["BDCM (c)"] = (me.binary_loglik(A, P), i); states["BDCM (c)"] = me.dcm_states(P)
-        P, i = me.fit_distance(A, D); fits["DDCM (a+space)"] = (me.binary_loglik(A, P), i); states["DDCM (a+space)"] = me.dcm_states(P)
-        P, i = me.fit_distance(A, D, blocks=blocks); fits["BDDCM (d)"] = (me.binary_loglik(A, P), i); states["BDDCM (d)"] = me.dcm_states(P)
+        P, i = me.fit_er(A); fits["ER"] = (me.binary_loglik(A, P), i); lazy("ER", P)
+        P, i = me.fit_dcm(A); fits["DCM (a)"] = (me.binary_loglik(A, P), i); lazy("DCM (a)", P)
+        st, i = me.fit_rbcm(A); fits["RBCM (a+recip)"] = (me.rbcm_loglik(A, st), i); lazy("RBCM (a+recip)", st)
+        P, i = me.fit_bdcm(A, blocks); fits["BDCM (c)"] = (me.binary_loglik(A, P), i); lazy("BDCM (c)", P)
+        P, i = me.fit_distance(A, D); fits["DDCM (a+space)"] = (me.binary_loglik(A, P), i); lazy("DDCM (a+space)", P)
+        P, i = me.fit_distance(A, D, blocks=blocks); fits["BDDCM (d)"] = (me.binary_loglik(A, P), i); lazy("BDDCM (d)", P)
         print(sub, "fits", round(time.time() - t), "s", flush=True)
         # weights given topology (rung b and its block version)
         e = internal_edges(G, m)
@@ -89,6 +91,7 @@ def run_maxent(cfg, G, git):
         Wc = np.zeros((n, n))
         Wc[loc[G["src"][e]], loc[G["dst"][e]]] = G["w"][e]
         wfits = me.fit_weights(Wc, A, 6, blocks)
+        del Wc, D, P
         md += [f"**{sub}** ({n} neurons, {int(A.sum())} effective edges, {len(np.unique(blocks))} types)", "",
                "| binary model (rung) | k | log-lik | AIC | BIC | ΔBIC vs DCM | λ (soma units) | max constraint err |", "|---|---|---|---|---|---|---|---|"]
         bic_dcm = me.info_criteria(fits["DCM (a)"][0], fits["DCM (a)"][1]["k"], n_obs)["BIC"]
@@ -110,7 +113,9 @@ def run_maxent(cfg, G, git):
         z = {}
         for name in cfg["motif_models"]:
             t = time.time()
-            ms = me.motif_stats(states[name])
+            st = states.pop(name)
+            ms = me.motif_stats(st if isinstance(st, tuple) else me.dcm_states(st))
+            del st
             z[name] = {k: ((obs[k] - E) / s if s > 0 else float("nan"), E, s) for k, (E, s) in ms.items()}
             print(sub, "motifs", name, round(time.time() - t), "s", flush=True)
         for k in me.MOTIFS:

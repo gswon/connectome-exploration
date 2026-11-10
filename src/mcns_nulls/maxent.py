@@ -40,18 +40,28 @@ def block_sum(X, B):
 def _fit_xy(A, K, iters=3000, tol=1e-7, theta_blocks=None, z0=None):
     """ML fit of p_ij = x_i y_j K_ij theta_{b_i b_j} / (1 + ...) by L-BFGS on the concave log-likelihood
     in log-parameters (gradient = observed - expected constraint). Nodes with zero out (in) degree get
-    x = 0 (y = 0) and empty blocks theta = 0; they are not free parameters. Returns (P, info)."""
+    x = 0 (y = 0) and empty blocks theta = 0; they are not free parameters. Saturated blocks (every
+    allowed pair connected) have their MLE at theta = +inf, so they are pinned at p = 1 and are not free
+    parameters either (an unpinned saturated block makes L-BFGS diverge: E10b MB_R, 1,209 such blocks).
+    P is computed from log-odds (no overflow). Returns (P, info)."""
     from scipy.optimize import minimize
+    from scipy.special import expit
     n = A.shape[0]
     kout, kin = A.sum(1).astype(float), A.sum(0).astype(float)
     K = K.astype(float).copy()
     np.fill_diagonal(K, 0)
+    with np.errstate(divide="ignore"):
+        logK = np.log(K)
     fo, fi = kout > 0, kin > 0
+    sat_pair = np.zeros((n, n), bool)
     if theta_blocks is not None:
         b, nb = theta_blocks
         Bh = _onehot(b, nb)
         Lab = block_sum(A, Bh)
-        fb = Lab > 0
+        poss = block_sum((K > 0).astype(float), Bh)
+        sat = (Lab >= poss - 0.5) & (poss > 0)
+        fb = (Lab > 0) & ~sat
+        sat_pair = sat[b][:, b] & (K > 0)
     L = A.sum()
     na, nbv = int(fo.sum()), int(fi.sum())
 
@@ -61,34 +71,45 @@ def _fit_xy(A, K, iters=3000, tol=1e-7, theta_blocks=None, z0=None):
         lt = None
         if theta_blocks is not None:
             lt = np.full((nb, nb), -np.inf); lt[fb] = z[na + nbv:]
+            lt[sat] = 0.0          # placeholder; those pairs are overwritten with p = 1 below
         return al, be, lt
 
-    def P_of(z):
+    def logodds(z):
         al, be, lt = unpack(z)
-        with np.errstate(over="ignore", invalid="ignore"):
-            X = np.exp(al[:, None] + be[None, :]) * K
-            if lt is not None:
-                X = X * np.exp(lt)[b][:, b]
-        X = np.nan_to_num(X)
-        return X, X / (1 + X)
+        lo = al[:, None] + be[None, :] + logK
+        if lt is not None:
+            lo = lo + lt[b][:, b]
+        return lo
+
+    def P_of(z):
+        lo = logodds(z)
+        P = expit(lo)
+        P[sat_pair] = 1.0
+        return lo, P
+
+    free = ~sat_pair
 
     def f(z):
-        X, P = P_of(z)
-        al, be, lt = unpack(z)
-        ll = (z[:na] * kout[fo]).sum() + (z[na:na + nbv] * kin[fi]).sum() - np.log1p(X).sum()
+        lo, P = P_of(z)
+        fin = free & np.isfinite(lo)
+        # exact Bernoulli log-likelihood over non-pinned pairs (pinned p=0 pairs have A=0, p=1 pairs A=1: 0)
+        ll = (A[fin] * lo[fin]).sum() - np.logaddexp(0, lo[fin]).sum()
         g = [kout[fo] - P.sum(1)[fo], kin[fi] - P.sum(0)[fi]]
-        if lt is not None:
-            ll += (lt[fb] * Lab[fb]).sum()
+        if theta_blocks is not None:
             g.append((Lab - block_sum(P, Bh))[fb])
         return -ll, -np.concatenate(g)
 
     if z0 is None:
         z0 = np.concatenate([np.log(kout[fo] / np.sqrt(L)), np.log(kin[fi] / np.sqrt(L))] + ([np.zeros(int(fb.sum()))] if theta_blocks is not None else []))
-    r = minimize(f, z0, jac=True, method="L-BFGS-B", options={"maxiter": iters, "gtol": tol, "ftol": 1e-15, "maxcor": 30})
+    r = minimize(f, z0, jac=True, method="L-BFGS-B", options={"maxiter": iters, "gtol": tol, "ftol": 0.0, "maxcor": 30})   # ftol 0: stop on the constraint error (gtol), not on relative f change
     _, P = P_of(r.x)
+    np.fill_diagonal(P, 0)
     err = float(np.abs(r.jac).max())
-    k = na + nbv + (int(fb.sum()) if theta_blocks is not None else 0)
-    return P, {"iters": int(r.nit), "max_constraint_err": err, "k": k, "converged": bool(r.success), "z": r.x}
+    k = na + nbv + (int(fb.sum() + sat.sum()) if theta_blocks is not None else 0)   # pinned saturated blocks are still fitted (boundary MLE)
+    info = {"iters": int(r.nit), "max_constraint_err": err, "k": k, "converged": bool(r.success), "z": r.x}
+    if theta_blocks is not None:
+        info["saturated_blocks"] = int(sat.sum())
+    return P, info
 
 
 def binary_loglik(A, P):
@@ -200,7 +221,7 @@ def fit_rbcm(A, iters=3000, tol=1e-7):
 
     L = max(F.sum(), 1); Lm = max(M.sum(), 1)
     z0 = np.concatenate([np.log(ko[fo] / np.sqrt(L)), np.log(ki[fi] / np.sqrt(L)), np.log(kr[fr] / np.sqrt(Lm))])
-    r = minimize(f, z0, jac=True, method="L-BFGS-B", options={"maxiter": iters, "gtol": tol, "ftol": 1e-15, "maxcor": 30})
+    r = minimize(f, z0, jac=True, method="L-BFGS-B", options={"maxiter": iters, "gtol": tol, "ftol": 0.0, "maxcor": 30})   # ftol 0: stop on the constraint error (gtol), not on relative f change
     Xf, Xm, D = parts(r.x)
     Pf, Pm = Xf / D, Xm / D
     P0 = np.where(off, 1 / D, 0)
@@ -362,26 +383,22 @@ def motif_stats(states, observed=None, need_sigma=True, dtype=np.float64):
     for s in S:
         np.fill_diagonal(s, 0)
     prods = {(a, b): S[a] @ S[b] for a in range(4) for b in range(4)}
-    counts = {m: 0.0 for m in MOTIFS}
-    grads = {m: [np.zeros_like(S[0]) for _ in range(4)] for m in MOTIFS} if need_sigma else None
-    for (a, b, c), code in COMBOS.items():
-        if code is None:
-            continue
-        counts[code] += float((prods[(a, b)] * S[c].T).sum()) / 6
-        if need_sigma:
-            g = grads[code]
-            g[a] += prods[(b, c)].T / 6      # d/dS_a[i,j] of sum_ijk Sa_ij Sb_jk Sc_ki = (Sb Sc)[j,i]
-            g[b] += prods[(c, a)].T / 6
-            g[c] += prods[(a, b)].T / 6
+    by_code = {m: [abc for abc, code in COMBOS.items() if code == m] for m in MOTIFS}
+    counts = {m: sum(float((prods[(a, b)] * S[c].T).sum()) for a, b, c in by_code[m]) / 6 for m in MOTIFS}
     if not need_sigma:
         return counts
     iu = np.triu_indices(S[0].shape[0], 1)
+    pt = [S[t][iu] for t in range(4)]
     out = {}
-    for m in MOTIFS:
-        g = grads[m]
+    for m in MOTIFS:       # one motif's gradient at a time: 4 n x n buffers instead of 13 x 4 (E10b OOM)
+        g = [np.zeros_like(S[0]) for _ in range(4)]
+        for a, b, c in by_code[m]:
+            g[a] += prods[(b, c)].T / 6      # d/dS_a[i,j] of sum_ijk Sa_ij Sb_jk Sc_ki = (Sb Sc)[j,i]
+            g[b] += prods[(c, a)].T / 6
+            g[c] += prods[(a, b)].T / 6
         # total derivative w.r.t. the state of unordered dyad {i<j}: state t at (i,j) <=> TRANSPOSE[t] at (j,i)
         gt = [g[t][iu] + g[TRANSPOSE[t]].T[iu] for t in range(4)]
-        pt = [S[t][iu] for t in range(4)]
+        del g
         mean = sum(p * q for p, q in zip(pt, gt))
         var = sum(p * q * q for p, q in zip(pt, gt)) - mean ** 2
         out[m] = (counts[m], float(np.sqrt(max(var.sum(), 0.0))))

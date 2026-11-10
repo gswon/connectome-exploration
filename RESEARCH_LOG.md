@@ -297,3 +297,84 @@ E09 first checks MCMC mixing.
 5. In MB_R, rung (c) already keeps the spectral radius exactly and halves the spectral distance of rung (b). Spectrum matching (N7) can only add on top of that.
 
 **Next.** E10: canonical max-entropy fits with log-likelihood, AIC and BIC per rung, plus analytic motif z-scores, on both subcircuits.
+
+## E10: canonical max-entropy ladder (`experiments/E10_maxent.json`, `experiments/E10b_maxent_MB.json`, `src/mcns_nulls/maxent.py`)
+
+**What.** Exact max-entropy (canonical) versions of each ladder rung, fitted by maximum likelihood on each subcircuit's internal effective edges. The binary models are ER, DCM (a), RBCM (a + reciprocity), BDCM (c: + cell-type block-pair counts), DDCM (a + distance kernel) and BDDCM (d). The weight models given topology are WG, WCM (b) and BWCM (b + c). Each model reports log-likelihood, AIC, BIC and analytic motif z-scores. Full tables: `results/autoresearch/E10_maxent/partial_walk_T1R.md`, `partial_MB_R.md`, `summary.json`.
+
+**Fixes made before the MB_R numbers count.**
+1. *OOM.* The first MB_R run died at the 4 GB limit (`E10b_oom.log`): `motif_stats` held 13 × 4 n² gradient buffers at once. It now accumulates one motif at a time, and fitted states are kept only for the motif models.
+2. *BDCM non-convergence.* The second run "converged" with a constraint error of 7.2e3 and ll −13.4M (`E10b_unconverged.log`). The cause was 1,209 saturated block pairs: every possible pair in the block is an edge, so the MLE lies at θ = +∞. Saturated pairs are now pinned at P = 1, with log-odds computed in log space, and L-BFGS stops on the gradient only (`ftol` 0).
+   - walk_T1R is unchanged under the fix: ll −11,077.2, k 14,588, 6,675 saturated blocks.
+   - The 22 MB_R rows of the bad run were moved out of runs.jsonl into `superseded_MB_R_unconverged_BDCM.jsonl`; `superseded_partial_MB_R_unconverged_BDCM.md` is kept for the record.
+3. MB_R BDCM/BDDCM still stall at a max block-count error of about 2 edges (degree error ≤ 0.5) on blocks of thousands of edges. I accepted this as converged enough for model comparison, since the BIC gaps are of order 10⁴–10⁵.
+
+**Results (ΔBIC vs DCM; negative = better).**
+
+| model | walk_T1R | MB_R |
+|---|---|---|
+| RBCM (a + recip) | +4,150 | +7,700 |
+| BDCM (c) | +35,537 | **−92,139** |
+| DDCM (a + space) | **−546** | −233 |
+| BDDCM (d) | +35,545 | **−93,860** |
+| best weight model by BIC | WCM (b) | BWCM (b + c) |
+
+**What it shows.**
+1. **MB_R: type blocks are the dominant structure.**
+   - BDCM improves on DCM by ΔBIC −92k.
+   - Space adds a further −1.7k on top of blocks (BDDCM vs BDCM), with λ ≈ 7.5k soma units.
+   - Weights also prefer block strengths (BWCM BIC 331,720 vs WCM 333,083).
+2. **walk_T1R: type blocks do not pay for their parameters.** With 1,020 types for 1,728 neurons, BDCM has 14,588 parameters. It fits far better (ll −11k vs −80k) but loses on BIC by +35k. Only space pays (DDCM −546). This is the canonical counterpart of the frozen (c) chain in E09.
+3. **Motifs.**
+   - walk_T1R: BDCM explains every triad class within |z| ≤ 3, while DCM leaves z up to +45 (class 300).
+   - MB_R: no model explains the feedforward loop 030T (z −17 to −27, observed below expected) or full reciprocal triangles 300 (BDCM +67, RBCM +2.2). Reciprocity, which BDCM does not constrain, accounts for most of the MB_R triad excess.
+4. **Implication for E13.** In MB_R, nulls (c) and BDCM are the models that the data support, which makes them meaningful equivalence candidates. On walk_T1R, (c) is near-trivial (E09), and BDCM is over-parameterised there.
+
+**Next.** E13 equivalence test (E12 spectral fingerprint not yet run).
+
+## E11: task-sensitive readout (`experiments/E11_readout*.json`, `scripts/autoresearch/readout.py`)
+
+**What changed.**
+- New readout on **cell-type mean rates** (13,048 types, internal neurons), paired by seed and null draw.
+  - Δ = rate(scene) − rate(default), averaged over eval seeds 1–5.
+  - Reference Δ = real wiring at seeds 101–108.
+  - Scores: `profile_r` (Pearson r over the group's types), `top_r` (over the reference top 2% \|Δ\|) and `gain`.
+  - 95% CIs by bootstrap over eval seeds.
+- Scene decoding (default / nearodor / onfood) with a nearest-centroid classifier on the 200 most scene-discriminative types:
+  - `own`: leave-one-seed-out on the condition's own runs.
+  - `transfer`: trained on real refs and applied to the condition.
+- Data: 3 scenes × (8 ref + real/gentle/strength_matched × 5 seeds).
+  - Runs already done in E07 (default) and E01 (nearodor) were linked, not re-simulated (`Reuse` in `run_experiment.py`; the sim is deterministic).
+  - onfood is all new.
+- The runs.jsonl git hashes read `-dirty`: E13 code edits were uncommitted while E11 ran. They do not touch the E11 path, which is committed here as it ran.
+
+**Results** (full table: `results/autoresearch/E11_readout/summary.md`):
+
+| contrast | group | real (ceiling) | gentle | strength_matched |
+|---|---|---|---|---|
+| onfood − default | all types, profile r | **0.998 [0.993, 0.999]** | 0.739 [0.729, 0.746] | 0.636 [0.509, 0.662] |
+| onfood − default | motor+DN | 1.000 [0.999, 1.000] | 0.851 [0.847, 0.853] | 0.681 [0.458, 0.751] |
+| onfood − default | MB | 0.967 [0.847, 0.984] | 0.172 [0.145, 0.210] | 0.418 [0.054, 0.484] |
+| onfood − default | CX | 0.987 [−0.314, 0.998] | −0.018 | −0.196 |
+| nearodor − default | all types | 0.886 **[0.162, 0.922]** | −0.053 [−0.217, 0.129] | 0.178 [−0.089, 0.203] |
+| nearodor − default | motor+DN | 0.934 [−0.043, 0.964] | −0.110 | 0.099 |
+
+Scene decoding (chance 0.33):
+
+| condition | own LOO | transfer (trained on real refs) |
+|---|---|---|
+| real | 0.600 | 0.800 |
+| gentle | 0.733 | 0.333 |
+| strength_matched | 0.733 | 0.400 |
+| real (ref seeds, LOO) | 0.792 | — |
+
+**What it shows.**
+1. **The type-level, seed-paired readout is task-sensitive where the E06–E08 neuron-level metrics were not.**
+   - onfood: native reproduces the reference response profile almost exactly (r = 0.998, tight CI).
+   - Both shuffles are clearly below it, gentle at 0.74 and strength_matched at 0.64, with non-overlapping CIs.
+   - MB separates most (0.97 vs 0.17 / 0.42).
+2. **The odour scene is a weak, unreliable stimulus at 5 seeds.** Native nearodor − default has point r 0.89 but a bootstrap CI down to 0.16. Some seeds respond strongly and others barely do. This affects E13, which uses nearodor and threat.
+3. Transfer decoding separates wiring from noise: real lands in the real brain's scene clusters (0.80), and both shuffles are at chance (0.33–0.40). The shuffles' higher *own* decoding (0.73) means their scenes stay distinguishable, but in a different region of state space.
+4. Caveats:
+   - The MB and CX top-responder sets have only 2 and 6 types, so `top_r` there is ±1 or unstable; use `profile_r`.
+   - On food, the real fly feeds in 100% of windows, so the onfood contrast is partly "feeding vs not".
