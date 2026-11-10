@@ -1,0 +1,5 @@
+graph_id,null_type,circuit,jaccard_to_native,eff_edges,E_mass,I_mass,spectral_radius,sweeps,plateau_flag
+E13P-native,native,walk_T1R,1.0,17558,151610,205758,358.30683430917964,0,na
+E13P-native,native,MB_R,1.0,44829,658030,109165,1948.7980479507312,0,na
+E13P-native,native,walk_T1L,1.0,22852,227906,262942,437.14662270260345,0,na
+E13P-native,native,MB_L,1.0,43874,639084,113728,2056.8513798785984,0,na
