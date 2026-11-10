@@ -378,3 +378,8 @@ Scene decoding (chance 0.33):
 4. Caveats:
    - The MB and CX top-responder sets have only 2 and 6 types, so `top_r` there is ±1 or unstable; use `profile_r`.
    - On food, the real fly feeds in 100% of windows, so the onfood contrast is partly "feeding vs not".
+
+## Dashboard (`scripts/dashboard/build_dashboard.py` → `dashboard/index.html`, git-ignored)
+
+Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. This machine has no `python` on PATH, so `python3` is used; the script needs only the standard library. It is rebuilt after every experiment, between jobs only.
+- 2026-11-10, after E10b/E11: dashboard rebuilt. 343 runs.jsonl rows; no E13 rows yet.

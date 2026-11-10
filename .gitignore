@@ -28,3 +28,10 @@ site/public/data/nulls/*.dst.u32
 # autoresearch: per-run spike vectors and generated null graphs (regenerable from experiments/*.json)
 results/autoresearch/*/spikes/
 results/autoresearch/cache/
+# E13 equivalence: per-run spikes, null edge lists, BDCM fits, temp CSR (regenerable from configs/E13_equiv)
+results/E13_equiv/spikes/
+results/E13_equiv/graphs/
+results/E13_equiv/cache/
+results/E13_equiv/tmp_cond/
+# performance dashboard (build output of scripts/dashboard/build_dashboard.py)
+/dashboard/
