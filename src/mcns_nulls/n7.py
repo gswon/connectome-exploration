@@ -54,6 +54,14 @@ class SubSwap:
     def propose(self):
         """One valid type-preserving swap (e1, e2) or None."""
         e1 = int(self.rng.integers(len(self.s)))
+        if self.level == "a":       # degree only: any partner (weights are permuted separately afterwards)
+            e2 = int(self.rng.integers(len(self.s)))
+            a, b, c, d = self.s[e1], self.d[e1], self.s[e2], self.d[e2]
+            if e1 == e2 or a == c or b == d or a == d or c == b:
+                return None
+            if a * self.n + d in self.exists or c * self.n + b in self.exists:
+                return None
+            return e1, e2
         g = self.groups[int(self.key[e1])]
         if len(g) < 2:
             return None
@@ -75,7 +83,7 @@ class SubSwap:
 
     def apply(self, e1, e2):
         a, b, c, d = self.s[e1], self.d[e1], self.s[e2], self.d[e2]
-        v1, v2 = self.val[e1], self.val[e2]
+        v1, v2 = self.val[e1], self.val[e2]   # level "a" swaps can pair different weights: W tracks each edge's own value
         self.W[b, a] -= v1; self.W[d, a] += v1
         self.W[d, c] -= v2; self.W[b, c] += v2
         self.exists -= {a * self.n + b, c * self.n + d}

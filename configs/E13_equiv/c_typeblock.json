@@ -1,0 +1,3 @@
+{"condition": "c_typeblock", "null_type": "c", "sampler": "swap", "level": "c", "sweeps": 16,
+ "circuits": ["walk_T1R", "MB_R"], "scenarios": ["nearodor", "threat"], "secs": 2, "match_sin": true,
+ "note": "Ladder (c) inside the subcircuit: target swaps of equal weight and source sign sharing source or target type (degree, strength by sign, every (sign, pre type, post type) count and weight multiset exact). Sweep = one proposal per internal edge; run to 16 sweeps; plateau_flag = |J(16) - J(8)| < 0.005."}

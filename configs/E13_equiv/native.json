@@ -1,0 +1,3 @@
+{"condition": "native", "null_type": "native", "sampler": "none", "circuits": ["none"],
+ "scenarios": ["nearodor", "threat"], "secs": 2,
+ "note": "Real wiring. One brain for every circuit; its runs are scored on every region incl. the left mirrors walk_T1L / MB_L."}

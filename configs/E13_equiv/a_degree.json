@@ -1,0 +1,3 @@
+{"condition": "a_degree", "null_type": "a", "sampler": "swap", "level": "a", "sweeps": 8,
+ "circuits": ["walk_T1R", "MB_R"], "scenarios": ["nearodor", "threat"], "secs": 2, "match_sin": true,
+ "note": "Positive control. Ladder (a) inside the subcircuit: unconstrained target swaps (in/out degree exact), then one permutation of internal weights over all internal edges. Expected to fail equivalence."}

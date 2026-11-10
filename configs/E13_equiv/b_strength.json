@@ -1,0 +1,3 @@
+{"condition": "b_strength", "null_type": "b", "sampler": "swap", "level": "b", "sweeps": 8,
+ "circuits": ["walk_T1R", "MB_R"], "scenarios": ["nearodor", "threat"], "secs": 2, "match_sin": true,
+ "note": "Ladder (b) inside the subcircuit: target swaps of equal weight and source sign (degree and in/out strength by sign exact; partners unconstrained by type). 8 sweeps (>= 4 requested; E09: plateau by ~3 swaps/edge)."}

@@ -1,0 +1,6 @@
+{
+  "note": "E13 phases. Seed list S = seed_start .. seed_start + n_native - 1; native runs every seed in S; null graph i (1-based) runs seeds s_i and s_(i mod N)+1. Reference panel = native at seeds 101-105 (never a test seed).",
+  "panel_seeds": [101, 102, 103, 104, 105],
+  "pilot": {"n_graphs": 10, "n_native": 10, "seed_start": 201},
+  "main":  {"n_graphs": 30, "n_native": 30, "seed_start": 301}
+}

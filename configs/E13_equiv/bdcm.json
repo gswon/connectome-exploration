@@ -1,0 +1,3 @@
+{"condition": "bdcm", "null_type": "bdcm", "sampler": "bdcm", "circuits": ["walk_T1R", "MB_R"],
+ "scenarios": ["nearodor", "threat"], "secs": 2, "match_sin": true,
+ "note": "Independent draws from the block-degree-corrected max-entropy model (BDCM, maxent.fit_bdcm on cell types; fitted once per circuit). Native internal weights assigned within source sign. No chain, so sweeps = 0 and plateau_flag = na."}

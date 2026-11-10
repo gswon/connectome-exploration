@@ -18,7 +18,7 @@ import numpy as np
 
 from .ladder import MIN_EFFECTIVE, in_strength_by_sign
 
-SUBCIRCUITS = ("MB_R", "walk_T1R")
+SUBCIRCUITS = ("MB_R", "walk_T1R", "MB_L", "walk_T1L")   # *_L: left-hemisphere mirrors (somaSide L)
 INH_GAIN = 0.577   # brain_params.json inhGain: inhibitory synapses are scaled by this in the kernel
 
 
@@ -31,12 +31,12 @@ def subcircuit_mask(G, name: str, data_dir: Path, ann_path: Path):
     C = np.asarray(G["meta"]["classes"])[G["cls"]]
     S = np.asarray(G["meta"]["superclasses"])[G["sc"]]
     T = np.asarray(G["meta"]["types"])
-    right = G["side"] == 2
-    if name == "MB_R":
-        return (np.isin(C, ["Kenyon_Cell", "MBON", "DAN", "ALPN"]) | np.isin(T, ["APL", "DPM"])) & right
-    if name == "walk_T1R":
-        return np.isin(S, ["vnc_intrinsic", "vnc_motor"]) & (a.somaNeuromere.fillna("").to_numpy() == "T1") & right
-    raise ValueError(name)
+    if name not in SUBCIRCUITS:
+        raise ValueError(name)
+    side = G["side"] == {"R": 2, "L": 1}[name[-1]]      # neurons.bin side codes: L 1, R 2, M 3
+    if name.startswith("MB_"):
+        return (np.isin(C, ["Kenyon_Cell", "MBON", "DAN", "ALPN"]) | np.isin(T, ["APL", "DPM"])) & side
+    return np.isin(S, ["vnc_intrinsic", "vnc_motor"]) & (a.somaNeuromere.fillna("").to_numpy() == "T1") & side
 
 
 def internal_edges(G, mask):
@@ -111,7 +111,7 @@ def embed(G, mask, new_src, new_dst, new_w, match_sin=True):
         gain[nw] = ratio[dst[nw], G["sign_class"][src[nw]]].astype(np.float32)
     indptr = np.zeros(G["n"] + 1, np.int64)
     indptr[1:] = np.cumsum(np.bincount(src, minlength=G["n"]))
-    return dict(indptr=indptr, indices=dst, weights=w, edgegain=gain, src=src, sin_unmatched_frac=unmatched)
+    return dict(indptr=indptr, indices=dst, weights=w, edgegain=gain, src=src, is_new=is_new, sin_unmatched_frac=unmatched)
 
 
 def write_condition(out: Path, emb):
