@@ -269,3 +269,31 @@ Making a task-evoked metric work would need trial averaging over many more seeds
 - `scripts/autoresearch/subcircuit_analysis.py`, and `sim.mjs` now accepts a full replacement CSR.
 
 E09 first checks MCMC mixing.
+
+## E09: MCMC mixing (`experiments/E09_mixing.json`)
+
+**What changed.** `ladder.ladder_trajectory` runs one chain and records, at cumulative sweep counts, the Jaccard similarity of the effective edge set to real. An edge counts as kept wherever it sits, so this is a stricter measure than "slots retargeted". Same seed as E02. The subcircuit chains (`n7.run_chain`, unconstrained) are tracked by swaps attempted per internal edge.
+
+**Results** (Jaccard to real):
+
+| chain | 0.25 sw | 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | plateau? | used in E02–E06 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| full (b) | 0.439 | 0.229 | 0.076 | 0.011 | 0.0020 | 0.0018 | — | — | — | yes, by 4 | 4 sweeps (mixed) |
+| full (c) | 0.681 | 0.521 | 0.372 | 0.275 | 0.234 | 0.221 | 0.218 | — | — | yes, ~0.218 by 16 | 4 sweeps: 0.234 (slightly under-mixed) |
+| full (d) | — | — | 0.915 | 0.860 | 0.789 | 0.711 | 0.641 | 0.584 | 0.543 | **no** (−0.04 per doubling at 64) | 16 sweeps: 0.641 (far from mixed) |
+
+| subcircuit chain | 0.45 swaps/edge | 0.9 | 1.8 | 2.7 | 4.5 | sliced W2/R0 at end | radius ratio at end |
+|---|---|---|---|---|---|---|---|
+| MB_R (b) | 0.320 | 0.203 | 0.160 | 0.152 | 0.151 | 0.058 | 0.98 |
+| MB_R (c) | 0.429 | 0.358 | 0.335 | 0.329 | 0.327 | 0.025 | 1.00 |
+| walk_T1R (b) | 0.268 | 0.118 | 0.056 | 0.048 | 0.046 | 0.047 | 0.78–0.92 |
+| walk_T1R (c) | 0.789 | 0.786 | 0.784 | 0.789 | 0.789 | 0.004 | 1.00 |
+
+**What it shows.**
+1. The level-(b) null in E02–E06 was mixed. Level (c) at 4 sweeps sat 0.016 Jaccard above its plateau, so it was marginally closer to real than an equilibrium draw; the E02 (c) numbers are a slight overestimate of a mixed (c) null.
+2. **Level (d) does not mix in any affordable chain length.** It still loses 0.04 Jaccard per doubling at 64 sweeps (~25 min). E02's (d) at 16 sweeps was a 24%-retargeted perturbation, not a sample from the level-(d) ensemble. E04 already reinterpreted it as a perturbation-size control, and that conclusion stands, but no claim can be made about an equilibrium (d) null. A canonical alternative that needs no mixing is the distance max-entropy model in E10/E15.
+3. Subcircuit chains plateau within ~2–3 attempted swaps per edge; ≥ 4.5 is used from here on.
+4. **Walking type blocks are almost frozen.** walk_T1R has 985 types for 1,728 neurons, so type-preserving swaps can only reach a Jaccard of 0.79. Rung (c) in the walking circuit therefore barely differs from real, and its spectrum is nearly unchanged (sliced W2 0.004 R0).
+5. In MB_R, rung (c) already keeps the spectral radius exactly and halves the spectral distance of rung (b). Spectrum matching (N7) can only add on top of that.
+
+**Next.** E10: canonical max-entropy fits with log-likelihood, AIC and BIC per rung, plus analytic motif z-scores, on both subcircuits.

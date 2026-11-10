@@ -1,0 +1,503 @@
+{
+ "config": {
+  "id": "E09_mixing",
+  "kind": "mixing",
+  "question": "Are the swap chains mixed? Jaccard similarity of the effective edge set to real vs chain length, until it plateaus (full-graph ladder levels b, c, d as used in E02-E06; subcircuit chains for E11-E13).",
+  "seed": 1,
+  "plateau_tol": 0.002,
+  "full_graph": {
+   "b": [
+    0.25,
+    0.5,
+    1,
+    2,
+    4,
+    8,
+    16
+   ],
+   "c": [
+    0.25,
+    0.5,
+    1,
+    2,
+    4,
+    8,
+    16
+   ],
+   "d": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+   ]
+  },
+  "subcircuits": {
+   "MB_R": {
+    "levels": [
+     "b",
+     "c"
+    ],
+    "steps": 200,
+    "batch": 1000,
+    "checkpoint": 20
+   },
+   "walk_T1R": {
+    "levels": [
+     "b",
+     "c"
+    ],
+    "steps": 200,
+    "batch": 400,
+    "checkpoint": 20
+   }
+  }
+ },
+ "git": "494806e72ed74184360f131bbc0ab174171217ff",
+ "rows": [
+  {
+   "condition": "full/b",
+   "seed": 1,
+   "trajectory": [
+    {
+     "sweeps": 0.25,
+     "jaccard": 0.4388614849415998,
+     "retargeted": 0.39024139877846403,
+     "accepted_swaps": 1041106
+    },
+    {
+     "sweeps": 0.5,
+     "jaccard": 0.22914768547921088,
+     "retargeted": 0.6279219631258091,
+     "accepted_swaps": 2080459
+    },
+    {
+     "sweeps": 1.0,
+     "jaccard": 0.07556656104312122,
+     "retargeted": 0.861289798292587,
+     "accepted_swaps": 4157906
+    },
+    {
+     "sweeps": 2.0,
+     "jaccard": 0.011408795962509013,
+     "retargeted": 0.9803161337416526,
+     "accepted_swaps": 8310141
+    },
+    {
+     "sweeps": 4.0,
+     "jaccard": 0.0019743203832121936,
+     "retargeted": 0.9992085013277978,
+     "accepted_swaps": 16614222
+    },
+    {
+     "sweeps": 8.0,
+     "jaccard": 0.001793766699401431,
+     "retargeted": 0.9995839345016434,
+     "accepted_swaps": 33220373
+    }
+   ]
+  },
+  {
+   "condition": "full/c",
+   "seed": 1,
+   "trajectory": [
+    {
+     "sweeps": 0.25,
+     "jaccard": 0.681111230504912,
+     "retargeted": 0.19192333939729195,
+     "accepted_swaps": 479181
+    },
+    {
+     "sweeps": 0.5,
+     "jaccard": 0.5211977799798775,
+     "retargeted": 0.32255293607751223,
+     "accepted_swaps": 944954
+    },
+    {
+     "sweeps": 1.0,
+     "jaccard": 0.3716022186958269,
+     "retargeted": 0.48092110390659604,
+     "accepted_swaps": 1857831
+    },
+    {
+     "sweeps": 2.0,
+     "jaccard": 0.2754876078970135,
+     "retargeted": 0.619727064834933,
+     "accepted_swaps": 3662574
+    },
+    {
+     "sweeps": 4.0,
+     "jaccard": 0.2343366375314159,
+     "retargeted": 0.7089216703829798,
+     "accepted_swaps": 7242337
+    },
+    {
+     "sweeps": 8.0,
+     "jaccard": 0.22123438497736778,
+     "retargeted": 0.7588333723023463,
+     "accepted_swaps": 14380065
+    },
+    {
+     "sweeps": 16.0,
+     "jaccard": 0.21761501525898613,
+     "retargeted": 0.7844562111854374,
+     "accepted_swaps": 28626759
+    }
+   ]
+  },
+  {
+   "condition": "full/d",
+   "seed": 1,
+   "trajectory": [
+    {
+     "sweeps": 1.0,
+     "jaccard": 0.9152117794158303,
+     "retargeted": 0.04509807835242815,
+     "accepted_swaps": 112639
+    },
+    {
+     "sweeps": 2.0,
+     "jaccard": 0.8599600118090679,
+     "retargeted": 0.07773914142710228,
+     "accepted_swaps": 223635
+    },
+    {
+     "sweeps": 4.0,
+     "jaccard": 0.7887945947738032,
+     "retargeted": 0.12404430871822363,
+     "accepted_swaps": 444049
+    },
+    {
+     "sweeps": 8.0,
+     "jaccard": 0.711307411370582,
+     "retargeted": 0.1806068805970433,
+     "accepted_swaps": 881076
+    },
+    {
+     "sweeps": 16.0,
+     "jaccard": 0.6407470955834623,
+     "retargeted": 0.23884060533134116,
+     "accepted_swaps": 1754407
+    },
+    {
+     "sweeps": 32.0,
+     "jaccard": 0.5843695082228891,
+     "retargeted": 0.29118549440271907,
+     "accepted_swaps": 3500014
+    },
+    {
+     "sweeps": 64.0,
+     "jaccard": 0.5427083041221212,
+     "retargeted": 0.33407683358710716,
+     "accepted_swaps": 6986728
+    }
+   ]
+  },
+  {
+   "condition": "MB_R/b",
+   "seed": 1,
+   "trajectory": [
+    {
+     "step": 20,
+     "swaps_attempted": 20000,
+     "jaccard": 0.32042237964094783,
+     "sw2": 0.04853671738368214,
+     "radius_ratio": 0.9902914656675497
+    },
+    {
+     "step": 40,
+     "swaps_attempted": 40000,
+     "jaccard": 0.20276887165796922,
+     "sw2": 0.054220542545802324,
+     "radius_ratio": 0.9890389467463808
+    },
+    {
+     "step": 60,
+     "swaps_attempted": 60000,
+     "jaccard": 0.17060751263203247,
+     "sw2": 0.055941645838903306,
+     "radius_ratio": 0.9895304145906101
+    },
+    {
+     "step": 80,
+     "swaps_attempted": 80000,
+     "jaccard": 0.1595556187840302,
+     "sw2": 0.05616236817401248,
+     "radius_ratio": 0.9897113379576835
+    },
+    {
+     "step": 100,
+     "swaps_attempted": 100000,
+     "jaccard": 0.1539590197693575,
+     "sw2": 0.05680582131046835,
+     "radius_ratio": 0.9896215605112414
+    },
+    {
+     "step": 120,
+     "swaps_attempted": 120000,
+     "jaccard": 0.15212027756360832,
+     "sw2": 0.05821076548731916,
+     "radius_ratio": 0.9885407431924959
+    },
+    {
+     "step": 140,
+     "swaps_attempted": 140000,
+     "jaccard": 0.15179466097993372,
+     "sw2": 0.05717131138764868,
+     "radius_ratio": 0.9861642100888592
+    },
+    {
+     "step": 160,
+     "swaps_attempted": 160000,
+     "jaccard": 0.15050879646858037,
+     "sw2": 0.05757238643116548,
+     "radius_ratio": 0.9860864726458004
+    },
+    {
+     "step": 180,
+     "swaps_attempted": 180000,
+     "jaccard": 0.15027262813522355,
+     "sw2": 0.05729351107770707,
+     "radius_ratio": 0.9847177927111741
+    },
+    {
+     "step": 200,
+     "swaps_attempted": 200000,
+     "jaccard": 0.15129179721608713,
+     "sw2": 0.05806274392873392,
+     "radius_ratio": 0.9843982469410478
+    }
+   ]
+  },
+  {
+   "condition": "MB_R/c",
+   "seed": 1,
+   "trajectory": [
+    {
+     "step": 20,
+     "swaps_attempted": 20000,
+     "jaccard": 0.4292455086002136,
+     "sw2": 0.022908444785988934,
+     "radius_ratio": 1.0004006088381923
+    },
+    {
+     "step": 40,
+     "swaps_attempted": 40000,
+     "jaccard": 0.3578167830261544,
+     "sw2": 0.02384894899134249,
+     "radius_ratio": 1.0005752478144037
+    },
+    {
+     "step": 60,
+     "swaps_attempted": 60000,
+     "jaccard": 0.34005918751681463,
+     "sw2": 0.02419156069675858,
+     "radius_ratio": 1.0005365137553028
+    },
+    {
+     "step": 80,
+     "swaps_attempted": 80000,
+     "jaccard": 0.33493143546297816,
+     "sw2": 0.023773830009641506,
+     "radius_ratio": 1.000561345004371
+    },
+    {
+     "step": 100,
+     "swaps_attempted": 100000,
+     "jaccard": 0.33169949202388377,
+     "sw2": 0.024271356260205077,
+     "radius_ratio": 1.000656229052522
+    },
+    {
+     "step": 120,
+     "swaps_attempted": 120000,
+     "jaccard": 0.3293301307712837,
+     "sw2": 0.024142726261443096,
+     "radius_ratio": 1.0007139455271798
+    },
+    {
+     "step": 140,
+     "swaps_attempted": 140000,
+     "jaccard": 0.328896662121302,
+     "sw2": 0.024045063389808732,
+     "radius_ratio": 1.0005847298766473
+    },
+    {
+     "step": 160,
+     "swaps_attempted": 160000,
+     "jaccard": 0.3293695510349327,
+     "sw2": 0.024205392396468635,
+     "radius_ratio": 1.0006448389671805
+    },
+    {
+     "step": 180,
+     "swaps_attempted": 180000,
+     "jaccard": 0.32903455329746073,
+     "sw2": 0.02455752725344666,
+     "radius_ratio": 1.0006258082869801
+    },
+    {
+     "step": 200,
+     "swaps_attempted": 200000,
+     "jaccard": 0.3269691856851079,
+     "sw2": 0.024751297379997064,
+     "radius_ratio": 1.0006981580068668
+    }
+   ]
+  },
+  {
+   "condition": "walk_T1R/b",
+   "seed": 1,
+   "trajectory": [
+    {
+     "step": 20,
+     "swaps_attempted": 8000,
+     "jaccard": 0.268320872611695,
+     "sw2": 0.03760821042273699,
+     "radius_ratio": 0.9186340794282305
+    },
+    {
+     "step": 40,
+     "swaps_attempted": 16000,
+     "jaccard": 0.11820150299324927,
+     "sw2": 0.04188666378061165,
+     "radius_ratio": 0.8807327089209925
+    },
+    {
+     "step": 60,
+     "swaps_attempted": 24000,
+     "jaccard": 0.07326018521348451,
+     "sw2": 0.04647985553025599,
+     "radius_ratio": 0.8635797923577315
+    },
+    {
+     "step": 80,
+     "swaps_attempted": 32000,
+     "jaccard": 0.055929757036324274,
+     "sw2": 0.046020053736451634,
+     "radius_ratio": 0.924042963528845
+    },
+    {
+     "step": 100,
+     "swaps_attempted": 40000,
+     "jaccard": 0.04983706538312057,
+     "sw2": 0.047789110727477,
+     "radius_ratio": 0.8154119230370352
+    },
+    {
+     "step": 120,
+     "swaps_attempted": 48000,
+     "jaccard": 0.04751961339975539,
+     "sw2": 0.050655003720859376,
+     "radius_ratio": 0.8086733306663014
+    },
+    {
+     "step": 140,
+     "swaps_attempted": 56000,
+     "jaccard": 0.04927241760540234,
+     "sw2": 0.05004817498170843,
+     "radius_ratio": 0.7982072325750699
+    },
+    {
+     "step": 160,
+     "swaps_attempted": 64000,
+     "jaccard": 0.04686382065347007,
+     "sw2": 0.049016054853844034,
+     "radius_ratio": 0.7798383818670401
+    },
+    {
+     "step": 180,
+     "swaps_attempted": 72000,
+     "jaccard": 0.04636471990464839,
+     "sw2": 0.04540143999898444,
+     "radius_ratio": 0.8734571045492623
+    },
+    {
+     "step": 200,
+     "swaps_attempted": 80000,
+     "jaccard": 0.04549243777539597,
+     "sw2": 0.046657372782470334,
+     "radius_ratio": 0.8525492654919169
+    }
+   ]
+  },
+  {
+   "condition": "walk_T1R/c",
+   "seed": 1,
+   "trajectory": [
+    {
+     "step": 20,
+     "swaps_attempted": 8000,
+     "jaccard": 0.7892591460307755,
+     "sw2": 0.004312934572995142,
+     "radius_ratio": 1.0013315828049414
+    },
+    {
+     "step": 40,
+     "swaps_attempted": 16000,
+     "jaccard": 0.7861648016276704,
+     "sw2": 0.004259902209252394,
+     "radius_ratio": 1.0000586912678104
+    },
+    {
+     "step": 60,
+     "swaps_attempted": 24000,
+     "jaccard": 0.7886211990016808,
+     "sw2": 0.004340501500798166,
+     "radius_ratio": 1.0028728730886847
+    },
+    {
+     "step": 80,
+     "swaps_attempted": 32000,
+     "jaccard": 0.7836245428687525,
+     "sw2": 0.004558011504034401,
+     "radius_ratio": 1.0013637015778258
+    },
+    {
+     "step": 100,
+     "swaps_attempted": 40000,
+     "jaccard": 0.7889856844464822,
+     "sw2": 0.004640995953588837,
+     "radius_ratio": 0.9999147589879921
+    },
+    {
+     "step": 120,
+     "swaps_attempted": 48000,
+     "jaccard": 0.7892591460307755,
+     "sw2": 0.004383189385874067,
+     "radius_ratio": 1.0017628713543107
+    },
+    {
+     "step": 140,
+     "swaps_attempted": 56000,
+     "jaccard": 0.7855290588295114,
+     "sw2": 0.004392503895562367,
+     "radius_ratio": 1.003389778771273
+    },
+    {
+     "step": 160,
+     "swaps_attempted": 64000,
+     "jaccard": 0.785347501143932,
+     "sw2": 0.004225178722243014,
+     "radius_ratio": 1.0018498608816226
+    },
+    {
+     "step": 180,
+     "swaps_attempted": 72000,
+     "jaccard": 0.7865282865282865,
+     "sw2": 0.0043847801763859905,
+     "radius_ratio": 1.0016841864777875
+    },
+    {
+     "step": 200,
+     "swaps_attempted": 80000,
+     "jaccard": 0.7885301008454721,
+     "sw2": 0.00433230462916754,
+     "radius_ratio": 1.0007897339825276
+    }
+   ]
+  }
+ ]
+}
