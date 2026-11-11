@@ -385,3 +385,4 @@ Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. 
 - 2026-11-10, after E10b/E11: dashboard rebuilt. 343 runs.jsonl rows; no E13 rows yet.
 - 2026-11-10T23:46:36Z E13 pilot native: dashboard rebuilt.
 - 2026-11-11T01:03:05Z E13 pilot c_typeblock: dashboard rebuilt.
+- 2026-11-11T02:20:26Z E13 pilot bdcm: dashboard rebuilt.
