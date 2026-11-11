@@ -463,3 +463,5 @@ Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. 
 - 2026-11-11T04:47:40Z E13 pilot a_degree: dashboard rebuilt.
 - 2026-11-11T04:47:42Z E13 pilot variance: dashboard rebuilt.
 - 2026-11-11T08:05:47Z E13 main run started on the user's OK (1,020 sims, ~16 h); chain `results/autoresearch/run_E13_main.sh`, log `E13_main.log`.
+- Deviation: the prereg says δ is set before the main run; at the start of the main run δ was still TBD. δ is to be set by the user before any main-run equivalence result is inspected, and this line records the order of events.
+- 2026-11-11T08:58:21Z E13 main native: dashboard rebuilt.
