@@ -466,3 +466,4 @@ Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. 
 - Deviation: the prereg says δ is set before the main run; at the start of the main run δ was still TBD. δ is to be set by the user before any main-run equivalence result is inspected, and this line records the order of events.
 - 2026-11-11T08:58:21Z E13 main native: dashboard rebuilt.
 - 2026-11-11T12:45:09Z E13 main c_typeblock: dashboard rebuilt.
+- 2026-11-11T16:22:22Z E13 main bdcm: dashboard rebuilt.
