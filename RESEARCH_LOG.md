@@ -462,3 +462,4 @@ Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. 
 - 2026-11-11T03:34:24Z E13 pilot b_strength: dashboard rebuilt.
 - 2026-11-11T04:47:40Z E13 pilot a_degree: dashboard rebuilt.
 - 2026-11-11T04:47:42Z E13 pilot variance: dashboard rebuilt.
+- 2026-11-11T08:05:47Z E13 main run started on the user's OK (1,020 sims, ~16 h); chain `results/autoresearch/run_E13_main.sh`, log `E13_main.log`.
