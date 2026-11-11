@@ -379,6 +379,79 @@ Scene decoding (chance 0.33):
    - The MB and CX top-responder sets have only 2 and 6 types, so `top_r` there is ±1 or unstable; use `profile_r`.
    - On food, the real fly feeds in 100% of windows, so the onfood contrast is partly "feeding vs not".
 
+## E13 pilot: shuffled vs native equivalence, variance and feasibility (`analysis/prereg.md`, `configs/E13_equiv/`, `scripts/autoresearch/equiv.py`)
+
+**What was run.** The pilot followed the prereg. Chain script: `results/autoresearch/run_E13_pilot.sh`; log: `E13_pilot.log`.
+- **Panel:** seeds 101–105 × {nearodor, threat}. Eight runs were copied from E11 and E06 after a bit-identical re-simulation check; threat 104 and 105 were new sims.
+- **Native:** seeds 201–210.
+- **Nulls:** 4 nulls × 2 circuits × 10 graphs × 2 seeds × 2 scenes.
+
+**Output.**
+- 340 sims and 170 paired contrasts. **0 failed runs.**
+- 18,020 rows in `results/E13_equiv/runs.csv`; 84 graphs in `graphs.csv`.
+- Full SD table: `results/E13_equiv/variance_pilot.csv`.
+  - sd_within: pooled SD of a graph's 2 seeds.
+  - sd_between: SD of graph means, corrected (var(means) − within²/2, floored at 0).
+- Pace: 53 s/sim. A null condition takes about 71 min.
+
+**Graphs.**
+
+| null | walk_T1R J / spectral radius | MB_R J / spectral radius | plateau_flag |
+|---|---|---|---|
+| native | 1 / 358 | 1 / 1949 | — |
+| c (16 sweeps) | 0.785–0.795 / 358–359 | 0.327–0.330 / 1950 | walk 7/10, MB_R 10/10 |
+| bdcm | 0.655–0.664 / 169–217 | 0.310–0.315 / 1526–1559 | n/a (independent draws) |
+| b (8 sweeps) | 0.045–0.048 / 275–333 | 0.150–0.152 / 1917–1927 | walk 10/10, MB_R 7/10 |
+| a (8 sweeps) | 0.032–0.036 / 123–198 | 0.135–0.136 / 1401–1450 | walk 10/10, MB_R 5/10 |
+
+The 3 walk (c) graphs with plateau_flag = False move 0.005–0.008 Jaccard between 8 and 16 sweeps. This is fluctuation at the frozen 0.79 plateau seen in E09, not drift.
+
+Other graph checks:
+- The (a) graphs change the raw E/I mass (walk E 151.6k → about 164k), because the global weight permutation crosses source signs. This is expected for a degree-only null, and S_in re-matching restores the delivered in-strength.
+- The b/a graphs with plateau_flag = False on MB_R change by just over 0.005 J between 4 and 8 sweeps.
+
+**Key variance numbers (threat scene unless noted; full table in variance_pilot.csv).**
+
+| metric | native seed SD | null sd_within | null sd_between | worst null − native |
+|---|---|---|---|---|
+| type_acc, own circuit (walk_T1R) | 0.0054 | 0.003–0.005 | 0–0.005 | a −0.046 (−8.5 native SD) |
+| type_acc, own circuit (MB_R) | 0.0013 | 0.001–0.002 | 0.002–0.008 | a −0.20 (−161 native SD); c −0.011 (−9 SD) |
+| type_acc, all_internal | 0.0013 | 0.001–0.002 | 0–0.0015 | MB_R a −0.010 |
+| readout_profile_r, all (odour − threat) | 0.36 | 0.23–0.53 | 0–0.32 | MB_R b −0.41 |
+| decode_margin, all | 0.11 | 0.05–0.22 | 0–0.11 | MB_R bdcm −0.34 |
+| forward_speed | 0.080 m/s | 0.09–0.21 | 0–0.20 | small (≤ 0.5 SD) |
+| turning_bias | 0.20 rad/s | 0.24–0.46 | 0–0.26 | MB_R b −0.46, bdcm +0.42 |
+| PER_prob | 0.036 | 0.02–0.15 | 0–0.14 | MB_R bdcm +0.06 |
+| escape_latency | censored in all 170 threat runs (escape_flag = 0 everywhere) | | | |
+
+**Native left/right mirror** (native runs; δ input):
+- type_acc: walk_T1R 0.972 vs walk_T1L 0.960 (Δ 0.012); MB_R 0.995 vs MB_L 0.996 (Δ 0.001).
+- The walk mirror gap is about 2 native SDs.
+
+**Smallest δ testable at the main n** (30 graphs vs 30 seeds, 80% power, true difference 0, α = 0.05 TOST; ≈ 2.97 SE):
+- type_acc own: about 0.004–0.005.
+- type_acc all_internal: about 0.0013.
+- readout_profile_r: about 0.28.
+- decode_margin: about 0.10.
+- forward_speed: 0.09–0.14.
+- turning_bias: about 0.21.
+- PER_prob: 0.06–0.08.
+
+**What it shows (descriptive only; no tests until δ is set).**
+1. **The activation metrics separate the ladder cleanly.** On the own circuit, the order is c > bdcm > b > a in both scenes, and sd_between is ≤ the seed SD. (a) is far from native, so the positive control looks sensitive on type_acc. On MB_R even (c) is 9 native SDs below native on type_acc, and 90 on neuron-level acc.
+2. **walk_T1R (c) sits within about 1 native SD**, as expected from frozen type blocks (prereg risk 3).
+3. **The task-sensitive readout is noise-dominated.**
+   - The native odour − threat profile r is 0.49 ± 0.36 across seeds, and nearodor decoding is only 0.70 correct for native.
+   - Any δ the readout can support is wide (≥ 0.28 in r).
+   - This matches prereg risk 2.
+4. **Escape latency carries no information**, being censored everywhere (risk 1). Behaviour SDs are large relative to most null shifts. MB_R (b) and bdcm shift turning bias by about 2 native SDs in the threat scene.
+5. **Between-graph SD is often estimated as 0**: with 2 seeds per graph the within-graph term dominates. Graph-to-graph variation is small next to sim noise for most metrics.
+
+**Main-run estimate** (not started; needs the user's OK):
+- Sims: 4 nulls × 2 circuits × 30 graphs × 2 seeds × 2 scenes = 960, plus 60 native, = 1,020 sims.
+- Time: × 53 s ≈ 15.0 h, plus about 45 min of graph building (BDCM fits are cached). **About 16 h in total.**
+- Graph ids `E13M-…`; seeds 301–330.
+
 ## Dashboard (`scripts/dashboard/build_dashboard.py` → `dashboard/index.html`, git-ignored)
 
 Rebuilt from the repo root with `python3 scripts/dashboard/build_dashboard.py`. This machine has no `python` on PATH, so `python3` is used; the script needs only the standard library. It is rebuilt after every experiment, between jobs only.
