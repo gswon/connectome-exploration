@@ -1,0 +1,7 @@
+{
+ "1_stability": true,
+ "3_selectivity": true,
+ "2_floors": false,
+ "4_kc": false,
+ "5_lesions": true
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "connectome-model/1",
+ "id": "refitv2_none_mu",
+ "role": "control (intact connectivity, same objective and budget)",
+ "params": {
+  "coba": true,
+  "neuromod": true,
+  "wSyn": 0.696,
+  "sizeAlpha": 0.736,
+  "kcThreshold": 4.716,
+  "inhGain": 0.611,
+  "eInh": -64.286,
+  "minSyn": 6,
+  "adaptInc": 0.117,
+  "tRef": 4.06,
+  "laminaBias": 4.49,
+  "scaffolds": {}
+ },
+ "provenance": {
+  "params_from": "results/lesion/modelcheck/manifest/cfgs_ho.json (configs scored on held-out panel 2000-2011)",
+  "search": "results/lesion/modelcheck/refitv2_none/mu.json (final-generation mean; CEM 25 gens x 32; objective v2 site/scripts/lesion/calib_eval_v2.mjs; search seeds not logged)",
+  "selection": "adoption-review-plan.md v2: median held-out v2 search per arm; tie -> lower restart index",
+  "seeds_used": {
+   "search_scoring": "1000-1011",
+   "selection": "2000-2011",
+   "confirmation": "3000-3011 (reserved)",
+   "stability": "3100+ (reserved)"
+  },
+  "graph": {
+   "N": 165122,
+   "E": 10511038,
+   "minWeight": 3
+  }
+ }
+}

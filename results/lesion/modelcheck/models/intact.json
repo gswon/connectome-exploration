@@ -1,0 +1,35 @@
+{
+ "schema": "connectome-model/1",
+ "id": "intact",
+ "role": "deployed default (site/public/data/brain_params.json)",
+ "params": {
+  "coba": true,
+  "neuromod": true,
+  "wSyn": 0.562,
+  "sizeAlpha": 0.572,
+  "kcThreshold": 7.319,
+  "inhGain": 0.577,
+  "eInh": -69.079,
+  "minSyn": 6,
+  "adaptInc": 0.072,
+  "tRef": 3.682,
+  "laminaBias": 2.86,
+  "scaffolds": {}
+ },
+ "provenance": {
+  "params_from": "results/lesion/modelcheck/manifest/cfgs_ho.json (configs scored on held-out panel 2000-2011)",
+  "search": "calib_search.mjs, promoted by calib_promote.mjs (see brain_params.json _source)",
+  "selection": "adoption-review-plan.md v2: median held-out v2 search per arm; tie -> lower restart index",
+  "seeds_used": {
+   "search_scoring": "1000-1011",
+   "selection": "2000-2011",
+   "confirmation": "3000-3011 (reserved)",
+   "stability": "3100+ (reserved)"
+  },
+  "graph": {
+   "N": 165122,
+   "E": 10511038,
+   "minWeight": 3
+  }
+ }
+}

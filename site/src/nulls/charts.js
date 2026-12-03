@@ -13,6 +13,9 @@ export const COND = {
   variability: { family: 'weights', label: 'Another plausible fly', short: 'Plausible fly', color: '#2dd4bf', help: 'cell-type connection strengths jittered as much as the left and right brain differ' },
   rewire: { family: 'wiring', label: 'Rewired brain', short: 'Rewired', color: '#fb7185', help: 'partners swapped; every neuron keeps its number of connections and totals; loops and triangles destroyed' },
   rewirerecip: { family: 'wiring', label: 'Rewired, loops kept', short: 'Rewired (loops kept)', color: '#f472b6', help: 'partners swapped, but the number of two-way (reciprocal) connections is kept exactly' },
+  // full-brain experiments only (fullbrain.html; plan v2 §5). Family 'fullbrain' keeps them out of condOptions and TOPOLOGY: no other page ships their files.
+  rewire2: { family: 'fullbrain', label: 'Rewired brain, collision-free', short: 'Rewired v2', color: '#fda4af', help: 'as the rewired brain, but a partner swap may not land on a pair that already has a weak (3–5 synapse) connection' },
+  rewirerecip2: { family: 'fullbrain', label: 'Rewired, loops kept, collision-free', short: 'Rewired v2 (loops kept)', color: '#e879f9', help: 'as rewired with loops kept, but swaps are also checked against every weak (3–5 synapse) connection' },
 };
 /** <option>s for every shuffle, grouped as in surrogates.html */
 export function condOptions(selected, has = () => true) {

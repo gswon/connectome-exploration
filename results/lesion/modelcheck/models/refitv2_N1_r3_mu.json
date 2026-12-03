@@ -1,0 +1,53 @@
+{
+ "schema": "connectome-model/1",
+ "id": "refitv2_N1_r3_mu",
+ "role": "selected N1 variant",
+ "params": {
+  "coba": true,
+  "neuromod": true,
+  "wSyn": 0.679,
+  "sizeAlpha": 0.606,
+  "kcThreshold": 1.26,
+  "inhGain": 0.759,
+  "eInh": -66.77,
+  "minSyn": 6,
+  "adaptInc": 0.17,
+  "tRef": 3.781,
+  "laminaBias": 3.636,
+  "scaffolds": {}
+ },
+ "edgeGainName": "N1",
+ "edgeGainRule": {
+  "version": 1,
+  "pre": {
+   "cls": "ALLN",
+   "sign": "pos"
+  },
+  "post": {
+   "cls": [
+    "ALPN",
+    "ALLN"
+   ]
+  },
+  "minSyn": 6,
+  "gain": 0.1
+ },
+ "edgeGainCount": 19274,
+ "edgeGainHash": "795b6832f7eea09e",
+ "provenance": {
+  "params_from": "results/lesion/modelcheck/manifest/cfgs_ho.json (configs scored on held-out panel 2000-2011)",
+  "search": "results/lesion/modelcheck/refitv2_N1_r3/mu.json (final-generation mean; CEM 25 gens x 32; objective v2 site/scripts/lesion/calib_eval_v2.mjs; search seeds not logged)",
+  "selection": "adoption-review-plan.md v2: median held-out v2 search per arm; tie -> lower restart index",
+  "seeds_used": {
+   "search_scoring": "1000-1011",
+   "selection": "2000-2011",
+   "confirmation": "3000-3011 (reserved)",
+   "stability": "3100+ (reserved)"
+  },
+  "graph": {
+   "N": 165122,
+   "E": 10511038,
+   "minWeight": 3
+  }
+ }
+}

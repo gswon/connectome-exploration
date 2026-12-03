@@ -1,6 +1,7 @@
 // "Which neurons fire": recorded runs (same scene and noise) under each brain, per behaviour.
 import { loadNeurons } from '../data.js';
 import { COND, condOptions, htmlBars, LABEL_COLORS, num, pct } from './charts.js';
+import { buildBackground, drawBrain } from './brainmap.js';
 
 const $ = (s) => document.querySelector(s);
 const BASE = import.meta.env.BASE_URL;
@@ -48,7 +49,7 @@ function render() {
   const vmax = Math.max(x?.topRate[0] || 0, y?.topRate[0] || 0, 1);
   $('#map-null-label').innerHTML = `<span style="color:${cn.color}">${cn.label}</span>`;
   for (const [id, act, c] of [['native', x, 'native'], ['null', y, sel.cmp]]) {
-    drawBrain($(`#map-${id}`), act, vmax);
+    drawBrain($(`#map-${id}`), bg, data.soma, act, vmax);
     const text = act ? `${num(act.activeNeurons)} neurons fired while “${a}” (${sec(act.ms)}).` : `This fly never did “${a}” in this run.`;
     $(`#map-${id}-info`).textContent = text;
     $(`#map-${id}`).setAttribute('aria-label', `${info(c).label}: ${text}`);
@@ -80,43 +81,11 @@ function renderPaths(nat, nul) {
   $('#traj').innerHTML = s + `</svg><p class="note">Seen from above. White: normal brain; coloured: shuffled. Both start at the same spot.</p>`;
 }
 
-function drawBrain(canvas, act, vmax) {
-  const dpr = Math.min(devicePixelRatio, 2), W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
-  canvas.width = W; canvas.height = H;
-  if (bg.w !== W || bg.h !== H) bg.render(W, H);
-  const ctx = canvas.getContext('2d'), s = data.soma, f = bg.frame(W, H);
-  ctx.drawImage(bg.canvas, 0, 0);
-  if (!act) return;
-  ctx.globalCompositeOperation = 'lighter';
-  for (let j = act.top.length - 1; j >= 0; j--) {
-    const i = act.top[j];
-    if (!Number.isFinite(s[i * 3])) continue;
-    const v = Math.min(1, act.topRate[j] / vmax);
-    ctx.fillStyle = `hsla(${40 - 40 * v}, 100%, ${50 + 25 * v}%, ${0.4 + 0.6 * v})`;
-    ctx.beginPath(); ctx.arc((s[i * 3] - f.x0) * f.k, (s[i * 3 + 1] - f.y0) * f.k, (1.2 + 3.5 * Math.sqrt(v)) * dpr, 0, 6.283); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-function buildBackground() {
-  const s = data.soma;
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (let i = 0; i < data.N; i++) if (Number.isFinite(s[i * 3])) { x0 = Math.min(x0, s[i * 3]); x1 = Math.max(x1, s[i * 3]); y0 = Math.min(y0, s[i * 3 + 1]); y1 = Math.max(y1, s[i * 3 + 1]); }
-  bg = { canvas: document.createElement('canvas'), w: 0, h: 0,
-    frame(W, H) { const k = 0.94 * Math.min(W / (x1 - x0), H / (y1 - y0)); return { k, x0: x0 - (W / k - (x1 - x0)) / 2, y0: y0 - (H / k - (y1 - y0)) / 2 }; },
-    render(W, H) {
-      this.canvas.width = W; this.canvas.height = H; this.w = W; this.h = H;
-      const c = this.canvas.getContext('2d'), f = this.frame(W, H);
-      c.fillStyle = '#05070c'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(140,160,200,.14)';
-      for (let i = 0; i < data.N; i++) if (Number.isFinite(s[i * 3])) c.fillRect((s[i * 3] - f.x0) * f.k, (s[i * 3 + 1] - f.y0) * f.k, 1, 1);
-    } };
-}
-
 async function main() {
   try {
     [data, A] = await Promise.all([loadNeurons(), fetch(`${BASE}data/nulls/actions.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })]);
   } catch (e) { $('#actions').innerHTML = `<p class="warn">Recorded runs are not available yet (${e.message}).</p>`; return; }
-  buildBackground();
+  bg = buildBackground(data.soma, data.N);
   sel.scene = Object.keys(SCENES).find((s) => A.runs[`${s}/native`]);
   $('#actions-meta').textContent = `Each run: one fly, ${A.secs} s, same start for every brain. Shuffled brains use noise seed 7 like the normal brain; the “different noise” runs show how much two normal runs differ by chance. Each shuffled brain is one random draw. Single runs illustrate differences; they do not prove them.`;
   render();

@@ -23,7 +23,8 @@ Motif statistics:
 from __future__ import annotations
 
 import numpy as np
-from numba import njit
+from numba import njit, types
+from numba.typed import Dict
 
 MIN_EFFECTIVE = 6   # site/public/data/brain_params.json "minSyn"
 
@@ -181,19 +182,32 @@ def motif_class(recip, ff, cuts=(1, 5, 25)):
 
 # ------------------------------------------------------------------ dyad-preserving rewire
 @njit(cache=True)
-def rewire_reciprocity(src, dst, weight, group, live, n, n_steps, seed):
+def rewire_reciprocity(src, dst, weight, group, live, n, n_steps, seed, collide_all=False):
     """Swap targets a->b, c->d -> a->d, c->b for two asymmetric (non-reciprocated) live edges of
     the same group and equal weight, rejecting swaps that would create a duplicate, an autapse
     or a new reciprocal pair. Reciprocal edges never move. Keeps every in/out degree, in/out
     weight multiset per group, and the mutual/asymmetric dyad counts exactly. The proposal
     ignores the current wiring (invalid swaps are rejected), so the kernel is symmetric.
-    Returns (new dst, [tried, skipped_reciprocal, swapped])."""
+    Returns (new dst, [tried, skipped_reciprocal, swapped]).
+
+    collide_all=True (condition rewirerecip2): duplicates are also checked against every pair
+    in (src, dst), non-live (inert) edges included, held in a second pair-count dictionary that
+    starts from the incoming state and follows every accepted move. Reciprocity checks keep
+    using the live pairs only, so an inert reverse edge never counts as a mutual pair. With no
+    candidate edge it returns the input unchanged. stats gains a 4th entry: proposals rejected
+    only because the new pair is already held by a non-live edge. The default (False) is the
+    original kernel, bit for bit."""
     np.random.seed(seed)
     d = dst.copy()
     exists = dict()
     for e in range(len(src)):
         if live[e]:
             exists[src[e] * n + d[e]] = 1
+    occ = Dict.empty(key_type=types.int64, value_type=types.int64)   # all current pairs -> count
+    if collide_all:
+        for e in range(len(src)):
+            k = src[e] * n + d[e]
+            occ[k] = occ.get(k, 0) + 1
     cand = np.empty(len(src), np.int64)
     m = 0
     for e in range(len(src)):
@@ -217,7 +231,10 @@ def rewire_reciprocity(src, dst, weight, group, live, n, n_steps, seed):
     pos = np.full(len(src), -1, np.int64)
     for i in range(m):
         pos[order[i]] = i
-    stats = np.zeros(3, np.int64)
+    stats = np.zeros(4 if collide_all else 3, np.int64)
+    if collide_all and m == 0:
+        stats[0] = n_steps
+        return d, stats
     for _ in range(n_steps):
         stats[0] += 1
         i1 = np.random.randint(m)
@@ -236,6 +253,16 @@ def rewire_reciprocity(src, dst, weight, group, live, n, n_steps, seed):
             continue
         if (dd * n + a) in exists or (b * n + c) in exists:   # would create a mutual dyad
             continue
+        if collide_all:
+            if (a * n + dd) in occ or (c * n + b) in occ:     # pair held by an inert edge
+                stats[3] += 1
+                continue
+            for k in (a * n + b, c * n + dd):
+                occ[k] -= 1
+                if occ[k] == 0:
+                    del occ[k]
+            occ[a * n + dd] = 1
+            occ[c * n + b] = 1
         del exists[a * n + b]
         del exists[c * n + dd]
         exists[a * n + dd] = 1

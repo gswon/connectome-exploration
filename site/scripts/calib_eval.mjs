@@ -40,10 +40,14 @@ function weightsFor(o) {
     kept.forEach((k, i) => { w[k] = vals[i]; }); }
   return cut(w);
 }
+// edgeGainFile (model-check candidates, .conn-agents/tasks/explore-5h-record.md): JSON list of [edge, gain] applied as writeGraph's edgeGain
+// (delivered weight only; the minSyn gate still reads the raw count). Absent = unchanged behaviour.
+const EG_CACHE = new Map();
+function edgeGainOf(file) { if (!file) return null; if (!EG_CACHE.has(file)) { const g = new Float32Array(D.E).fill(1); for (const [k, f] of JSON.parse(fs.readFileSync(file, 'utf8'))) g[k] = f; EG_CACHE.set(file, g); } return EG_CACHE.get(file); }
 export function makeBrain(cfg) {
-  const o = { ...BRAIN_DEFAULTS, ...cfg }; const { seed: cfgSeed, cutOut, ...gcfg } = o;
+  const o = { ...BRAIN_DEFAULTS, ...cfg }; const { seed: cfgSeed, cutOut, bgOrn, alState, ...gcfg } = o;
   const key = JSON.stringify(gcfg) + (cutOut ? `|cut${cutOut.length}:${cutOut[0]}:${cutOut[cutOut.length - 1]}` : '') + (o.wShuffle ? '|' + cfgSeed : '');
-  if (key !== graphKey) { const { inScale, sensoryMask } = brainScales(DATA, SIZE, o); for (const sd of ['L', 'R']) for (const [i] of FVMAP.eyes[sd].pairs) sensoryMask[i] = 1; GRAPH = writeGraph(MEM, 1024, { ...DATA, weights: weightsFor(o) }, { ...LIF_DEFAULTS, ...o }, inScale, sensoryMask, modulatorySign(DATA, o.signFree ? ALL_EXC : SIGN, o), typeGains(DATA, o)); graphKey = key; }
+  if (key !== graphKey) { const { inScale, sensoryMask } = brainScales(DATA, SIZE, o); for (const sd of ['L', 'R']) for (const [i] of FVMAP.eyes[sd].pairs) sensoryMask[i] = 1; GRAPH = writeGraph(MEM, 1024, { ...DATA, weights: weightsFor(o) }, { ...LIF_DEFAULTS, ...o }, inScale, sensoryMask, modulatorySign(DATA, o.signFree ? ALL_EXC : SIGN, o), typeGains(DATA, o), edgeGainOf(o.edgeGainFile)); graphKey = key; }
   const b = new LIFWasm({ instance: INST, memory: MEM, graph: GRAPH, base: (GRAPH.end + 4095) & ~4095, N: D.N, params: o, seed: cfgSeed ?? ((Math.random() * 1e9) | 0) });
   BRAIN_END = b.end;
   applyClassPhysiology(b, DATA, o);
@@ -56,6 +60,13 @@ export const SUGAR = T('LB3b', 'LB3c'), BITTER = T('LB1a', 'LB1b', 'LB1c', 'LB1d
 export const ORN_ALL = S.filter(s => s.kind === 'odor').flatMap(s => s.idx);
 const DM1 = [...SN['ORN_DM1 left'], ...SN['ORN_DM1 right']], VA2 = [...SN['ORN_VA2 left'], ...SN['ORN_VA2 right']];
 const DM1PN = T('DM1_lPN'); const KC = [], PN = []; for (let i = 0; i < D.N; i++) { const c = D.meta.classes[D.cls[i]]; if (c === 'Kenyon_Cell') KC.push(i); if (c === 'ALPN') PN.push(i); }
+// AL state per benchmark run (adoption review E2; opt-in cfg.alState): ALPN and excitatory ALLN (graded sign > 0) rates over
+// the whole run and over its last 100 ms, so a background-dependent result can be read with the AL state it ran in.
+const ELN = []; for (let i = 0; i < D.N; i++) if (D.meta.classes[D.cls[i]] === 'ALLN' && SIGN[i] > 0) ELN.push(i);
+let AL_LOG = null;
+function alLog(label, net, ms, late) { if (!AL_LOG) return; const r = (ix, sp, t) => mean(ix.map(i => sp[i])) / (t / 1000);
+  const d = Uint32Array.from(net.spikeCount, (v, i) => v - late[i]);
+  AL_LOG.push({ label, pn: +r(PN, net.spikeCount, ms).toFixed(2), eln: +r(ELN, net.spikeCount, ms).toFixed(2), pnLate: +r(PN, d, 100).toFixed(2), elnLate: +r(ELN, d, 100).toFixed(2) }); }
 const LEGSUGAR = (legs) => legs.flatMap(k => (SN[`taste ${k}`] || []).filter(i => ['LgLG3', 'LgLG4', 'LgAG2'].includes(D.meta.types[i])));
 export const FRONT_SUGAR = LEGSUGAR(['T1 left', 'T1 right']), ALL_SUGAR = LEGSUGAR(['T1 left', 'T1 right', 'T2 left', 'T2 right', 'T3 left', 'T3 right']);
 const FWD_POP = Object.entries({ DNg100: 1, DNg97: 1, DNp09: 1, DNa05: 0.7, DNa07: 0.7, DNp26: 0.7, DNg25: 0.7, DNa01: 0.4, DNa02: 0.4 }).flatMap(([t, w]) => D.byType(t).map(i => [i, w]));
@@ -84,8 +95,8 @@ const legGroups = D.bodymap.muscles.filter(m => /T[123]/.test(m.name) && !/ltm/.
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 export function sim(cfg, drives, ms, off = 0, bins = null) {
   const net = makeBrain(cfg); for (const [ix, hz] of drives) net.setDrive(ix, hz);
-  const steps = (ms + off) / net.p.dt; const trace = []; let prev = new Uint32Array(D.N);
-  for (let s = 1; s <= steps; s++) { if (s === ms / net.p.dt) for (const [ix] of drives) net.setDrive(ix, 0); net.step();
+  const steps = (ms + off) / net.p.dt; const trace = []; let prev = new Uint32Array(D.N); let late = null;
+  for (let s = 1; s <= steps; s++) { if (s === ms / net.p.dt) for (const [ix] of drives) net.setDrive(ix, 0); if (AL_LOG && s === steps - 100 / net.p.dt + 1) late = net.spikeCount.slice(); net.step();
     if (bins && s % (bins / net.p.dt) === 0) { let a = 0; for (let i = 0; i < D.N; i++) if (net.spikeCount[i] !== prev[i]) a++; trace.push(a); prev = net.spikeCount.slice(); } }
   // `sp` is a snapshot, and it is not a convenience. Every LIFWasm is laid out at the same base of the
   // one shared WebAssembly.Memory, so two networks constructed in the same expression expose the *same*
@@ -93,13 +104,17 @@ export function sim(cfg, drives, ms, off = 0, bins = null) {
   // DM1 and VA2 Kenyon-cell sets identical in every evaluation ever run here (kcJaccard = 1.000 to
   // three decimals, which is what gave it away). Read counts from `sp`, not from `net.spikeCount`,
   // whenever two networks are alive at once.
+  if (AL_LOG) alLog(`sim:${drives.map(([ix, hz]) => `${ix.length}@${hz}`).join('+')}:${ms}+${off}`, net, ms + off, late);
   return { net, trace, sp: Uint32Array.from(net.spikeCount) };
 }
 export const rate = (net, ix, ms) => mean(ix.map(i => net.spikeCount[i])) / (ms / 1000);
 function rhythm(x) { const y = x.slice(5); const m = mean(y); const z = y.map(v => v - m); const v0 = z.reduce((a, b) => a + b * b, 0); if (v0 < 1e-9) return 0;
   let best = 0; for (let lag = 3; lag < 20; lag++) { let c = 0; for (let i = 0; i + lag < z.length; i++) c += z[i] * z[i + lag]; best = Math.max(best, c / v0); } return best; }
 export function evaluate(cfg) {
-  const o = {}; const base = [[ORN_ALL, 6]];
+  // bgOrn (adoption review E2; default 6 = unchanged): the all-ORN background of the feeding, olfactory and both visual blocks.
+  // The DNg100 locomotor block has no background and is unaffected.
+  const BG = cfg.bgOrn ?? 6; AL_LOG = cfg.alState ? [] : null;
+  const o = {}; const base = [[ORN_ALL, BG]];
   const sd0 = cfg.seed ?? ((Math.random() * 1e9) | 0); const C = { ...cfg, seed: sd0 };
   // The feeding block shares one seed across its runs, and the response terms are scored on the tastant-
   // evoked *increase* rather than on the raw rate, for the reason docs/20-roadmap.md M3 measures: MN9
@@ -168,11 +183,12 @@ export function evaluate(cfg) {
     // The lPN rate is odour-evoked too. Scored raw it is the baseline drive plus the response, and at
     // the fitted point that saturates the term against its 60 Hz target before the odour is applied.
     o.dm1PNRaw = mean(DM1PN.map(i => a.sp[i])) / 0.4; o.dm1PN = mean(DM1PN.map(i => Math.max(0, a.sp[i] - z.sp[i]))) / 0.4; }
-  for (const [label, stim] of [['loom', lumLoom], ['flow', lumFlow]]) { const net = makeBrain(cfg); net.setDrive(ORN_ALL, 6); const [e0, e1, vRest] = makeEyes(); const eyes = [e0, e1];
+  for (const [label, stim] of [['loom', lumLoom], ['flow', lumFlow]]) { const net = makeBrain(cfg); net.setDrive(ORN_ALL, BG); const [e0, e1, vRest] = makeEyes(); let late = null; const eyes = [e0, e1];
     const prev = new Uint32Array(D.N); const TK = pop => pop.reduce((a, [i, w]) => a + w * net.spikeCount[i], 0);
     for (let s = 0; s < 1200; s++) {                        // 200 ms grey, then 400 ms stimulus
       if (s % 40 === 0) { const t = (s - 400) / 2000; for (let e = 0; e < 2; e++) { eyes[e].setInput(t < 0 ? new Float32Array(721).fill(0.5) : stim(e, t)); eyes[e].step(); } driveFromEyes(net, eyes, vRest); }
-      if (s === 400) prev.set(net.spikeCount); net.step(); }
+      if (s === 400) prev.set(net.spikeCount); if (s === 1000) late = net.spikeCount.slice(); net.step(); }
+    alLog(`visual:${label}`, net, 1200 * net.p.dt, late);
     // Spikes per giant-fibre neuron over the 400 ms stimulus, through the trained optic lobe. von Reyn
     // et al. 2014 record 1-3 spikes per loom and none to translation, so the unit is spikes/neuron and
     // 2 is as many as the benchmark asks for. Reporting the raw population count here and then dividing
@@ -186,7 +202,7 @@ export function evaluate(cfg) {
   // them, and the relay is silent at every stage. Scoring this would tell the fit that zero is correct.
   // It used to: this block wrote o.loomGF, overwriting the flyvis measurement above, and 60% of the
   // loom term was reading a number that could not move. See docs/20-roadmap.md A3.
-  { const net = makeBrain(cfg); net.setDrive(ORN_ALL, 6); net.setDrive(PHOTO, 40);
+  { const net = makeBrain(cfg); net.setDrive(ORN_ALL, BG); net.setDrive(PHOTO, 40);
     const prevGF = new Uint32Array(D.N); let vpnBase = 0;
     for (let s = 1; s <= 1400; s++) {       // 400 ms adapted static scene, then 300 ms loom
       if (s > 800) { const rad = 5 + 65 * (s - 800) / 600; for (const [i, a] of ANG) if (a < rad) net.setDriveOne(i, 0); }
@@ -225,7 +241,7 @@ export function evaluate(cfg) {
   };
   const W = { sugar: 2, bitter: 1, mix: 1, kcSparse: 1, kcSpecific: 0.5, pnSpecific: 0.5, dm1PN: 1, baseline: 1.5, offset: 1, legs: 1.5, rhythm: 1, tarsalPER: 1.5, sugarStop: 1, noMDN: 0.5, quietMN9: 0.5, loom: 2, noFalseAlarm: 1 };
   o.score = Object.entries(terms).reduce((s, [k, v]) => s + W[k] * v, 0) / Object.values(W).reduce((a, b) => a + b, 0);
-  o.terms = terms; return o;
+  o.terms = terms; if (AL_LOG) { o.bgOrn = BG; o.alState = AL_LOG; AL_LOG = null; } return o;
 }
 // Worker/CLI entry, only when this file is the process entry point: other scripts import makeBrain,
 // sim and the index sets from here, and must not trigger an evaluation by doing so.

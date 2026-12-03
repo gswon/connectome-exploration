@@ -1,0 +1,6 @@
+cells > 10 Hz extra over 3 s after a 100 ms DM1 pulse: 5256
+lLN1_bc[ALLN] 30x199Hz, FR1[CX] 18x189Hz, PFNv[CX] 20x133Hz,  44x57Hz, lLN2X12[ALLN] 11x197Hz, hDeltaK[CX] 26x80Hz, lLN2P_b[ALLN] 12x171Hz, PFR_a[CX] 27x70Hz, PFR_b[CX] 16x116Hz, CB3417[ALLN] 10x175Hz, AN09A005 11x124Hz, lLN2P_a[ALLN] 7x192Hz, lLN2P_c[ALLN] 9x145Hz, PFGs[CX] 15x81Hz, lLN2R_a[ALLN] 6x179Hz, DLMn c-f 8x131Hz, WED033 14x72Hz, lLN2T_a[ALLN] 5x199Hz, hDeltaB[CX] 17x57Hz, EPG[CX] 46x21Hz, IN09A005 7x134Hz, FB4Z_a[CX] 8x108Hz, Delta7[CX] 42x20Hz, PEN_a(PEN1)[CX] 20x40Hz, lLN2F_a[ALLN] 4x199Hz, lLN2X11[ALLN] 4x199Hz, lLN2X05[ALLN] 4x199Hz, lLN2F_b[ALLN] 4x199Hz, DVMn 1a-c 6x123Hz, lLN2X04[ALLN] 4x179Hz, INXXX290 13x53Hz, v2LN42[ALLN] 6x107Hz, v2LN34A[ALLN] 7x90Hz, PEG[CX] 18x34Hz, lLN2T_e[ALLN] 4x153Hz, EL[CX] 18x32Hz, AN27X013 4x139Hz, MNad16 8x69Hz, LNO1[CX] 4x134Hz, vDeltaK[CX] 20x26Hz
+by class: (none) 4322, CX 697, ALLN 193, DAN 16, MBON 15, ALIN 4, SEZPN 3, ol_bilateral 2, ALPN 2, ALON 2
+refitC_mu|mdn|none MDN blank 0.0 leg sugar 21.4 | DNpe023 47 | MN9 0.1
+refitC_mu|mdn|cut_DNpe023 MDN blank 0.0 leg sugar 0.9 | DNpe023 44 | MN9 0.1
+refitC_mu|mdn|cut_top5 MDN blank 0.0 leg sugar 0.0 | DNpe023 44 | MN9 0.2

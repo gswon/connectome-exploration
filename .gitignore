@@ -25,3 +25,19 @@ site/body/flysuite/walking.hdf5
 site/public/data/nulls/*.u16
 site/public/data/nulls/*.dst.u32
 
+
+# full-brain run records, hubs and manifests (large; regenerate via hpc/fullbrain, see README there)
+results/fullbrain/
+
+# local HPC identity: cluster account and scratch path (copy hpc/site.env.example)
+hpc/site.env
+.DS_Store
+
+# lesion / model-check raw records are large (~500 MB): only reports, summaries and frozen model files
+# are tracked. What is left out and how to regenerate it: docs/experiments/RESULTS_NOT_IN_GIT.md
+results/lesion/**
+!results/lesion/**/
+!results/lesion/**/report*.md
+!results/lesion/**/report*.txt
+!results/lesion/**/summary*.json
+!results/lesion/modelcheck/models/*.json

@@ -1,0 +1,42 @@
+# N0: cells persistently active (> 10 Hz mean over the 2 s window, 5 seeds) — by condition
+
+N1|bg0 blank: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N1|bg0 dm1_pulse: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N1|bg0 food_pulse: 2352 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 25.1 MBON 6.5 | classes (none) 2091, CX 215, DAN 17, MBON 14, ALLN 13, SEZPN 2
+   top: FR1 18x97,  35x24, SLP314 8x71, AN09A005 11x44, DLMn c-f 8x46, vDeltaI_a 14x26, vDeltaI_b 15x23, IN09A005 7x49, SLP313 4x77, LHPV7a2 4x76, DVMn 1a-c 6x45, CB1056 6x44, INXXX448 16x16, CB1789 8x32
+N1|bg6 blank: 4406 cells; late(1-2 s) PN 2.8 LNexc 21.0 PPL1 29.3 MBON 8.9 | classes (none) 3744, CX 468, ALLN 85, ALPN 72, DAN 18, MBON 15
+   top: lLN1_bc 30x92, FR1 18x145,  51x29, PFNv 20x69, AN09A005 11x120, hDeltaK 27x44, dMS2 17x66, DLMn c-f 8x135, PFR_a 21x48, PFR_b 16x61, IN09A005 7x134, INXXX290 13x69, DVMn 1a-c 6x118, PFGs 15x47
+N1|bg6 bg_off: 3282 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 12.1 MBON 4.7 | classes (none) 2876, CX 387, MBON 9, DAN 9, SEZPN 1
+   top: FR1 18x134, AN09A005 11x119, dMS2 17x74, DLMn c-f 8x137, PFNv 20x52, INXXX290 13x75,  31x31, IN09A005 7x133, hDeltaK 26x34, PFR_a 21x36, PFR_b 16x45, DVMn 1a-c 6x116, vMS12_a 6x112, MNad16 8x71
+N1o2|bg0 blank: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N1o2|bg0 dm1_pulse: 1103 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 2.4 MBON 1.3 | classes (none) 891, CX 208, DAN 2, MBON 2
+   top: FR1 18x65, PFNv 10x61, PFR_b 15x24, hDeltaK 14x24, dMS2 15x22, PFR_a 14x20, AN09A005 11x23, FB4Z_a 8x31, INXXX290 11x21, PFGs 9x24, DLMn c-f 8x26, vMS12_a 6x31, IN09A005 7x26, CRE072 4x43
+N1o2|bg0 food_pulse: 1761 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 6.8 MBON 3.3 | classes (none) 1456, CX 286, ALLN 9, DAN 6, MBON 2, ALON 1
+   top: FR1 18x195, AN09A005 11x118, DLMn c-f 8x133, SLP314 8x119, IN09A005 7x132, DVMn 1a-c 6x120, PFNv 10x71,  19x37, vDeltaI_b 17x38, vDeltaI_a 14x44, IN19B040 4x141, MNad16 8x71, AN27X013 4x132, SLP313 4x130
+N1o2|bg6 blank: 3081 cells; late(1-2 s) PN 10.8 LNexc 56.1 PPL1 39.6 MBON 14.2 | classes (none) 2434, CX 255, ALPN 201, ALLN 133, MBON 26, DAN 15
+   top: lLN1_bc 30x160, FR1 18x200,  67x35, AVLP279 13x144, lLN2P_b 12x133, AN09A005 11x123, lLN2P_c 9x143, DLMn c-f 8x142, IN09A005 7x138, SLP314 8x113, PVLP123 6x144, vDeltaI_b 18x45, vDeltaI_a 16x50, DVMn 1a-c 6x133
+N1o2|bg6 bg_off: 2176 cells; late(1-2 s) PN 0.0 LNexc 0.4 PPL1 40.2 MBON 11.9 | classes (none) 1793, CX 283, ALLN 55, MBON 16, DAN 13, ALPN 8
+   top: FR1 18x200, AVLP279 13x143, AN09A005 11x123, DLMn c-f 8x144, IN09A005 7x138, SLP314 8x119,  23x38, PVLP123 6x143, vDeltaI_b 18x46, DVMn 1a-c 6x132, vDeltaI_a 16x49, CB1062 8x78, lLN1_bc 30x19, IN19B040 4x144
+N2|bg0 blank: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N2|bg0 dm1_pulse: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N2|bg0 food_pulse: 2724 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 26.7 MBON 7.3 | classes (none) 2345, CX 332, DAN 18, MBON 15, ALLN 11, SEZPN 2
+   top: FR1 18x142,  37x27, SLP314 8x94, AN09A005 11x66, PFNv 10x65, DLMn c-f 8x71, vDeltaI_b 17x31, vDeltaI_a 14x37, IN09A005 7x74, PFR_b 15x32, DVMn 1a-c 6x68, SLP313 4x102, LHPV7a2 4x101, FB4Z_a 8x47
+N2|bg6 blank: 3647 cells; late(1-2 s) PN 3.0 LNexc 23.6 PPL1 13.6 MBON 5.5 | classes (none) 3115, CX 347, ALLN 88, ALPN 74, DAN 12, MBON 9
+   top: lLN1_bc 30x96, FR1 18x148, dMS2 17x82,  39x28, INXXX290 13x82, AN09A005 11x90, DLMn c-f 8x112, vMS12_a 6x125, IN09A005 7x101, PFNv 10x70, lLN2P_b 12x53, IN14A029 10x62, AN08B047 5x122, SIP141m 6x99
+N2|bg6 bg_off: 2690 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 12.6 MBON 4.3 | classes (none) 2414, CX 264, MBON 6, DAN 6
+   top: FR1 18x109, AN09A005 11x91, dMS2 17x56, DLMn c-f 8x112, INXXX290 13x57,  28x26, IN09A005 7x102, PFNv 10x64, MNad16 8x72, DVMn 1a-c 6x92, vMS12_a 6x86, MNad08 6x75, IN14A029 10x43, IN19B040 4x107
+N2o2|bg0 blank: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N2o2|bg0 dm1_pulse: 0 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 0.0 MBON 0.0 | classes 
+   top: 
+N2o2|bg0 food_pulse: 920 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 8.3 MBON 3.3 | classes (none) 645, CX 261, DAN 6, ALLN 5, MBON 2, Kenyon_Cell 1
+   top: FR1 18x195, AN09A005 11x118, DLMn c-f 8x133, SLP314 8x119, IN09A005 7x132, vDeltaI_b 17x43, DVMn 1a-c 6x122, vDeltaI_a 14x49,  14x44, IN19B040 4x143, AN27X013 4x132, MNad16 8x65, SLP313 4x130, LHPV7a2 4x129
+N2o2|bg6 blank: 3281 cells; late(1-2 s) PN 11.3 LNexc 58.5 PPL1 43.8 MBON 16.0 | classes (none) 2557, CX 311, ALPN 208, ALLN 138, MBON 32, DAN 17
+   top: lLN1_bc 30x161, FR1 18x200,  68x36, AVLP279 13x144, lLN2P_b 12x130, AN09A005 11x123, lLN2P_c 9x140, DLMn c-f 8x145, IN09A005 7x137, SLP314 8x111, PVLP123 6x144, DVMn 1a-c 6x133, vDeltaI_a 17x47, vDeltaI_b 18x40
+N2o2|bg6 bg_off: 2037 cells; late(1-2 s) PN 0.0 LNexc 0.0 PPL1 40.6 MBON 11.8 | classes (none) 1749, CX 196, ALLN 51, MBON 15, DAN 13, ALPN 7
+   top: FR1 18x200, AVLP279 13x143, AN09A005 11x123, DLMn c-f 8x144, IN09A005 7x138, SLP314 8x119,  24x37, PVLP123 6x143, vDeltaI_b 18x47, DVMn 1a-c 6x132, vDeltaI_a 14x55, CB1062 8x79, IN19B040 4x144, AN27X013 4x138
