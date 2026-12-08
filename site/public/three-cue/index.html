@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-cue experiment replay</title>
+<link rel="stylesheet" href="replay.css">
+<script src="replay-data.js" defer></script>
+<script src="replay.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div><p class="label">MaleCNS experiment replay</p><h1>Three cues. Ten trials.</h1></div>
+    <div class="paging"><a href="./demo.html">Back to experiment</a><button id="fullscreen" type="button">Full screen</button></div>
+  </header>
+  <main>
+    <nav aria-label="Dry-run trials">
+      <h2>Trial sequence</h2>
+      <ol id="trials"></ol>
+    </nav>
+    <article aria-labelledby="trial-title">
+      <div class="trial-header">
+        <div><p class="label" id="stage"></p><h2 id="trial-title"></h2><p id="details"></p></div>
+        <div class="paging"><button id="prev" aria-label="Previous trial">←</button><button id="next" aria-label="Next trial">→</button></div>
+      </div>
+      <div class="cards">
+        <section class="card"><h3>Top-down body track</h3><p>Recorded thorax position and heading</p><canvas id="track" role="img" aria-label="Thorax trajectories for lesion, intact fly and matched blank"></canvas></section>
+        <section class="card">
+          <div class="chart-heading"><div><h3 id="signal-title">Population spikes</h3><p id="signal-subtitle">All neurons · spikes per 50 ms bin</p></div>
+          <label><span class="label">Signal</span><select id="signal"><option value="spikes">Population spikes</option><option value="height">Thorax height</option><option value="0">NMF factor 1</option><option value="1">NMF factor 2</option><option value="2">NMF factor 3</option><option value="3">NMF factor 4</option></select></label></div>
+          <canvas id="series" role="img" aria-label="Recorded neural activity over time"></canvas>
+        </section>
+      </div>
+      <div class="legend"><span><i class="lesion"></i>Lesion trial</span><span><i class="intact"></i>Intact, same cue</span><span id="blank-key"><i class="blank"></i>Matched lesion blank</span></div>
+      <div class="transport">
+        <button type="button" id="play">Play</button>
+        <label for="time" class="label">Time</label>
+        <input id="time" type="range" min="-1000" max="1000" step="50" value="0">
+        <output for="time" id="clock">0 ms</output>
+      </div>
+      <div class="metrics"><div><p class="label">Fly state at cursor</p><strong id="state"></strong></div><div><p class="label" id="endpoint"></p><strong id="score"></strong></div><div><p class="label">Intact reference</p><strong id="reference"></strong></div></div>
+      <p class="note" id="caveat"></p>
+    </article>
+  </main>
+  <footer>Use ← and → to change trials. Press Space to play or pause. Traces replay recorded measurements at 50 ms resolution.</footer>
+</div>
+</body>
+</html>

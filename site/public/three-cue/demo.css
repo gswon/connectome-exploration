@@ -1,0 +1,57 @@
+:root { color-scheme: light; background: #f4f1e9; color: #212a25; font-family: "Instrument Sans", system-ui, sans-serif; --green: #315b44; --muted: #566159; --line: #d7d9d0; --paper: #fcfbf7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.shell { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 60px); }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(24px, 4.5vw, 44px); font-weight: 650; letter-spacing: -.065em; line-height: 1.1; }
+h2 { font-size: 23px; font-weight: 650; letter-spacing: -.03em; }
+h3 { font-size: 15px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+nav a { color: var(--green); font-size: 14px; text-underline-offset: 4px; }
+.workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 350px); gap: 16px; }
+.arena, .experiment, #results { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
+.viewport { height: clamp(320px, 47vh, 560px); position: relative; background: #1e2926; }
+.viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.preview-status { position: absolute; inset: 0; display: grid; place-items: center; color: #f4f1e9; text-align: center; padding: 12px; }
+.floating { position: absolute; inset: 12px 12px auto auto; }
+.arena-meta, .arena-transport, .arena-caption, .result-header, .transport { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.arena-meta, .arena-transport, .arena-caption, .local-view { padding: 9px 15px; }
+.arena-transport { padding-top: 2px; }
+.arena-transport input, .transport input { flex: 1; min-width: 55px; accent-color: var(--green); }
+.arena-caption { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.eyebrow { font-size: 11px; font-weight: 750; color: var(--green); text-transform: uppercase; letter-spacing: .07em; }
+output { font-variant-numeric: tabular-nums; min-width: 73px; text-align: end; }
+.experiment { padding: 19px; }
+.experiment label, #seed-control { display: block; font-size: 13px; margin: 14px 0 4px; font-weight: 650; }
+select, button { font: inherit; color: inherit; background: var(--paper); border: 1px solid #aeb9ad; border-radius: 7px; padding: 7px 10px; }
+button { cursor: pointer; }
+button:hover, button:focus-visible { border-color: var(--green); }
+button[aria-pressed=true], .local-setup > button { background: var(--green); color: #fff; border-color: var(--green); }
+.experiment select, progress { width: 100%; }
+#status, #headline-detail, #explanation, #takeaway, .plot-value, .legend, footer, details p { color: var(--muted); font-size: 13px; }
+#status { min-height: 1.5em; margin-top: 10px; }
+#highlight { margin-top: 14px; padding: 15px 11px; background: #e9eee5; border-radius: 8px; }
+#headline-effect { font-size: 30px; letter-spacing: -.05em; display: block; margin: 3px 0; }
+.local-setup { margin-top: 10px; }
+#results { margin-top: 16px; padding: 17px; }
+.result-header { align-items: end; }
+#explanation { margin-top: 3px; }
+.workflow { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0; }
+.demo-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #f6f7f1; min-width: 0; }
+.card canvas { display: block; width: 100%; height: 170px; margin-top: 6px; }
+.legend, #takeaway { margin-top: 9px; }
+.transport { margin-top: 9px; }
+details { margin-top: 13px; }
+details p { margin-top: 6px; max-width: 82ch; }
+summary { cursor: pointer; color: var(--green); }
+footer { padding: 16px 0 24px; }
+@media (max-width: 760px) { .workbench { grid-template-columns: 1fr; } .viewport { height: 320px; } .page-header { align-items: start; } nav { justify-content: end; } }
+@media (max-width: 470px) { .demo-cards { grid-template-columns: 1fr; } nav { gap: 4px 9px; } nav a { font-size: 12px; } .arena-caption { flex-wrap: wrap; } }
+
+.food-map { position: absolute; bottom: 10px; right: 10px; padding: 6px 9px; background: #17241fee; color: white; border-radius: 6px; text-align: center; pointer-events: none; font: 12px/1.4 system-ui; }
+.food-map svg { display: block; width: 82px; margin: auto; }
+.food-map span { display: block; }
+.food-map b { color: #ffb45c; }

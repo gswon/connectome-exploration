@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly Connectome</title>
+<link rel="stylesheet" href="./demo.css">
+<script src="./demo-data.js" defer></script>
+<script src="./demo.js" defer></script>
+<script src="./live.js" type="module"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="page-header">
+    <h1>Fly Connectome</h1>
+    <nav aria-label="On this page"><a href="#fly-view">Arena</a><a href="#experiment">Experiment</a><a href="./index.html">All ten trials ↗</a></nav>
+  </header>
+  <main>
+    <div class="workbench">
+      <section id="fly-view" class="arena" aria-label="Fly arena">
+        <div class="viewport">
+          <canvas id="arena-canvas" hidden aria-label="Detailed 3D fly in the MuJoCo arena"></canvas>
+          <canvas id="fly" role="img" aria-label="Fly geometry preview"></canvas>
+          <div id="food-map" class="food-map" hidden>
+            <svg viewBox="-6.4 -6.4 12.8 12.8" role="img" aria-label="Overhead positions in the arena">
+              <circle r="6" fill="#26352e" stroke="#9aaa9f" stroke-width=".1"/>
+              <circle id="food-point" r=".32" fill="#ffb45c"/>
+              <circle id="fly-point" r=".23" fill="#fff"/>
+            </svg>
+            <span>Fly ○ · Food <b>●</b></span><span id="food-range"></span>
+          </div>
+          <p id="preview-status" role="status" class="preview-status" hidden></p>
+          <button id="reset-camera" class="floating" type="button" hidden>Reset camera</button>
+        </div>
+        <div class="arena-meta"><div><span class="eyebrow" id="arena-source">Recorded arena preview</span><p id="trial">Loading fly…</p></div><output id="arena-clock"></output></div>
+        <div id="preview-controls" class="arena-transport">
+          <button id="arena-play" type="button">Play preview</button>
+          <input id="arena-time" aria-label="Preview time" type="range" min="0" max="120" value="0">
+        </div>
+        <p class="arena-caption"><span id="geometry-note">Loading detailed arena…</span><span id="state" role="status"></span></p>
+        <div id="legacy-camera" hidden class="arena-transport"><label>Angle <input id="angle" type="range" min="-180" max="180" value="-35"></label><label>Zoom <input id="zoom" type="range" min="35" max="150" value="100"></label></div>
+        <h2 id="cue-title" hidden>Looming threat</h2>
+        <div id="live-controls" hidden class="local-view">
+          <button id="watch" type="button" hidden>Watch active trial</button>
+          <button id="preview" type="button" hidden>Return to recorded preview</button>
+          <p id="job" role="status"></p>
+        </div>
+      </section>
+      <section id="experiment" class="experiment" aria-labelledby="experiment-title">
+        <h2 id="experiment-title">Compare wiring and lesions</h2>
+        <label for="cue">Cue</label>
+        <select id="cue"><option value="loom">Looming threat</option><option value="female">Female decoy</option><option value="food">Food odour</option></select>
+        <label for="comparison">Compare intact native with</label>
+        <select id="comparison"><optgroup label="Intact wiring comparison"><option value="wiring" selected>Randomized weights · same partners</option></optgroup><optgroup label="Lesion follow-up on native wiring"><option value="A">Lesion A · mushroom body</option><option value="B">Lesion B · visual pathway</option><option value="AB">Combined lesions A+B</option></optgroup></select>
+        <label for="dataset">Recordings</label>
+        <select id="dataset"><option value="fixed">Fixed food source</option><option value="pilot">Original pilot</option></select>
+        <p id="status" role="status"></p>
+        <div id="highlight">
+          <span class="eyebrow">Change from intact</span>
+          <strong id="headline-effect">—</strong>
+          <p id="headline-detail"></p>
+        </div>
+        <div class="local-setup">
+          <label id="repeat-control" hidden>Paired seeds<select id="repeats"><option>1</option><option>2</option></select></label>
+          <button type="button" id="run" hidden>Run a new comparison</button>
+          <button type="button" id="run-single" hidden>Watch one new trial</button>
+          <div id="progress-row" hidden><progress id="progress" value="0" max="4"></progress></div>
+        </div>
+      </section>
+    </div>
+    <section id="results" aria-label="Results" hidden>
+      <header class="result-header">
+        <div><p id="source" class="eyebrow"></p><h2 id="heading">Result</h2><p id="explanation"></p></div>
+        <label id="seed-control" hidden>Seed<select id="seed"></select></label>
+      </header>
+      <div class="workflow" id="workflow" aria-label="Plot">
+        <button type="button" data-stage="compare" aria-pressed="true">Behavior</button>
+        <button type="button" data-stage="record" aria-pressed="false">Cue and blank traces</button>
+        <button type="button" data-stage="subtract" aria-pressed="false">Neural activity</button>
+      </div>
+      <div class="demo-cards">
+        <section class="card"><h3 id="first-arm"></h3><canvas id="first" role="img" aria-label="Intact result"></canvas><p class="plot-value" id="first-value"></p></section>
+        <section class="card"><h3 id="second-arm"></h3><canvas id="second" role="img" aria-label="Comparison result"></canvas><p class="plot-value" id="second-value"></p></section>
+      </div>
+      <p class="legend" id="plot-key"></p>
+      <div class="transport" id="timeline">
+        <button type="button" id="play">Play</button><label for="time">Time</label>
+        <input id="time" type="range" min="-1000" max="1000" step="50" value="0"><output for="time" id="clock">0 ms</output>
+      </div>
+      <p id="takeaway"></p>
+      <details><summary>How the comparison works</summary><p>Each condition gets the same cue and a blank trial with the same seed. Subtract the blank from the cue, then compare those responses across conditions. Looming uses peak thorax rise. Female and food use distance gained toward the target.</p></details>
+    </section>
+  </main>
+  <footer>Each example shows a small number of paired seeds. Generalizing to a shuffle family requires independent graph draws.</footer>
+</div>
+</body>
+</html>
