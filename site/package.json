@@ -1,0 +1,18 @@
+{
+  "name": "three-cue-lab",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@mujoco/mujoco": "3.13.0",
+    "three": "^0.186.0"
+  },
+  "private": true,
+  "scripts": {
+    "build": "vite build --config three-cue.vite.config.js"
+  },
+  "devDependencies": {
+    "vite": "^8.2.2",
+    "meshoptimizer": "1.2.0"
+  }
+}
