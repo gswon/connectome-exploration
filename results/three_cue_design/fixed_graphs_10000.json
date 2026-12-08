@@ -1,0 +1,98 @@
+{
+  "arms": [
+    "intact",
+    "A",
+    "B",
+    "AB",
+    "rA1",
+    "rB1",
+    "rAB1"
+  ],
+  "cues": [
+    "loom",
+    "female",
+    "food",
+    "blank"
+  ],
+  "families": {
+    "global": [
+      "global"
+    ],
+    "native": [
+      "native"
+    ]
+  },
+  "first_seed": 10001,
+  "graph_files": {
+    "global": [
+      "site/public/data/nulls/global.u16"
+    ],
+    "native": []
+  },
+  "sha256": {
+    "config/three_cue_masks/A.json": "f4be7bd4b6fd4d3f83af0f22efcbf672e309081b138519573559fd32435d829e",
+    "config/three_cue_masks/AB.json": "86ea66c91d278eebeff9500b76e1f5df1382aa33ae1092d66b05cbf16179dfe0",
+    "config/three_cue_masks/B.json": "3e3f0648930cf6572ede5d13b3f35897ff1269eba32b903a1bd153fbb3176845",
+    "config/three_cue_masks/rA1.json": "01cb6f7194bf5cf96e1927f3b9b67c4ab6fac33ef4e98b9f3f0de7aee55a6e8c",
+    "config/three_cue_masks/rAB1.json": "ca00476e50493687a32c0d5d2b90da86bd074dcd1dbb720b4ef298d1dd5d49c9",
+    "config/three_cue_masks/rB1.json": "bc2260e1a5f6a64db8880cf7165b04c843c16ca78f64399b816abb7e5822fc70",
+    "scripts/three_cue_batch.py": "8c307157ad0e6e5cc40858a85aff7aa6b92e9db707d52bd05fe96bb97284b35b",
+    "scripts/three_cue_contrasts.py": "bcdbad85c2a0a97dcd555b9b4307fab05cffc56d304c3beb38913ef09746c097",
+    "site/package-lock.json": "bf24706b7b8e919f7758df9e8b1a1bfc9c3ef4a65a9b825529a4f0294cf38824",
+    "site/public/body/fly_physics.xml": "aa6e9a55283c363d1735892f33509d6204a98472710d85ee54f772100753b007",
+    "site/public/body/gait.json": "f896a3486b7f674d4499c2ca850f728f47dc8ab537cdccaf494d1689e78029e9",
+    "site/public/data/bodymap.json": "10630cd4c7a6cc2c1dcfcbee4a602d307f06766f316b185f631406813a58da9d",
+    "site/public/data/brain_params.json": "5655fd111868314dbbb3e8835aeb29fffe5083edcdc31a3d08c6a4a479f2ba3c",
+    "site/public/data/graph_w3.bin": "c34efca42d074786e8fb4fe4b6723d5b15aa4d69be17b0cf457321cb2ac6e030",
+    "site/public/data/meta.json": "580c2d5a210469a6ab1184ae2187dcc4ce8217c6f74043bd2e585c7b110ec36a",
+    "site/public/data/neuromod.json": "e7d08a7a72e65423219fd2266595f73d3f7550ce6df0e43bef343e400b97e9b3",
+    "site/public/data/neuron_size.bin": "06bc9b1e88e8f55c2e630f8f9c9746208377e6d186f0c6a34612faaafe9ae7fa",
+    "site/public/data/neurons.bin": "c406acba63d75acd258bb42b4ba8d02cc6b64ebc5e2cf3e86fc750ff0da99046",
+    "site/public/data/ntsign.bin": "fbdfbbeb15c56077a792ff8b49d2d3823843df060d0f5eda8a21fb9eb6dda714",
+    "site/public/data/nulls/global.u16": "f330f48c2690add74e1cfa917fb4525837c1f38afc2170622db2a1d486788094",
+    "site/public/lif.wasm": "f82741ade6ea4bef10ed3f547ba3bbdd491925b954cb634e66e20869f2a623b0",
+    "site/public/vision/flyvis.bin": "5ddc6fda8f207ce60d372ca6a11eed727ee3179de83c47f5c2eea15317b59315",
+    "site/public/vision/flyvis.json": "80c58522dc782bc4378557ee64b2e0e7a1d09f6be451bc5aea8dbe6621360c75",
+    "site/public/vision/flyvis_inputs.json": "348ba05e92f0f391946d8149e38d5ccb9e2f4b5e73547c9dcd1ade6119c15a28",
+    "site/public/vision/flyvis_map.json": "c0de881d3d57307e96efa3cdf7826efc3fb41f22d952b94c042de56e07576c01",
+    "site/scripts/graph.mjs": "8c0706213768a89c1274feac2e179e7ade1338df7392e2913ce6f8a73747800a",
+    "site/scripts/lib_node.mjs": "4d3c8cf3a7bb885e3cfa6825cae50ecf48dfcd9df94fb810963e5ee19358b2bc",
+    "site/scripts/three_cue_pose.mjs": "8c99f4e7d0190c9a70263a42fc85e7f7920578f51dd4e5d866cd9dc2780bee7d",
+    "site/scripts/three_cue_trial.mjs": "18c90dadfddf2d298eccec82c8a889eca03e2f395591e0aca95ab69b6012d786",
+    "site/src/brainmodel.js": "c518fc5fe72b6a0c3dff8a6efc242e72d7a47b52b19698d0d7796013cc23c6ee",
+    "site/src/brainsetup.js": "89afc4c50a04a13e9d7ebb43b486fd002398419815f4f437a1e18151d50cf349",
+    "site/src/flyvis.js": "b7fba0ece315c1a4e781a9ecce89f06f9f145d83659fc3539a2ea044a82d0410",
+    "site/src/lif.js": "55be4de2647ff924def8f33341b15a05d62fc65b237b0860e87de8c572257b4e",
+    "site/src/lifwasm.js": "abd9796a134ad44b7b97f3dea1d926480455bd979eface96fb262728b596d883",
+    "site/src/ratenet.js": "641ca1950a35b30dab3ed48b51e5e076931c56519006a10e58112647a45636b6",
+    "site/src/sim/flight.js": "d4e45a4e0aa20bd8d3462b98e4cf2e761f3e8559915189078f451a3c69fa7853",
+    "site/src/sim/fly.js": "c580915e1e6b8c485ca6653ebb48c20c9637add2cc6fa8f80822cfc25ceaf61c",
+    "site/src/sim/intrinsic.js": "2fe661f843d7d8fe27822e88281cb80e7d9d447f353b2762c76bb2d13ee9612b",
+    "site/src/sim/motor.js": "eea88cf6bb0dde9d3371e23c1e8e6e1c62317de2ae22f2d5c73d450e1705db15",
+    "site/src/sim/neuromod.js": "b85d63eeae142584fbb08793d0a63c54a2db12216f96a5b86e009c413e70817d",
+    "site/src/sim/scaffold/index.js": "9dc737935237b2ba5a75f0e64dc71c0a00ba2c4ac95242ba6bc65c877bd5c2ac",
+    "site/src/sim/scaffold/plugins/avoidance.js": "691912f8b3ef47a2098aef2f1f40e2c15871173b312ba286fd865ca99c4d2335",
+    "site/src/sim/scaffold/plugins/boutScheduler.js": "b0d9326746aad51fa1e7513a51de12b59e629f9b68cc55398ce98fd4d9827f22",
+    "site/src/sim/scaffold/plugins/courtship.js": "0a52ae85b678e26911c64024c65006600550ffcdab2d03cb6467f6be04246925",
+    "site/src/sim/scaffold/plugins/cpg.js": "d2a2cfce7d69ce28ff1d0cb46baad65c177a288e19ef22825fd8bc31a82191bb",
+    "site/src/sim/scaffold/plugins/escapeGate.js": "58b53f586464cdc7b6a796ff61363a228f04292d5a1a1ba880e6b71d9d8dc17a",
+    "site/src/sim/scaffold/plugins/escapeJump.js": "274bd55a9e96066df25c64b080103a737779f1802e906cdd81261848a2ecc3bd",
+    "site/src/sim/scaffold/plugins/feedingStop.js": "769a1ba32f38baa19a33382ea0b3f73b0e06c91679edbcf315e5d54d8b90e8d2",
+    "site/src/sim/scaffold/plugins/femaleRejection.js": "db3d136c1c97c51a234d971a109836036f7d33949c1c9d43b2bf9d97c5a0d2eb",
+    "site/src/sim/scaffold/plugins/flightSaccade.js": "cd7cd73d378f897f82a1e7b53f48bce238eefce71326ac76b76bfc3da8cc2d0a",
+    "site/src/sim/scaffold/plugins/gfGap.js": "982bd3f77a4cdfbceb08c6b5df8cd9c829feb20ceff0a0114d878f5af2b74039",
+    "site/src/sim/scaffold/plugins/groomPattern.js": "a1538cf5e382608d110f5cfa44f188397d98cbd49e570f05db1fcfdc62123ccb",
+    "site/src/sim/scaffold/plugins/lc10Channel.js": "a38e296d901dd16b05521ed8f37423751b913dd30724ff0bf3bc501c2042d5c3",
+    "site/src/sim/scaffold/plugins/oaArousalRule.js": "9622476b8dcdcde16da5094485e7daa2ec98fe34f05d4ec013ae4f73d130a785",
+    "site/src/sim/scaffold/plugins/reafference.js": "3a9e1a8733483a475ed509ad84146e21a796b4fa1ceb43c78fa3ece530b56ee2",
+    "site/src/sim/scaffold/plugins/rightingReflex.js": "5b33fd079dfddbca274e06fcefa37dde88b0c374e444da47c128362bbb1c34d6",
+    "site/src/sim/scaffold/plugins/steeringAdapt.js": "80c0694045d423c833600db5c0a346058794b3baa05daf288c0526f8500dc3bd",
+    "site/src/sim/senses.js": "d79002c440651798430676fa7b2d97732ca834563acea50d8e22f5bd042b53ef",
+    "site/src/sim/song.js": "d4070e0bfa1358b8f4419bf05275ae508dba9bb58f728687b9e485c6a4c09083",
+    "site/src/sim/vision.js": "42af105a345700c5685b1a43a4199e9f5091e5ab0ff24cabd865eec8e38cd646",
+    "site/src/sim/world.js": "f84abac23e23a933a05ccf0ebb456714d873a81266aab2fd127d269f757e009f",
+    "site/src/vision/cancel.js": "7ccf9063e680012a2a31f69a85ad9448ffd43f54a258e14ca90bcf46fb9c7fac"
+  },
+  "trials_per_cell": 10000,
+  "trials_per_shard": 28
+}
