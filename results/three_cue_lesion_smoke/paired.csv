@@ -1,0 +1,4 @@
+family,graph,seed,cue,bearing,onset_behavior,intact_cm,deficit_cm_A,deficit_cm_B,deficit_cm_AB,joint_minus_additive_cm,random_joint_minus_additive_cm
+results,three_cue_lesion_smoke,701,loom,0.6,turning right,-0.0008837264111948295,-0.20456798793902772,-0.002222225675487771,,,
+results,three_cue_lesion_smoke,701,female,0.6,turning right,0.5552609066936516,-0.20213601185278818,-0.13306844380626903,,,
+results,three_cue_lesion_smoke,701,food,0.6,turning right,-0.23476307721272338,0.17705870168674265,0.028056442551090077,0.00037669905349235755,-0.20473844518434037,

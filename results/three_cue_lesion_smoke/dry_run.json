@@ -1,0 +1,65 @@
+{
+  "description": "Ten native-wiring lesion trials. Reuse the four previously recorded seed-701 native intact cues.",
+  "trials": [
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "blank",
+      "lesion": "A"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "loom",
+      "lesion": "A"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "female",
+      "lesion": "A"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "food",
+      "lesion": "A"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "blank",
+      "lesion": "B"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "loom",
+      "lesion": "B"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "female",
+      "lesion": "B"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "food",
+      "lesion": "B"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "blank",
+      "lesion": "AB"
+    },
+    {
+      "graph": "native",
+      "seed": 701,
+      "cue": "food",
+      "lesion": "AB"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+family,graph,seed,cue,bearing,onset_behavior,component,intact,deficit_A,deficit_B,deficit_AB,joint_minus_additive,random_joint_minus_additive
+results,three_cue_lesion_smoke,701,loom,0.6,turning right,factor_1,-31.858237749999976,14.899977978999953,9.974133249999884,,,
+results,three_cue_lesion_smoke,701,loom,0.6,turning right,factor_2,133.2796333965,44.2046842915,36.909585591500004,,,
+results,three_cue_lesion_smoke,701,loom,0.6,turning right,factor_3,-77.94575413000004,-28.89026043000007,-18.687574305000027,,,
+results,three_cue_lesion_smoke,701,loom,0.6,turning right,factor_4,-21.368635830000002,-23.39574663750001,-21.308629537500025,,,
+results,three_cue_lesion_smoke,701,female,0.6,turning right,factor_1,-56.71407362499999,-4.902664275000056,-1.8822940850001117,,,
+results,three_cue_lesion_smoke,701,female,0.6,turning right,factor_2,-15.761950211000006,3.368839168999994,2.184981461499987,,,
+results,three_cue_lesion_smoke,701,female,0.6,turning right,factor_3,-139.7992207750001,-24.206803125000135,-18.87572085000008,,,
+results,three_cue_lesion_smoke,701,female,0.6,turning right,factor_4,210.63386659999998,28.227095992499983,19.678951242499977,,,
+results,three_cue_lesion_smoke,701,food,0.6,turning right,factor_1,26.40787590000004,12.649487100000062,19.90878120000004,10.815937700000045,-21.742330600000056,
+results,three_cue_lesion_smoke,701,food,0.6,turning right,factor_2,-10.845857800000008,-0.7357027450000011,-2.9847316299999918,4.674502549999984,8.394936924999977,
+results,three_cue_lesion_smoke,701,food,0.6,turning right,factor_3,6.246695599999917,15.92218609999997,-22.788390800000045,-10.392131300000116,-3.525926600000041,
+results,three_cue_lesion_smoke,701,food,0.6,turning right,factor_4,-5.764456220000007,-24.442525670000016,4.685078929999982,-1.8544400999999837,17.90300664000005,
