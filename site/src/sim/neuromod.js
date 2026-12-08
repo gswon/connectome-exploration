@@ -19,7 +19,7 @@
 // neurons and IPCs get a slow afterhyperpolarisation (threshold rising with their recent rate), as monoaminergic
 // and neurosecretory cells have; without it they switch between silence and 100 Hz with small changes in
 // network input. Their resting thresholds are set so a fed fly's cells fire tonically at a few Hz
-// (public/data/neuromod.json, from scripts/neuromod_calib.mjs); the uncalibrated network drives OA neurons to
+// (public/data/neuromod.json); the uncalibrated network drives OA neurons to
 // 100 to 200 Hz.
 //
 // `arousal` (0 fed .. 1 starved) is the mean octopamine level of the AKHR neurons. The endogenous behaviour
@@ -34,7 +34,7 @@ export const NEUROMOD = {
   oaFed: 2, oaStarved: 12,                      // Hz: tonic rate targeted when fed (calibration), and the level that counts as fully aroused
   targetShift: 2, targetHalf: 400,              // max threshold decrease (mV) on OA targets; half-saturation in synapses x Hz
   locoDrive: 6,                                 // locomotion excites the optic-lobe OA cells (corollary discharge; Suver et al. 2012)
-  // S5 (docs/40): the postsynaptic action of octopamine is the unsettled part, so it is an operator
+  // S5: the postsynaptic action of octopamine is the unsettled part, so it is an operator
   // with rivals, selected by oaMode:
   //   'thrField'  shipped: lower target spike thresholds (<= targetShift mV), saturating in synapses x Hz
   //   'synFast'   historical regression arm: OA neurons keep their fast synapses in the graph and this
@@ -78,7 +78,7 @@ export class Neuromod {
     this.cellTarget = Int32Array.from(this.cells, i => tIx.get(i) ?? -1);
     this.akh = 0; this.dilp = 1; this.t = 0;
     this.adapt = null;   // calibration: { eta } moves the cells' resting thresholds toward their fed rates
-    // S5 operator selection (docs/40). Everything above is the shared hunger->OA pathway; oaMode
+    // S5 operator selection. Everything above is the shared hunger->OA pathway; oaMode
     // chooses only what OA release does to the rest of the brain.
     this.oaMode = this.P.oaMode;
     const T = this.P.oaTargets;
@@ -136,7 +136,7 @@ export class Neuromod {
     this.setCellThr();
   }
   setCellThr() { for (let n = 0; n < this.cells.length; n++) { const m = this.cellTarget[n]; this.brain.setThr(this.cells[n], this.base[n] + this.P.sfa * this.r[n] - (m < 0 ? 0 : this.shift[m])); } }
-  /** octopamine's postsynaptic action, per oaMode (docs/40). `x` is per-target OA exposure in
+  /** octopamine's postsynaptic action, per oaMode. `x` is per-target OA exposure in
       synapses x Hz; what it does to the target is the operator under test. */
   modulate() {
     const P = this.P, B = this.brain, x = this.x; x.fill(0);

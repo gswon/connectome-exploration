@@ -1,7 +1,7 @@
-// WebAssembly LIF kernel wrapper. Same model and API as LIFNetwork (src/lif.js), ~several x faster.
+// WebAssembly spiking network used by the trial runner.
 // Memory layout: one shared WebAssembly.Memory holds the read-only connectome once (indptr, indices,
 // weights, signs) followed by per-brain state blocks, so many flies (workers) share a single graph.
-import { DEFAULTS, EXC_SIGN } from './lif.js';
+import { DEFAULTS, EXC_SIGN } from './lif-parameters.js';
 
 const HDR = 192;
 const align = n => (n + 63) & ~63;
@@ -9,8 +9,8 @@ export function graphBytes(N, E) { return align((N + 1) * 4) + align(E * 4) * 2 
 export function brainBytes(N, nslots = 5) { return HDR + 64 + align(N * 4) * 13 + align(nslots * N * 4) + align(nslots * 4) + 64 * 16; }
 
 /** Build the effective weight/sign arrays (depend on model params) and place them in memory.
- *  outScale, when given, is a per-presynaptic-neuron gain on every outgoing synapse: the pathway
- *  scale factors fitted in scripts/pathway_fit.mjs (doc 07). */
+ *  outScale, when given, is a per-presynaptic-neuron gain on every outgoing synapse: the scaling applies
+ *  before outgoing transmission. */
 export function writeGraph(memory, base, { N, E, indptr, indices, weights, nt }, p, inScale, sensoryMask, preSign, outScale, edgeGain = null) {
   const buf = memory.buffer; let o = base;
   const ip = new Uint32Array(buf, o, N + 1); ip.set(indptr); o += align((N + 1) * 4);
@@ -84,16 +84,4 @@ export class LIFWasm {
     return this.ring.subarray(slot * this.N, slot * this.N + nf);
   }
   get nAwake() { return this.N; }
-}
-
-/** Convenience: create a memory + instance + graph + one brain (Node tests, single-fly pages). */
-export async function createWasmBrain(wasmBytes, data, p, inScale, sensoryMask, preSign, { nBrains = 1 } = {}) {
-  const gb = graphBytes(data.N, data.E), bb = brainBytes(data.N);
-  const pages = Math.ceil((gb + bb * nBrains + (1 << 20)) / 65536);
-  const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
-  const { instance } = await WebAssembly.instantiate(wasmBytes, { env: { memory } });
-  const graph = writeGraph(memory, 1024, data, { ...DEFAULTS, ...p }, inScale, sensoryMask, preSign, p.outScale);
-  const brains = []; let base = align(graph.end);
-  for (let k = 0; k < nBrains; k++) { const b = new LIFWasm({ instance, memory, graph, base, N: data.N, params: p, seed: k + 1 }); brains.push(b); base = align(b.end); }
-  return { memory, instance, graph, brains };
 }

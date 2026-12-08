@@ -1,4 +1,4 @@
-// LIF connectome kernel (same model as src/lif.js), compiled to wasm32 + SIMD.
+// LIF connectome kernel, compiled to wasm32 + SIMD.
 // All arrays live in one (shared) linear memory; JS lays them out and passes a Brain* header.
 #include <stdint.h>
 typedef struct {
@@ -20,7 +20,7 @@ typedef struct {
   // neuron *terminals* (Olsen & Wilson 2008), which divides transmitter release without changing the
   // receptor neuron's spike rate; with preInh > 0 a driven neuron's release is scaled by
   // 1/(1 + preInh * |gI|), and JS keeps the inhibitory edges onto sensory neurons in the graph so gI
-  // there is not identically zero. preInh = 0 reproduces the model exactly. docs/20-roadmap.md M3.
+  // there is not identically zero. preInh = 0 reproduces the model exactly.
   float preInh;
 } Brain;
 

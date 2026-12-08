@@ -8,7 +8,7 @@
 // why it is a scaffold; the replacement is the learned self-motion cancel of roadmap S3.
 //
 // Registered on the FlyAgent host. Off: the gate's `touching` flag is never asserted, and
-// wall/pivot/grooming false-alarm jumps return (docs/19-limitations.md, looming escape).
+// wall/pivot/grooming false-alarm jumps return.
 export function create() {
   return {
     id: 'escapeGate',
@@ -28,7 +28,7 @@ export function create() {
       if (s.pivot) this.lastPivot = fly.t;
       // `physical`: a surface is at the antennae/body. Only this vetoes a giant-fibre burst; the
       // efference windows (avoidance bouts, grooming, pivots) cover most of a spontaneous fly's time
-      // and, applied to the GF too, swallowed real looms (scripts/nulls_threat_check.mjs).
+      // and, applied to the GF too, swallowed real looms.
       this.physical = fly.t - this.lastContact < this.params.touchMs;
       return fly.t - this.lastTouch < this.params.touchMs || fly.t - this.lastPivot < this.params.pivotMs;
     },

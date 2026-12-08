@@ -63,7 +63,7 @@ const env = structuredClone(DEFAULT_ENV);
 Object.assign(env, { obstacles: [], hazards: [], food: [], odors: [], bitterPatches: [] });
 env.arena.radius = 6;
 const fly = new FlyAgent({
-  mj, flyXML: fs.readFileSync('public/body/fly_physics.xml', 'utf8'), env, data, size, sign,
+  mj, flyXML: fs.readFileSync('public/body/fly_physics.xml', 'utf8'), env, data,
   bodymap: data.bodymap, gait: json('public/body/gait.json'), brain, brainOpts: opts,
   flyvis: { eyes: attachEyes(brain.instance, mem, 0), map: vision.map, gain: 150 },
   seed, sex: 'm', mode: 'descending', neuromod: loadNeuromod(),

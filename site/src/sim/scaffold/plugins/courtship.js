@@ -3,7 +3,7 @@
 // The connectome's courtship readout (pIP10 + DNp13 rates, computed in motor.js) reports a female
 // nearby; the decisions to start courting, to keep station at singing distance, to steer onto her
 // bearing, and to give up when she is lost are rules standing in for the pC1/vpoDN decision
-// circuitry (docs/26-courtship.md; Ewing & Bennet-Clark 1968 for the chase-and-sing structure).
+// circuitry (Ewing & Bennet-Clark 1968 for the chase-and-sing structure).
 //
 // Registered on the Intrinsic host. Off: `courting` is never set, the 'court' state never entered,
 // so no chasing, no station-keeping and no song trigger.

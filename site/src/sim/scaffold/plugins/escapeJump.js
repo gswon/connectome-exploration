@@ -4,13 +4,13 @@
 // spikes themselves arrive through the gfGap electrical synapse) and a sharp rise of the looming-
 // sensitive takeoff DNs above their own slow baseline (a loom, not self-motion noise). Either one —
 // or a voluntary takeoff request — runs a fixed motor program: symmetric pre-jump posture, then a
-// 20 ms TTM push that extends the middle legs (scripts/jump_test2.py). The program and the
+// 20 ms TTM push that extends the middle legs. The program and the
 // detectors are rules standing in for the TTMn/descending circuitry.
 //
 // Registered on the Motor host, inside apply() where the monolith ran this block. Off: nothing
 // jumps — no escape response and no voluntary takeoff, which is the honest consequence: the whole
 // jump channel is scaffold machinery.
-export const JUMP = { pre: 30, push: 20, f2: 0.7, t2: 0.5, f3: 0.4, f1: 0.5, fly: 80 };   // scripts/jump_test3.py: 24/24 upright from fast turning gaits
+export const JUMP = { pre: 30, push: 20, f2: 0.7, t2: 0.5, f3: 0.4, f1: 0.5, fly: 80 };   // timings in milliseconds
 const LEGS = ['T1', 'T2', 'T3'], SIDES = ['left', 'right'];
 
 export function create() {
@@ -42,7 +42,7 @@ export function create() {
       const loomGo = loomTakeoff && !extra.touching, volGo = extra.voluntary && (!extra.touching || !extra.contact);
       if ((gfGo || loomGo || volGo) && able && motor.jumpT < 0 && tMs > R.startupMs) { motor.jumpT = tMs; motor.launchT = -1; motor.jumpCause = gfGo ? 'GF burst' : loomGo ? `takeoff DNs ${to.toFixed(0)}Hz (baseline ${motor.toSlow.toFixed(0)})` : 'voluntary'; if (globalThis.LOG_JUMPS) console.log(`jump at ${tMs} ms: ${motor.jumpCause}, up ${(extra.up ?? 1).toFixed(2)}`); }
       if (motor.jumpT >= 0) {
-        // jump program (tested in scripts/jump_test.py): TTM drives both middle legs to full
+        // jump program: TTM drives both middle legs to full
         // extension for 20 ms, hind femora half-extended, all tarsi released; ~2.5 mm hop that
         // lands upright
         const dtj = tMs - motor.jumpT - J.pre;   // 30 ms symmetric pre-jump posture (long-mode takeoff), then TTM push

@@ -4,7 +4,7 @@
 // kicks with a hind leg when he is at close range behind or beside her (Connolly & Cook 1973;
 // Bussell et al. 2014 for the receptivity decision this stands in for). Receptivity is a parameter,
 // not a circuit state: the release is a male CNS, so the female's own pC1/pCd rejection circuitry
-// is not in the graph (docs/26-courtship.md).
+// is not in the graph.
 //
 // Registered on the Intrinsic host. Off: a courted female ignores the male entirely — no decamp,
 // no kick — while her own locomotion is unaffected.

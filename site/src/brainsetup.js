@@ -1,6 +1,6 @@
 // Connect the spiking brain and the two visual inputs to the shared WASM memory.
 import { BRAIN_DEFAULTS, brainScales, applyClassPhysiology, modulatorySign, typeGains } from './brainmodel.js';
-import { DEFAULTS as LIF_DEFAULTS } from './lif.js';
+import { DEFAULTS as LIF_DEFAULTS } from './lif-parameters.js';
 import { graphBytes, brainBytes, writeGraph, LIFWasm } from './lifwasm.js';
 import { FlyVis, flyvisBytes } from './flyvis.js';
 export const MAX_FLIES = 12;

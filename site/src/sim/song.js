@@ -1,4 +1,4 @@
-// Courtship song with the real pulse structure (docs/26-courtship.md).
+// Courtship song with the real pulse structure.
 //
 // The wing display this replaces was a 30 Hz flutter: visible, and wrong in every measurable way. A
 // courting D. melanogaster male produces two modes with distinct statistics, and the statistics are
@@ -16,7 +16,7 @@
 //
 // This module produces the wing *envelope* and the pulse timing; it is not acoustic output. The wing
 // muscle motor neurons that would drive the real stroke are not annotated in the male CNS release
-// (docs/19-limitations.md), so the envelope is applied to the flybody wing joints directly.
+// so the envelope is applied to the flybody wing joints directly.
 
 export const SONG = {
   ipiMs: 35,            // pulse song inter-pulse interval, Arthur et al. 2013

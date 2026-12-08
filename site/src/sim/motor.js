@@ -19,19 +19,11 @@ export const DN_ROLES = {
   takeoff: { DNp02: 1, DNp04: 1 },                 // looming-sensitive non-GF escape DNs (von Reyn 2014, Namiki 2018)
   courtP: { pIP10: 1 },                            // P1->VNC courtship interneuron (fru+; Deutsch et al. 2020)
   courtDN: { DNp13: 1 },                           // courtship pursuit descending neuron
-  // Flight command (roadmap M1). scripts/dn_flight.mjs drives all 480 descending types in turn and
-  // ranks them by their effect on the wing power pool: DNa08 first, DNg02_a second, both putting ~80%
-  // of the change on the wings rather than the legs. DNg02 is independently the population Namiki et
-  // al. 2018 assign to wing-amplitude control in flight. Flight initiation and maintenance read this
-  // rather than the lognormal duration draw in src/sim/flight.js -- which is the whole point, because
-  // that draw is why nothing ever told the wing motor neurons the animal was airborne.
+  // Descending neurons contributing to the wing-power readout.
   flight: { DNa08: 1, DNg02_a: 1, DNg02_b: 1, DNg02_c: 1, DNg02_e: 1, DNg02_g: 1 },
 };
 export const READOUT = { takeoffThreshold: 70, takeoffRatio: 3, takeoffTauSlow: 3000, takeoffInit: 20, startupMs: 1500, gfSpikes: 4, gfWindow: 50, fwdThreshold: 4, fwdScale: 12, turnScale: 25, turnAdaptTau: 4000, backMax: 0.35, groomScale: 40, turnTau: 150, flightTurnTau: 50, muscleHalf: 17,
-  // `flightTau` filters the flight-command readout below. There is deliberately no threshold here:
-  // scripts/wing_mn.mjs measures that population at 2.35 Hz on the ground and 1.98 Hz in flight, so a
-  // threshold on it would be a threshold on noise. See roadmap M1 for why the readout is computed and
-  // reported anyway.
+  // Filter the flight-command readout over this interval (ms).
   flightTau: 200,
   courtPBase: 5, courtPScale: 4, courtDNBase: 12, courtDNScale: 8 };   // courtship readout: baseline-subtracted, normalised
 // fwd: walking needs weighted DN drive above threshold (Hz); speed = 1 - exp(-excess / fwdScale).
@@ -77,8 +69,7 @@ const LEGS = ['T1', 'T2', 'T3'], SIDES = ['left', 'right'];
 export class Motor {
   constructor(mj, model, data, bodymap, typeOf, sideOf, gait, mode = 'descending', opts = {}) {
     this.model = model; this.data = data; this.mode = mode; this.gait = gait;
-    // Per-class force-frequency curves are on by default and switchable off, which is what makes them a
-    // ladder rung (scripts/rungs.mjs, `muscle_single`) rather than a silent change.
+    // Use the calibrated force-frequency curve for each muscle class.
     this.perClassMuscles = opts.perClassMuscles !== false;
     // Non-graph mechanisms live in scaffold plugins (src/sim/scaffold/): the stepping generator
     // (`cpg`), the steering leak (`steeringAdapt`), the grooming sweep (`groomPattern`), the escape
@@ -121,8 +112,6 @@ export class Motor {
     // --- muscles driven directly by motor neurons (activation = rate / 100 Hz, saturating) ---
     const actv = {};
     const kHalf = Math.LN2 / READOUT.muscleHalf;
-    // `perClassMuscles` off reproduces the single-constant model exactly, which is what makes the two a
-    // ladder rung rather than a change (scripts/rungs.mjs, `muscle_single`).
     const perClass = this.perClassMuscles;
     for (const m of this.muscles) {
       const r = this.mean(m.idx);

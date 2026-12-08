@@ -2,7 +2,7 @@
 //
 // An inverted fly (up < -0.3 for more than 150 ms) rights itself: the left wing pushes on the
 // substrate while the legs flail in tripod antiphase, then it settles in a standing posture
-// (scripts/righting_test.py: rights from all tested inverted starts within ~0.1 s). A fixed motor
+// during simulated recovery. A fixed motor
 // program standing in for the VNC righting circuitry.
 //
 // Registered on the Motor host. Off: an inverted fly stays inverted — the legs do not flail and

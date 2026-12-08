@@ -3,7 +3,7 @@
 // The connectome's descending neurons decide *whether* and *how fast* to walk; this plugin turns
 // that command into coordinated leg motion. Each leg joint follows a two-harmonic trajectory
 // `off + a1 cos(φ + p1) + a2 cos(2φ + p2)`, the six legs are hard-coupled into a tripod, and the
-// parameters were optimised by CMA-ES against FlySuite kinematics (docs/13-gait.md). It is the
+// parameters were optimised by CMA-ES against FlySuite kinematics. It is the
 // single largest piece of supplied machinery in the animal: with it off, 'descending' mode writes
 // nothing to the leg actuators and the fly freezes, which is the known limitation the premotor
 // fitter (doc 36) exists to remove.

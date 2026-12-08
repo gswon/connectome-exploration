@@ -9,13 +9,12 @@ import { Neuromod } from './neuromod.js';
 import { Flight } from './flight.js';
 import { FlyVisionFV } from './vision.js';
 import { Motor, READOUT } from './motor.js';
-import { createBrain } from '../brainmodel.js';
-import { createScaffoldSet, bindScaffoldParams, scaffoldManifest } from './scaffold/index.js';
+import { createScaffoldSet, bindScaffoldParams } from './scaffold/index.js';
 
 const Rt9 = (xm, b) => [xm[b * 9], xm[b * 9 + 3], xm[b * 9 + 6]];   // body x axis (heading) in world frame
 
 export class FlyAgent {
-  constructor({ mj, flyXML, env, data, size, sign, bodymap, gait, id = 0, pos = [0, 0], yaw = 0, nProxies = 0, mode = 'descending', brainOpts = {}, vision = true, brain = null, flyvis = null, intrinsic = true, seed = 0, neuromod = null, sex = 'm' }) {
+  constructor({ mj, flyXML, env, data, bodymap, gait, id = 0, pos = [0, 0], yaw = 0, nProxies = 0, mode = 'descending', brainOpts = {}, vision = true, brain, flyvis = null, intrinsic = true, seed = 0, neuromod = null, sex = 'm' }) {
     this.id = id; this.mj = mj; this.env = env; this.data = data; this.vision = vision; this.sex = sex;
     this.model = mj.MjModel.from_xml_string(buildWorldXML(flyXML, env, { flyPos: [pos[0], pos[1], 0.132], flyYaw: yaw, nProxies }));
     this.mjd = new mj.MjData(this.model);
@@ -31,7 +30,7 @@ export class FlyAgent {
     this.floorGeom = M.geom('floor').id;
     this.threatMocap = M.body_mocapid[M.body('threat').id];
     // brain
-    this.brain = brain || createBrain(data, size, brainOpts, sign);   // wasm brain can be injected (shared connectome memory)
+    this.brain = brain;
     // hunger as hormones and octopamine (neuromod: { calib: neuromod.json, block }); needs brainOpts.neuromod, which
     // also removes the OA neurons' fast synapses from the graph
     const nmExtra = {};
@@ -54,7 +53,6 @@ export class FlyAgent {
     this.flight = new Flight({ mj, model: M, data: this.mjd, thorax: this.bid.thorax, jointAdr: this.jointAdr, act: this.motor.act, range: this.motor.range, rand: this.intrinsic?.rand });
     // one scaffold set for the whole animal: every non-graph mechanism (stepping generator, escape
     // gate, bout scheduler, ...) is a plugin from src/sim/scaffold/, switched by brainOpts.scaffolds
-    // and listed in this.scaffoldManifest for the ledger.
     this.setScaffolds(brainOpts.scaffolds, brainOpts.scaffoldParams);
     this.flights = 0;
     this.driven = new Int32Array(0);
@@ -64,10 +62,7 @@ export class FlyAgent {
     this.log = [];
     this.takeoffPending = false;
   }
-  // MuJoCo allocates the model and its data inside the emscripten heap, where nothing is reclaimed by the
-  // garbage collector. An un-disposed fly costs about 28 MB of that heap, which is not much for one fly and
-  // is fatal for the headless tools, which build a fresh agent per scenario: scripts/behavior_eval.mjs dies
-  // with "engine error: Could not allocate memory" after 76 of them. Data must go before the model it reads.
+  // Release MuJoCo's WASM-heap allocations in dependency order.
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
@@ -79,7 +74,7 @@ export class FlyAgent {
   /** Looming threat in simulated time: a dark sphere swoops from `from` to `to` (body lengths x cm)
    *  along a fixed world bearing (heading + `bearing` at launch), accelerating over `loomMs`, then
    *  holds for `holdMs`. It is re-centred on the fly every step, so a walking fly stays on the
-   *  collision course (the same geometry as scripts/loom_protocol.mjs on a standing fly). Driving
+   *  collision course. Driving
    *  it here, not from the host's wall clock, keeps the loom 700 sim-ms long however slowly the
    *  brain runs -- otherwise the optic lobe sees it for only a few 20 ms frames. */
   launchThreat({ bearing = 0.6, loomMs = 700, holdMs = 600, from = 3, to = 0.3 } = {}) {
@@ -94,9 +89,7 @@ export class FlyAgent {
     const p = this.mjd.xpos.subarray(this.bid.thorax * 3, this.bid.thorax * 3 + 2);
     this.env.threat = { x: p[0] + Math.cos(R.a) * r, y: p[1] + Math.sin(R.a) * r, z: 1.6 * (1 - k) + 0.45 * k };
   }
-  /** (re)build the scaffold set and hand the same one to every subsystem, so a kill switch turns a
-   *  mechanism off everywhere at once. Called at construction (brainOpts.scaffolds) and live by the
-   *  arena's scaffold toggles; rebuilding loses plugin state, which is fine for a debug toggle. */
+  /** Share one set of sensor and motor mechanisms throughout this trial. */
   setScaffolds(config = {}, paramOverrides) {
     this.scaffolds = createScaffoldSet(config, paramOverrides);
     this.senses.scaffolds = this.scaffolds;
@@ -105,7 +98,6 @@ export class FlyAgent {
     bindScaffoldParams(this.scaffolds, 'READOUT', READOUT);
     bindScaffoldParams(this.scaffolds, 'INTRINSIC', INTRINSIC);
     for (const p of Object.values(this.scaffolds)) p?.setup?.(this);
-    this.scaffoldManifest = scaffoldManifest(this.scaffolds, { INTRINSIC, READOUT });
   }
   state() {
     const d = this.mjd, xp = d.xpos, B = this.bid;
@@ -174,7 +166,7 @@ export class FlyAgent {
     // A courted female's own context: the nearest male, his range and bearing in her head frame, and
     // whether he is singing if the host passes it on. This is the mirror of the male's court block and
     // it is supplied machinery, not connectome output — the release is a male CNS, so a female's own
-    // rejection circuitry (pC1/pCd, the vpoDN decision) is not in the graph (docs/26-courtship.md).
+    // rejection circuitry (pC1/pCd, the vpoDN decision) is not in the graph.
     let suitor = null;
     if (this.sex === 'f' && st.otherFlies.length) {
       const fx = Rt9(d.xmat, this.bid.thorax), yaw = Math.atan2(fx[1], fx[0]);
@@ -213,10 +205,6 @@ export class FlyAgent {
     // The `gfGap` scaffold plugin; off, the giant-fibre escape channel is closed.
     this.scaffolds.gfGap?.step(this);
     this.motor.readBrain(this.brain.spikeCount, 1);
-    // reafference: the learned forward model subtracts predicted self-motion drive from the loom
-    // pathway's membrane (src/vision/cancel.js). Same plugin as the footfall gain; off, self-motion
-    // flow reaches LC4/LPLC2/the takeoff DNs unattenuated and escapeGate is the only protection.
-    this.scaffolds.reafference?.visual(this, st);
     // escape gating: a static surface the fly is walking up to, touching, or backing away from looms on the eye,
     // its own pivots sweep the scene across the eye, and grooming legs pass over it. Touch, optic flow that matches
     // its own translation, and efference copies of its movements (Kim et al. 2015) tell the brain none is a

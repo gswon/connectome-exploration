@@ -1,4 +1,4 @@
-// Scaffold registry (docs/37-scaffold-ledger.md).
+// Sensor and motor mechanisms shared by all trial conditions.
 //
 // Every non-graph mechanism is a named module with an on/off switch and a falsifiable claim; this
 // is the registry that makes them switchable. `createScaffoldSet(config)` builds the per-fly set:
@@ -44,7 +44,7 @@ export const HOST_MANAGED = [
     claim: 'Without the courtship plugin it is never driven; the wing-song motor pattern itself lives here.',
     files: ['src/sim/song.js'], hostManaged: true, switch: 'driven by courtship.courtSing' },
   { id: 'flight', title: 'Wing flight controller',
-    claim: 'The connectome supplies no flight command (scripts/wing_mn.mjs, roadmap M1); this controller executes takeoff, thrust, steering and landing.',
+    claim: 'The connectome supplies no flight command; this controller executes takeoff, thrust, steering and landing.',
     files: ['src/sim/flight.js'], hostManaged: true, switch: 'motor.launchT -> flight.start' },
 ];
 
@@ -69,22 +69,8 @@ export function createScaffoldSet(config = {}, paramOverrides) {
 
 /** give plugins whose parameters live in a host constant table a live reference to it
  *  (paramSource: 'INTRINSIC' | 'READOUT'). The table is bound, not copied, so scripts that mutate
- *  it (scripts/diag_walk.mjs) still reach the plugins — unless the plugin carries paramOverrides,
+ *  it still reach the plugins — unless the plugin carries paramOverrides,
  *  in which case it gets a per-instance merged copy. */
 export function bindScaffoldParams(set, source, table) {
   for (const p of Object.values(set)) if (p && p.paramSource === source) p.P = p.paramOverrides ? { ...table, ...p.paramOverrides } : table;
-}
-
-/** registry contents for the ledger: which modules exist, their claims, params and kill switches.
- *  `sources` maps a plugin's paramSource to its live table ({ INTRINSIC, READOUT }) so the ledger
- *  can show values rather than names. */
-export function scaffoldManifest(set, sources = {}) {
-  const pick = (obj, keys) => { const o = {}; for (const k of keys) o[k] = obj[k]; return o; };
-  const plugins = SCAFFOLD_IDS.map(id => {
-    const p = set?.[id] || FACTORIES[id]();
-    const params = p.params ?? (p.paramKeys && sources[p.paramSource] ? pick(sources[p.paramSource], p.paramKeys) : (p.paramKeys || null));
-    return { id, title: p.title, claim: p.claim, files: p.files, defaultOn: p.defaultOn, on: set ? !!set[id] : p.defaultOn, params, kill: p.kill || `scaffolds.${id}=false` };
-  });
-  const hosted = HOST_MANAGED.map(m => ({ ...m, on: 'host-managed', params: null, kill: m.switch }));
-  return [...plugins, ...hosted];
 }

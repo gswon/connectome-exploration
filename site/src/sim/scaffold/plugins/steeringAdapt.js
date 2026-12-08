@@ -1,7 +1,7 @@
 // Scaffold plugin: slow steering adaptation (the 4 s leak).
 //
 // The model's steering DNs are not balanced: the right DNa02 and P9 get more tonic excitation than
-// the left (docs/19-limitations.md), so a standing fly would yaw forever. This plugin keeps a slow
+// the left, so a standing fly would yaw forever. This plugin keeps a slow
 // exponential of the filtered turn command and subtracts it, which cancels the standing asymmetry
 // while keeping transient asymmetries (saccades, plumes, objects). It is a rule standing in for
 // whatever circuit actually balances the steering channel.

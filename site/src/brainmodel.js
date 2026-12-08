@@ -1,10 +1,22 @@
-// Calibrated whole-CNS spiking model (see PLAN.md "Brain model calibration").
+// Calibrated whole-CNS spiking model.
 // LIF (Shiu et al. 2024) + per-neuron PSP scaling by (volume / regional median volume)^-0.5,
 // connections >= 5 synapses (Pugliese et al. 2025), sensory neurons driven only by their receptors.
-import { LIFNetwork, EXC_SIGN } from './lif.js';
-import { regionSizeRef } from './ratenet.js';
+import { EXC_SIGN } from './lif-parameters.js';
 import { isOctopaminergic } from './sim/neuromod.js';
 export const BRAIN_DEFAULTS = { laminaBias: 9, kcThreshold: 0, wSyn: 0.3, sizeAlpha: 0.5, minSyn: 5, adaptInc: 0, depU: 0, maxSizeScale: 20, boostCap: 1 };
+// Region of each superclass, used for size normalisation: each neuron's size is expressed relative to the
+// median neuron of its own region (optic lobe / central brain / nerve cord), so the calibration of
+// Pugliese et al. (VNC) carries over to every region.
+const REGION_OF = (name) => /^(ol_|visual_projection|visual_centrifugal)/.test(name) ? 0 : /^(vnc_|descending|ascending|sensory_ascending|sensory_descending|efferent_)/.test(name) ? 2 : 1;
+function regionSizeRef(superclassNames, sc, size) {
+  const N = sc.length, reg = new Uint8Array(N), buckets = [[], [], []];
+  const regOfSc = superclassNames.map(REGION_OF);
+  for (let i = 0; i < N; i++) { reg[i] = regOfSc[sc[i]]; if (size[i] > 0) buckets[reg[i]].push(size[i]); }
+  const med = buckets.map(b => { b.sort((x, y) => x - y); return b[b.length >> 1] || 1; });
+  const ref = new Float32Array(N); for (let i = 0; i < N; i++) ref[i] = med[reg[i]];
+  return { ref, medians: med, region: reg };
+}
+
 export function brainScales(data, size, opts = {}) {
   const o = { ...BRAIN_DEFAULTS, ...opts };
   const { ref, region } = regionSizeRef(data.meta.superclasses, data.superclass ?? data.sc, size);
@@ -17,7 +29,7 @@ export function brainScales(data, size, opts = {}) {
   }
   return { inScale, sensoryMask, region };
 }
-// Cell-class physiology that the uniform LIF misses (documented in PLAN.md):
+// Cell-class physiology that the uniform LIF misses:
 //  Kenyon cells need coincident input from several PNs (high spike threshold; Turner et al. 2008, Gruntman & Turner 2013).
 export function applyClassPhysiology(net, data, o) {
   const cls = data.cls, classes = data.meta.classes;
@@ -39,27 +51,6 @@ export function modulatorySign(data, preSign, o) {
   for (let i = 0; i < data.N; i++) if (isOctopaminergic(types[i])) s[i] = 0;
   return s;
 }
-export function createBrain(data, size, opts = {}, preSign = null) {
-  const o = { ...BRAIN_DEFAULTS, ...opts }; preSign = modulatorySign(data, o.gradedSign === false ? null : preSign, o);
-  const { inScale, sensoryMask } = brainScales(data, size, o);
-  return applyClassPhysiology(createLIF(data, o, inScale, sensoryMask, preSign), data, o);
-}
-function createLIF(data, o, inScale, sensoryMask, preSign) {
-  return new LIFNetwork(data.N, data.indptr, data.indices, data.weights, data.nt, { ...o, inScale, sensoryMask, preSign, outScale: typeGains(data, o) });
-}
-// Pathway-specific synaptic scale factors: one multiplier per named cell type, applied to every outgoing
-// synapse of the matching neurons (scripts/pathway_fit.mjs, doc 07). The optic-lobe model was fitted this
-// way -- a parameter per cell type and per synapse class -- and the rest of the CNS had no equivalent.
-// Key may be an exact type name or a regular expression source; a missing or empty table returns null so
-// the graph build skips the multiply entirely.
-export const PATHWAY_TYPES = {
-  escape: ['T4a|T4b|T4c|T4d', 'T5a|T5b|T5c|T5d', 'LPLC2', 'LC4', 'DNp01', 'DNp02', 'DNp04'],
-  feeding: ['LB3b|LB3c', 'GNG232', 'DNge080', 'MN9'],
-};
-// `classGain` is the same multiplier keyed on the annotated *class* rather than the cell type, for
-// populations the release names collectively and that have no small set of type names -- the 420
-// antennal-lobe local neurons are the case this exists for (docs/20-roadmap.md M3), where the
-// quantity of interest is the strength of the lobe's lateral inhibition as a whole.
 export function typeGains(data, o = {}) {
   const spec = o.typeGain, cspec = o.classGain;
   const keys = spec ? Object.keys(spec).filter(k => spec[k] !== 1) : [];
