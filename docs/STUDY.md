@@ -26,3 +26,5 @@ A motif follow-up would freeze a candidate edge class on discovery runs, such as
 The ten-run lesion pilot used native wiring and seed 701. A and B each cover the three cues plus blank. The joint lesion covers food and blank. On its original fly-relative food assay the deficits were 0.177 cm for A, 0.028 cm for B and 0.0004 cm for the union. The pilot did not establish native food approach or loom takeoff. A behavioral double dissociation remains unresolved.
 
 The separate fixed-source recordings include food and blank under native and shuffled wiring at the same seed. Use those four trials for the current food wiring comparison. Fresh fixed-source lesion studies need matching fixed-source intact controls.
+
+For observed values, controls and the scripts behind each step, see the [linked evidence table](../results/README.md).
