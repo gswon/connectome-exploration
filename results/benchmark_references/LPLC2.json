@@ -1,0 +1,12 @@
+{
+  "source": "Klapoetke et al. (2017), Figure 2d-e, dark looming at r/v = 40 ms",
+  "url": "https://www.nature.com/articles/nature24626/figures/2",
+  "image_sha256": "1f9c22016217213621b95643eb6b144eeb67c347e8cec1cb5ad095c3cc4c27b6",
+  "biological_flies": 8,
+  "trials_per_fly": 3,
+  "units": "peak percent delta F/F",
+  "replication": "Plotted group means. Individual markers overlap. Fly-level numerical values and pairing are unavailable in the supplement.",
+  "calibration_pixels": {"zero_percent_y": 256, "100_percent_y": 129, "40ms_x": 1236},
+  "approximate_group_peak_percent": {"expansion": 72, "contraction_range": [-3,5], "luminance_range": [-3,5]},
+  "precision": "Graphical estimate. Control range reflects plotting resolution and overlapping grey markers, not a confidence interval."
+}

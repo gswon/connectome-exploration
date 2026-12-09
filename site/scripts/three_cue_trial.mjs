@@ -12,11 +12,15 @@ import { FlyAgent } from '../src/sim/fly.js';
 import { DEFAULT_ENV } from '../src/sim/world.js';
 import { captureFlyPoses } from './three_cue_pose.mjs';
 
-const [root, graphSpec, seedText, cue, maskPath] = process.argv.slice(2);
+import { loomCues, pursuitCues, protocol, retinalScreen } from './retinal_benchmarks.mjs';
+
+const [root, graphSpec, seedText, cue, maskPath, state = 'baseline'] = process.argv.slice(2);
 const seed = Number(seedText);
 const pulse = cue === 'pulse' || cue === 'pulseBlank';
+const visual = [...loomCues, ...pursuitCues].includes(cue);
+if (!(state === 'baseline' || (state === 'courtshipProxy' && pursuitCues.includes(cue)))) throw Error('Invalid state');
 if (!root || !graphSpec || !Number.isSafeInteger(seed) || seed < 1 ||
-    !['loom', 'female', 'food', 'blank', 'pulse', 'pulseBlank'].includes(cue)) {
+    !['loom', 'female', 'food', 'blank', 'pulse', 'pulseBlank', ...loomCues, ...pursuitCues].includes(cue)) {
   throw Error('Expected output root, native|global|draw path, positive seed, cue, and optional lesion mask JSON');
 }
 const json = name => JSON.parse(fs.readFileSync(name));
@@ -39,7 +43,11 @@ data.superclass = data.sc;
 const graph = loadGraph(graphSpec === 'global' ? 'public/data/nulls/global.u16' : graphSpec, data);
 data.indices = graph.indices;
 data.weights = graph.weights;
-const wiring = graphSpec === 'native' ? 'native' : path.basename(graph.src);
+const graphHashes = { weights_sha256: hash(data.weights), indices_sha256: hash(data.indices) };
+let wiring = graphSpec === 'native' ? 'native' : path.basename(graph.src);
+if ((pulse || visual) && !['native', 'global'].includes(graphSpec)) {
+  wiring += '-' + hash(JSON.stringify(graphHashes)).slice(0, 16);
+}
 const requested = new Set(mask.body_ids.map(String));
 const silenced = [];
 if (requested.size) {
@@ -48,6 +56,7 @@ if (requested.size) {
 if (silenced.length !== mask.body_ids.length) throw Error('Missing or duplicate lesion body IDs');
 const trialKey = [wiring, seed, cue];
 if (mask.name !== 'intact') trialKey.push(mask.name);
+if (state !== 'baseline') trialKey.push(state);
 const out = path.join(root, trialKey.join('-'));
 if (fs.existsSync(out)) throw Error('Trial already exists: ' + out);
 const size = new Float32Array(bytes('public/data/neuron_size.bin'));
@@ -73,7 +82,19 @@ const yaw = () => Math.atan2(fly.mjd.xmat[fly.bid.thorax * 9 + 3], fly.mjd.xmat[
 const delivered = new Float32Array(mem.memory.buffer, mem.graph.weights, data.E);
 let cutEdges = 0;
 const onset = pulse ? 4000 : 2000, binMs = 50;
-const start = pulse ? 0 : onset - 1000, end = onset + (pulse ? 6000 : 1000);
+const start = pulse || visual ? 0 : onset - 1000;
+const end = onset + (pulse ? 6000 : visual ? Math.ceil(protocol(cue, 0).offset / binMs) * binMs + 1000 : 1000);
+const stateIndices = state === 'courtshipProxy' ? data.meta.types.flatMap((v,i) => /^pC1_/.test(v) ? [i] : []) : [];
+if (state === 'courtshipProxy') {
+  if (!stateIndices.length) throw Error('Empty proxy population');
+  env.stateDrive = {indices: stateIndices, hz: 100};
+}
+const retina = [], directions = ['L','R'].flatMap(s => vision.map.eyes[s].dirs);
+if (visual) env.retinalScreen = lum => {
+  const ms = fly.t - onset;
+  const frame = retinalScreen(cue, directions, lum, ms);
+  if (retina.at(-1)?.ms !== ms) retina.push({...frame, luminance_sha256: hash(lum)});
+};
 if (pulse) env.vinegarPulse = { strength: 0, rates: { left: {}, right: {} } };
 const driveLog = [];
 const gammaBodyIds = pulse
@@ -86,17 +107,22 @@ const previous = new Uint32Array(data.N);
 const poses = [];
 const foodSource = { x: 2, y: 0 }; // cm in arena coordinates, shared across all runs
 const bearing = seed % 2 ? 0.6 : -0.6;
-const poseStream = process.env.THREE_CUE_POSE_STREAM;
-const capture = poseStream && captureFlyPoses(poseStream, fly, {
+fs.mkdirSync(root, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(root, '.trial-'));
+const poseStream = visual || pulse ? path.join(tmp, 'poses.ndjson') : process.env.THREE_CUE_POSE_STREAM;
+const context = {
   cue, wiring, seed, lesion: mask.name, mujoco: mj.mj_versionString(),
-});
+};
+const capture = poseStream && captureFlyPoses(poseStream, fly, context);
+const mirror = process.env.THREE_CUE_POSE_STREAM && poseStream !== process.env.THREE_CUE_POSE_STREAM &&
+  captureFlyPoses(process.env.THREE_CUE_POSE_STREAM, fly, context);
 let target;
 for (let t = 0; t <= end; t++) {
   if (t === start) previous.set(brain.spikeCount);
   if (t >= start && (t - start) % binMs === 0) {
     const state = fly.state();
     poses.push({ ms: t - onset, xyz_cm: state.pos, yaw_rad: yaw(), behavior: fly.behavior(state),
-      alive: fly.alive, court: fly.cmd?.court ?? 0, jumpT: fly.motor.jumpT });
+      alive: fly.alive, takeoffs: fly.flights, jumps: fly.jumps, court: fly.cmd?.court ?? 0, jumpT: fly.motor.jumpT });
     if (t > start) {
       const offset = ((t - start) / binMs - 1) * width;
       for (let i = 0; i < width; i++) {
@@ -123,7 +149,10 @@ for (let t = 0; t <= end; t++) {
     if (cue === 'food') env.odors = [{ ...target, odor: 'vinegar', strength: 1, sigma: 0.9 }];
   }
   if (pulse) env.vinegarPulse.strength = cue === 'pulse' && t >= onset && t < onset + 3000 ? 1 : 0;
-  if (capture && t % 25 === 0) capture(t - onset, target);
+  if (capture && t % 25 === 0) {
+    capture(t - onset, target);
+    if (mirror) mirror(t - onset, target);
+  }
   if (t < end) fly.step();
 }
 if (silenced.length && !cutEdges) throw Error('Lesion removed no effective edges');
@@ -133,16 +162,24 @@ for (const i of silenced) {
   }
 }
 fly.dispose();
-fs.mkdirSync(root, { recursive: true });
-const tmp = fs.mkdtempSync(path.join(root, '.trial-'));
+if ((visual || pulse) && poseStream) {
+  fs.writeFileSync(path.join(tmp, 'poses.ndjson.gz'), gzipSync(fs.readFileSync(poseStream)));
+  fs.unlinkSync(poseStream);
+}
 fs.writeFileSync(path.join(tmp, 'counts.u8.gz'), gzipSync(bins));
 fs.writeFileSync(path.join(tmp, 'trial.json'), JSON.stringify({
+  benchmark: pulse ? 'vinegar' : loomCues.includes(cue) ? 'looming' : pursuitCues.includes(cue) ? 'pursuit' : undefined,
+  graphSpec, graphDrawSeed: process.env.BENCHMARK_DRAW_SEED ? Number(process.env.BENCHMARK_DRAW_SEED) : null,
+  state, stateDrive: {hz: env.stateDrive?.hz || 0, startMs: -onset, endMs: end-onset,
+    bodyIds: stateIndices.map(i => String(data.bodyIds[i]))},
+  ...(visual ? {retina, countPopulation: 'all', visualPath: 'FlyVis retinal columns and photoreceptors',
+    directVisualPopulationIndices: fly.fv.pairs.flatMap(p => Array.from(p.neuron)).filter(i => ['LPLC2','LC10a'].includes(data.meta.types[i]))} : {}),
   wiring, seed, cue, onset, binMs, N: data.N, shape: [(end-start)/binMs, width], firstBinStartMs: start-onset,
   ...(pulse ? { countPopulation: "all", gammaBodyIds, driveLog } : {}),
   lesion: mask.name, lesion_body_ids: mask.body_ids, lesion_onset_ms: onset, lesion_method: "zero outgoing effective weights", cut_edges: cutEdges,
   indices_sha256: hash(data.indices), counts_sha256: hash(bins),
   weights_sha256: hash(data.weights), neuron_ids_sha256: hash(data.bodyIds),
-  ...(pulse ? {} : { bearing, target, foodSource }), poses, mujoco: mj.mj_versionString(),
+  ...(pulse || visual ? {} : { bearing, target, foodSource }), poses, mujoco: mj.mj_versionString(),
 }, null, 2));
 fs.renameSync(tmp, out);
 console.log(out);

@@ -16,6 +16,11 @@ from three_cue_contrasts import endpoint
 SITE = ROOT / "site"
 ASSETS = SITE / "public/three-cue"
 FILES = {
+    "/benchmarks.html": ("benchmarks.html", "text/html"),
+    "/benchmarks.js": ("benchmarks.js", "text/javascript"),
+    "/benchmark-replays.json": ("benchmark-replays.json", "application/json"),
+    "/benchmark-references.json": ("benchmark-references.json", "application/json"),
+
     "/vinegar.html": ("vinegar.html", "text/html"),
     "/vinegar.js": ("vinegar.js", "text/javascript"),
     "/vinegar-poses.json": ("vinegar-poses.json", "application/json"),

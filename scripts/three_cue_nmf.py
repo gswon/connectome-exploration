@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_trial(path, expected_ids):
     meta = json.loads((path / "trial.json").read_text())
     if (meta["neuron_ids_sha256"] != expected_ids or meta["binMs"] != 50 or
-            meta["shape"] != [40, meta["N"]] or meta["firstBinStartMs"] != -1000):
+            meta["shape"][1] != meta["N"] or meta["firstBinStartMs"] >= 0 or meta["firstBinStartMs"] % 50):
         raise ValueError(f"Incompatible neuron order or time axis in {path}")
     raw = gzip.decompress((path / "counts.u8.gz").read_bytes())
     return meta, csr_matrix(np.frombuffer(raw, np.uint8).reshape(meta["shape"]), dtype=np.float32)
@@ -58,6 +58,7 @@ def main():
     project.add_argument("out", type=Path)
     for sub in (fit, project):
         sub.add_argument("trials", nargs="+", type=Path)
+    project.add_argument("--held-out", action="store_true", help="Require every projection seed to be absent from training")
     args = parser.parse_args()
     if len({p.resolve() for p in args.trials}) != len(args.trials):
         parser.error("Duplicate trial path")
@@ -68,7 +69,9 @@ def main():
         if args.rank < 1 or args.steps < 1:
             parser.error("rank and steps must be positive")
         # Sample a bounded discovery set before calling fit; project the full study by shard.
-        trials = [load_trial(p, digest)[1][20:] for p in args.trials]
+        records = [load_trial(p, digest) for p in args.trials]
+        trials = [x[-m["firstBinStartMs"] // 50:] for m, x in records]
+        training_seeds = sorted({m["seed"] for m, _ in records})
         exclude = {int(i) for path in args.exclude_mask for i in json.loads(path.read_text())["body_ids"]}
         keep = ~np.isin(ids, list(exclude))
         if np.count_nonzero(~keep) != len(exclude):
@@ -89,13 +92,17 @@ def main():
             basis /= scale[:, None]
             scores *= scale
         args.out.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(args.out / "basis.npz", basis=basis, body_ids=ids[keep])
+        np.savez_compressed(args.out / "basis.npz", basis=basis, body_ids=ids[keep], training_seeds=training_seeds)
         (args.out / "fit.json").write_text(json.dumps({
             "rank": args.rank, "steps": args.steps, "rng_seed": 701, "training_trials": [str(p) for p in args.trials],
-            "training_window_ms": [0, 1000], "features": "spikes per neuron per 50 ms", "neuron_ids_sha256": digest,
+            "training_window": "onset through end of recording", "features": "spikes per neuron per 50 ms", "neuron_ids_sha256": digest,
         }, indent=2) + "\n")
         return
     with np.load(args.basis) as model:
+        if args.held_out:
+            seeds = {json.loads((p / "trial.json").read_text())["seed"] for p in args.trials}
+            if "training_seeds" not in model or seeds.intersection(model["training_seeds"]):
+                raise ValueError("Held-out projection needs a basis fitted on disjoint seeds")
         basis = model["basis"]
         keep = np.isin(ids, model["body_ids"])
         if not np.array_equal(model["body_ids"], ids[keep]):
@@ -113,7 +120,7 @@ def main():
                 norm = np.linalg.norm(observed)
                 error = np.linalg.norm(observed - score @ basis) / norm if norm else ""
                 writer.writerow([path.name, meta["wiring"], meta.get("lesion", "intact"),
-                                 meta["seed"], meta["cue"], (i-19)*50, error, *score])
+                                 meta["seed"], meta["cue"], meta["firstBinStartMs"] + (i+1)*50, error, *score])
 
 
 if __name__ == "__main__":

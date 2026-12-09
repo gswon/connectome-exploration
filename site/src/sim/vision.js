@@ -44,6 +44,12 @@ export class FlyVisionFV {
   /** let the optic-lobe state settle to the current scene (avoids an onset transient) */
   settle(env, albedo, steps = 50) { this.sample(env, albedo); for (let s = 0; s < 2; s++) { this.eyes[s].setInput(this.lumEye[s]); for (let k = 0; k < steps; k++) this.eyes[s].step(); } this.settled = true; }
   sample(env, albedo) {
+    if (env.retinalScreen) {
+      env.retinalScreen(this.lum);
+      this.lumEye[0].set(this.lum.subarray(0, this.nCol));
+      this.lumEye[1].set(this.lum.subarray(this.nCol));
+      return;
+    }
     const { mj, model, data, n, dHead, vec } = this; const h = this.head;
     const R = data.xmat.slice(h * 9, h * 9 + 9), o = [data.xpos[h * 3], data.xpos[h * 3 + 1], data.xpos[h * 3 + 2]];
     for (let r = 0; r < n; r++) { const x = dHead[r * 3], y = dHead[r * 3 + 1], z = dHead[r * 3 + 2];
