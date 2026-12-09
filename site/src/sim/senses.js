@@ -65,6 +65,11 @@ export class Senses {
     for (const sd of ['left', 'right']) {
       const p = st.antenna[sd];
       const act = {};
+      if (env.vinegarPulse) {
+        for (const [g, sensitivity] of Object.entries(ODORANTS.vinegar)) {
+          act[g] = env.vinegarPulse.strength * sensitivity;
+        }
+      }
       for (const o of env.odors) {
         const dx = p[0] - o.x - env.wind[0] * 0.5, dy = p[1] - o.y - env.wind[1] * 0.5;
         const c = o.strength * Math.exp(-(dx * dx + dy * dy) / (2 * o.sigma * o.sigma));
@@ -79,7 +84,9 @@ export class Senses {
       const gain = AL_NORM / (AL_NORM + evoked);
       for (const [g, ixs] of Object.entries(this.orn)) {
         const ix = ixs[sd]; if (!ix) continue;
-        this.set(ix, ORN_SPONTANEOUS + 150 * H(act[g] || 0, 0.25, 1.4) * gain);
+        const hz = ORN_SPONTANEOUS + 150 * H(act[g] || 0, 0.25, 1.4) * gain;
+        this.set(ix, hz);
+        if (env.vinegarPulse && ix.length && g in ODORANTS.vinegar) env.vinegarPulse.rates[sd][g] = hz;
       }
     }
     // --- taste: labellum and taste pegs (when proboscis touches the floor on food), tarsi ---

@@ -14,8 +14,9 @@ import { captureFlyPoses } from './three_cue_pose.mjs';
 
 const [root, graphSpec, seedText, cue, maskPath] = process.argv.slice(2);
 const seed = Number(seedText);
+const pulse = cue === 'pulse' || cue === 'pulseBlank';
 if (!root || !graphSpec || !Number.isSafeInteger(seed) || seed < 1 ||
-    !['loom', 'female', 'food', 'blank'].includes(cue)) {
+    !['loom', 'female', 'food', 'blank', 'pulse', 'pulseBlank'].includes(cue)) {
   throw Error('Expected output root, native|global|draw path, positive seed, cue, and optional lesion mask JSON');
 }
 const json = name => JSON.parse(fs.readFileSync(name));
@@ -71,8 +72,14 @@ const fly = new FlyAgent({
 const yaw = () => Math.atan2(fly.mjd.xmat[fly.bid.thorax * 9 + 3], fly.mjd.xmat[fly.bid.thorax * 9]);
 const delivered = new Float32Array(mem.memory.buffer, mem.graph.weights, data.E);
 let cutEdges = 0;
-const onset = 2000, binMs = 50, start = onset - 1000, end = onset + 1000;
-const bins = new Uint8Array((end - start) / binMs * data.N);
+const onset = pulse ? 4000 : 2000, binMs = 50;
+const start = pulse ? 0 : onset - 1000, end = onset + (pulse ? 6000 : 1000);
+if (pulse) env.vinegarPulse = { strength: 0, rates: { left: {}, right: {} } };
+const driveLog = [];
+const recorded = pulse ? data.meta.types.flatMap((type, i) => /^KCg(?:-|$)/.test(type) ? [i] : []) : null;
+const width = recorded ? recorded.length : data.N;
+if (!width) throw Error('Empty recorded population');
+const bins = new Uint8Array((end - start) / binMs * width);
 const previous = new Uint32Array(data.N);
 const poses = [];
 const foodSource = { x: 2, y: 0 }; // cm in arena coordinates, shared across all runs
@@ -89,12 +96,15 @@ for (let t = 0; t <= end; t++) {
     poses.push({ ms: t - onset, xyz_cm: state.pos, yaw_rad: yaw(), behavior: fly.behavior(state),
       alive: fly.alive, court: fly.cmd?.court ?? 0, jumpT: fly.motor.jumpT });
     if (t > start) {
-      const offset = ((t - start) / binMs - 1) * data.N;
-      for (let i = 0; i < data.N; i++) {
+      const offset = ((t - start) / binMs - 1) * width;
+      for (let col = 0; col < width; col++) {
+        const i = recorded ? recorded[col] : col;
         const n = brain.spikeCount[i] - previous[i];
         if (n < 0 || n > 255) throw Error('Invalid 50 ms count');
-        bins[offset + i] = n;
+        bins[offset + col] = n;
       }
+      if (pulse) driveLog.push({ binEndMs: t - onset, strength: env.vinegarPulse.strength,
+        ratesHz: structuredClone(env.vinegarPulse.rates) });
       previous.set(brain.spikeCount);
     }
   }
@@ -111,6 +121,7 @@ for (let t = 0; t <= end; t++) {
     if (cue === 'female') fly.others = [{ ...target, sex: 'f', yaw: a + Math.PI }];
     if (cue === 'food') env.odors = [{ ...target, odor: 'vinegar', strength: 1, sigma: 0.9 }];
   }
+  if (pulse) env.vinegarPulse.strength = cue === 'pulse' && t >= onset && t < onset + 3000 ? 1 : 0;
   if (capture && t % 25 === 0) capture(t - onset, target);
   if (t < end) fly.step();
 }
@@ -125,7 +136,8 @@ fs.mkdirSync(root, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(root, '.trial-'));
 fs.writeFileSync(path.join(tmp, 'counts.u8.gz'), gzipSync(bins));
 fs.writeFileSync(path.join(tmp, 'trial.json'), JSON.stringify({
-  wiring, seed, cue, onset, binMs, N: data.N, shape: [40, data.N], firstBinStartMs: -1000,
+  wiring, seed, cue, onset, binMs, N: data.N, shape: [(end-start)/binMs, width], firstBinStartMs: start-onset,
+  ...(pulse ? { gammaBodyIds: recorded.map(i => String(data.bodyIds[i])), driveLog } : {}),
   lesion: mask.name, lesion_body_ids: mask.body_ids, lesion_onset_ms: onset, lesion_method: "zero outgoing effective weights", cut_edges: cutEdges,
   indices_sha256: hash(data.indices), counts_sha256: hash(bins),
   weights_sha256: hash(data.weights), neuron_ids_sha256: hash(data.bodyIds),

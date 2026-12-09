@@ -58,7 +58,7 @@
     "site/scripts/graph.mjs": "8c0706213768a89c1274feac2e179e7ade1338df7392e2913ce6f8a73747800a",
     "site/scripts/lib_node.mjs": "4d3c8cf3a7bb885e3cfa6825cae50ecf48dfcd9df94fb810963e5ee19358b2bc",
     "site/scripts/three_cue_pose.mjs": "8c99f4e7d0190c9a70263a42fc85e7f7920578f51dd4e5d866cd9dc2780bee7d",
-    "site/scripts/three_cue_trial.mjs": "908cf29610cc55835342d2d42e68665628960c213a3b402d743f28016d9441ba",
+    "site/scripts/three_cue_trial.mjs": "e8c7976a262f46b9e37715283aab7f1453570e2a85bcf443cb568936cadf43ac",
     "site/src/brainmodel.js": "5e8d29cb17ed9ce04aa8ac31f3d760ab0bf8dea15a2146d5136565d9be22648f",
     "site/src/brainsetup.js": "01c0c6e432022cf7d3d1690bc96f97cd29f30391690d8f089e5d491ede2fced2",
     "site/src/flyvis.js": "b7fba0ece315c1a4e781a9ecce89f06f9f145d83659fc3539a2ea044a82d0410",
@@ -86,7 +86,7 @@
     "site/src/sim/scaffold/plugins/reafference.js": "01732e0a35816044f21098380586fc685a447dbae61463f56c2d5368fa17e283",
     "site/src/sim/scaffold/plugins/rightingReflex.js": "9ac5c34a8f9a8cde42f6fe9a256d6dc5f0581a8dc69ceb28dc28bd301fd41ed6",
     "site/src/sim/scaffold/plugins/steeringAdapt.js": "4697614b50f78ccdcb9bdf3294670199f07ec0d03264b9c246e9aabb79a4c4c9",
-    "site/src/sim/senses.js": "add99089c77eb346f90c2747a7acab32bf6e9acbbce0d6b74d2b27b596b4bc02",
+    "site/src/sim/senses.js": "43ada1251455840e5e33bb3fb76395983c3cf2d104af3cc00add7d49256b448e",
     "site/src/sim/song.js": "94c1049af9f73849c2e7f903c703daac3ab5716f608425c2e6108d9733273d5d",
     "site/src/sim/vision.js": "42af105a345700c5685b1a43a4199e9f5091e5ab0ff24cabd865eec8e38cd646",
     "site/src/sim/world.js": "f84abac23e23a933a05ccf0ebb456714d873a81266aab2fd127d269f757e009f"
