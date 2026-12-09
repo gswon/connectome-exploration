@@ -16,6 +16,11 @@ from three_cue_contrasts import endpoint
 SITE = ROOT / "site"
 ASSETS = SITE / "public/three-cue"
 FILES = {
+    "/vinegar.html": ("vinegar.html", "text/html"),
+    "/vinegar.js": ("vinegar.js", "text/javascript"),
+    "/vinegar-poses.json": ("vinegar-poses.json", "application/json"),
+    "/vinegar-data.json": ("vinegar-data.json", "application/json"),
+
     "/": ("demo.html", "text/html"),
     "/demo.html": ("demo.html", "text/html"),
     "/demo.js": ("demo.js", "text/javascript"),
@@ -32,6 +37,11 @@ FILES = {
     "/live-preview-food.json": ("live-preview-food.json", "application/json"),
 }
 BODY_FILES = {
+    "/vinegar.html": ("vinegar.html", "text/html"),
+    "/vinegar.js": ("vinegar.js", "text/javascript"),
+    "/vinegar-poses.json": ("vinegar-poses.json", "application/json"),
+    "/vinegar-data.json": ("vinegar-data.json", "application/json"),
+
     "/body/cuticle_detail.png": "image/png",
     "/body/blender/agx-look.png": "image/png",
     "/body/blender/arena.json": "application/json",

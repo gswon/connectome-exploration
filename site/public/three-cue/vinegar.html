@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vinegar pulse · Fly Connectome</title><link rel="stylesheet" href="./demo.css">
+<style>
+.vinegar-grid { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px }
+.vinegar-grid article { min-width:0;background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:12px }
+.trace {display:block;width:100%;height:170px} #arena,#overhead {display:block;width:100%;height:320px;background:#17231d}
+.controls {display:flex;align-items:center;gap:10px;margin:10px 0}.controls input {width:50%}
+#phase {font-weight:700} .key {font-size:13px} @media(max-width:780px){.vinegar-grid{grid-template-columns:1fr}}
+</style></head>
+<body><div class="shell"><header class="page-header"><h1>Vinegar pulse</h1><nav><a href="./demo.html">Three-cue experiment</a></nav></header>
+<main><p>How closely does the native connectome reproduce the response of γ Kenyon cells to three seconds of vinegar?</p>
+<div class="vinegar-grid"><article><h2>MuJoCo arena</h2><p>Recorded native fly · seed 701 · MuJoCo 3.13.0</p>
+<canvas id="overhead" aria-label="Top-down fly position in the arena"></canvas><canvas id="arena" hidden aria-label="Articulated fly in MuJoCo arena"></canvas>
+<div class="controls"><button id="play" disabled>Play</button><input id="time" type="range" min="0" step="1" value="0" disabled aria-label="Replay time"><output id="clock"></output></div>
+<p id="phase"></p><p id="mode" class="key" role="status">Loading recorded poses…</p></article>
+<article><h2>Neural response</h2><p class="key">Shading marks the bilateral vinegar pulse. The time cursor follows the fly.</p>
+<h3>Living flies · baseline-corrected ΔF/F₀</h3><canvas class="trace" id="real" aria-label="Three flies and their average fluorescence response"></canvas>
+<p class="key">Thin lines show three flies. The dark line is their mean.</p>
+<h3>Native model · filtered spikes/s per γ cell</h3><canvas class="trace" id="model" aria-label="Model seed range, mean and blank control"></canvas>
+<p class="key">The band spans two seeds. Green is their mean. The dashed line is the matched blank mean.</p></article></div>
+<p id="scores" role="status"></p><footer>Living-fly data from Aragon et al. (2022). <a href="https://elifesciences.org/articles/69094/figures#fig6">Figure 6 and source workbook ↗</a></footer></main></div>
+<script type="module" src="./vinegar.js"></script></body></html>
