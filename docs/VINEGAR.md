@@ -31,7 +31,14 @@ python scripts/score_vinegar.py runs/vinegar/score.json --folder runs/vinegar --
 python scripts/serve_three_cue_demo.py --port 8765 --replay-only
 ```
 
-Open `http://127.0.0.1:8765/vinegar.html`. The checked-in replay uses seed 701 body transforms recorded with `THREE_CUE_POSE_STREAM` during its pulse trial. The view starts at −2 s. To evaluate the existing randomized wiring, repeat the same run commands with `global` and score using `--graph global`. Keep the pulse strength, neuron selection, filter, seeds and windows fixed.
+Open `http://127.0.0.1:8765/vinegar.html`. The checked-in replay starts at −2 s and uses body transforms from seed 701. To regenerate it, use a fresh trial directory and empty telemetry file. The runner appends one frame every 25 ms. The exporter keeps every second frame.
+
+```sh
+replay_dir=$(mktemp -d)
+(cd site && THREE_CUE_POSE_STREAM="$replay_dir/poses.ndjson" node scripts/three_cue_trial.mjs "$replay_dir" native 701 pulse)
+python scripts/export_vinegar_poses.py "$replay_dir/poses.ndjson" site/public/three-cue/vinegar-poses.json
+```
+To evaluate the existing randomized wiring, repeat the same run commands with `global` and score using `--graph global`. Keep the pulse strength, neuron selection, filter, seeds and windows fixed.
 
 The living-fly data are derived from Aragon, Mok, Shea et al. (2022), **Figure 6—source data 1**, under the paper’s CC BY license. The importer verifies the workbook SHA-256 and uses the authors’ fly1–fly3 sheets, columns O–U for time, bilateral γ compartments and stimulus marker (α excluded). The marker rises at workbook time 10 s. [Article](https://doi.org/10.7554/eLife.69094) · [Source workbook](https://cdn.elifesciences.org/articles/69094/elife-69094-fig6-data1-v3.xlsx)
 
