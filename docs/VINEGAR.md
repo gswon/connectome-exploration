@@ -7,7 +7,7 @@ Does the native male connectome predict the time course of the pooled γ Kenyon-
 | Design choice | Implementation |
 |---|---|
 | Antennal stimulation | Record 4 s before onset, deliver 3 s of vinegar, record 3 s after offset. Deliver the same square pulse to both antennae regardless of pose. Use the existing seven-glomerulus vinegar profile, strength 1 in simulator units, fixed before scoring. Exposure has no calibrated conversion to airborne vinegar concentration. A matched blank runs the same duration at strength 0. Each 50 ms bin records strength and the receptor drive in Hz by antenna and glomerulus. |
-| Recorded population | Select annotated model neurons with types matching `^KCg(?:-|$)` at the neuron level (1,557 cells total). Save their body IDs, count each cell’s spikes in 50 ms bins and weight cells equally. The experimental proxy weights the four measured bilateral γ2–γ5 compartment means equally. The mapping supports a pooled comparison. A compartment-specific prediction would require an anatomical mapping of simulated axonal signal. |
+| Recorded population | Record all 165,122 model neurons in 50 ms bins. For the published-data comparison, select the 1,557 annotated neurons with types matching `^KCg(?:-|$)` by body ID and weight them equally. The experimental proxy weights the four measured bilateral γ2–γ5 compartment means equally. The mapping supports a pooled comparison. A compartment-specific prediction would require an anatomical mapping of simulated axonal signal. |
 | Optical readout | Apply a causal difference-of-exponentials kernel to pooled spikes/s per cell (rise 0.15 s, decay 1.0 s, discrete unit sum). This fixed approximation omits indicator saturation, noise and compartment-specific calcium dynamics. Interpolate onto the workbook’s 0.2 s timestamps. Center each biological and simulated trace on its own mean from −2 s to just before onset. Model amplitudes are in filtered spikes/s per cell and experimental amplitudes are in baseline-corrected ΔF/F₀. |
 | Primary comparison | Pearson correlation of the mean native pulse trace across seeds with the mean biological trace across flies from 0 through +6 s. Each fly contributes once. The workbook has already averaged hemispheres and three trials per fly. Secondary readout is each population’s signed mean at +0.2 through +1.0 s. The blank provides a separate model control. The score uses the pulse and its prestimulus baseline. The gain, kernel, lag and time window were fixed before scoring. |
 
@@ -15,9 +15,30 @@ Does the native male connectome predict the time course of the pooled γ Kenyon-
 
 Two native seeds (701 and 702), each with a pulse and blank, yielded **r = 0.161** for mean response shape. Comparing the same prediction to each fly gave −0.032, 0.068 and 0.364. First-second mean change was +0.0873 ΔF/F₀ for the living flies, +2.756 filtered spikes/s per cell for simulated pulse, and +1.037 for simulated blank. Both mean pulse traces rose early. The low aggregate correlation indicates weak agreement over the full time course. The seed envelope in the demo is the observed range. Three animals and two simulation seeds support a descriptive comparison. [Raw model counts and extracted biological data](../results/vinegar) · [Scored traces](../site/public/three-cue/vinegar-data.json)
 
+## Use the full neural recordings
+
+Each pulse and blank includes `counts.u8.gz` and `trial.json`. The decoded matrix has 200 rows of 50 ms each and 165,122 columns, one per simulated neuron. Rows start at −4 s and span the full 10 s trial. Counts preserve the number of spikes in each bin. The same column order indexes the body IDs, neuron types and other annotations in [neurons.bin](../site/public/data/neurons.bin) and [meta.json](../site/public/data/meta.json). The trial metadata records fingerprints for the neuron order, the effective wiring inputs and the uncompressed counts, plus the γ Kenyon-cell IDs used in the benchmark.
+
+From the lab root, this loads one recording with its column-to-body-ID mapping:
+
+```python
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+
+trial = Path("results/vinegar/native-701-pulse")
+meta = json.loads((trial / "trial.json").read_text())
+counts = np.frombuffer(gzip.decompress((trial / "counts.u8.gz").read_bytes()),
+                       dtype=np.uint8).reshape(meta["shape"])
+body_ids = np.fromfile("site/public/data/neurons.bin", "<i8", offset=8, count=meta["N"])
+bin_start_ms = meta["firstBinStartMs"] + np.arange(counts.shape[0]) * meta["binMs"]
+```
+
 ## Reproduce
 
-From the lab root, install the dependencies as in [RUN.md](RUN.md). The bundled CSV is sufficient to reproduce the score.
+From the lab root, install the dependencies as in [RUN.md](RUN.md). The bundled CSV and recorded model counts reproduce the published-data comparison.
 
 ```sh
 mkdir -p runs/vinegar

@@ -7,9 +7,10 @@
   "N": 165122,
   "shape": [
     200,
-    1557
+    165122
   ],
   "firstBinStartMs": -4000,
+  "countPopulation": "all",
   "gammaBodyIds": [
     "14292",
     "15103",
@@ -6377,7 +6378,7 @@
   "lesion_method": "zero outgoing effective weights",
   "cut_edges": 0,
   "indices_sha256": "1f1bf364cf1aba3c2bd1f8924a8b9e93ea7a1a47e28490dd5666d860e0a2905f",
-  "counts_sha256": "408d4effce083f8a977361fa47299d8b1a1c19bc14f89579e9edda5c156cf46b",
+  "counts_sha256": "62cedf3ea097bd37d7603515ff559bf2c5498159e250103741437b5a2ca16f3b",
   "weights_sha256": "dcd0f0b31780844d8cb1d4d723a4ad78d226c1ba4a55c9d7b1ceda2faf6b7497",
   "neuron_ids_sha256": "cb1bd8c967056afe8e1ae667df9f0d99c59cac365d1660ed61b142caca5c6405",
   "poses": [
