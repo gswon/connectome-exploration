@@ -58,7 +58,7 @@
     "site/scripts/graph.mjs": "8c0706213768a89c1274feac2e179e7ade1338df7392e2913ce6f8a73747800a",
     "site/scripts/lib_node.mjs": "4d3c8cf3a7bb885e3cfa6825cae50ecf48dfcd9df94fb810963e5ee19358b2bc",
     "site/scripts/three_cue_pose.mjs": "8c99f4e7d0190c9a70263a42fc85e7f7920578f51dd4e5d866cd9dc2780bee7d",
-    "site/scripts/three_cue_trial.mjs": "e8c7976a262f46b9e37715283aab7f1453570e2a85bcf443cb568936cadf43ac",
+    "site/scripts/three_cue_trial.mjs": "f05bacb8739be1b424c8f958445aafa03e9ab3718c09981baeb7311a67d48acb",
     "site/src/brainmodel.js": "5e8d29cb17ed9ce04aa8ac31f3d760ab0bf8dea15a2146d5136565d9be22648f",
     "site/src/brainsetup.js": "01c0c6e432022cf7d3d1690bc96f97cd29f30391690d8f089e5d491ede2fced2",
     "site/src/flyvis.js": "b7fba0ece315c1a4e781a9ecce89f06f9f145d83659fc3539a2ea044a82d0410",
