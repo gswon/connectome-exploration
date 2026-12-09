@@ -1,4 +1,4 @@
-// From site/: node scripts/three_cue_trial.mjs <output-root> <native|global> <seed> <loom|female|food|blank>
+// From site/: node scripts/three_cue_trial.mjs <output-root> <native|global> <seed> <loom|female|food|blank|pulse|pulseBlank>
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -141,7 +141,7 @@ fs.writeFileSync(path.join(tmp, 'trial.json'), JSON.stringify({
   lesion: mask.name, lesion_body_ids: mask.body_ids, lesion_onset_ms: onset, lesion_method: "zero outgoing effective weights", cut_edges: cutEdges,
   indices_sha256: hash(data.indices), counts_sha256: hash(bins),
   weights_sha256: hash(data.weights), neuron_ids_sha256: hash(data.bodyIds),
-  bearing, target, foodSource, poses, mujoco: mj.mj_versionString(),
+  ...(pulse ? {} : { bearing, target, foodSource }), poses, mujoco: mj.mj_versionString(),
 }, null, 2));
 fs.renameSync(tmp, out);
 console.log(out);

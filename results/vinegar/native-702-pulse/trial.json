@@ -6380,15 +6380,6 @@
   "counts_sha256": "58558f302bdd992e48fe099672382b1143ae3c613ca1fe2319255207de4587dc",
   "weights_sha256": "dcd0f0b31780844d8cb1d4d723a4ad78d226c1ba4a55c9d7b1ceda2faf6b7497",
   "neuron_ids_sha256": "cb1bd8c967056afe8e1ae667df9f0d99c59cac365d1660ed61b142caca5c6405",
-  "bearing": -0.6,
-  "target": {
-    "x": 0.837453021657877,
-    "y": -4.117131884166153
-  },
-  "foodSource": {
-    "x": 2,
-    "y": 0
-  },
   "poses": [
     {
       "ms": -4000,
