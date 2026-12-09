@@ -31,6 +31,25 @@ def biological(folder):
     return times, np.array(flies)
 
 
+def gamma_counts(counts, meta, path):
+    gamma_ids = np.array(meta["gammaBodyIds"], dtype="<i8")
+    if not gamma_ids.size or len(np.unique(gamma_ids)) != gamma_ids.size:
+        raise ValueError(f"Invalid gamma Kenyon-cell IDs in {path}")
+    population = meta.get("countPopulation")
+    if population is None and counts.shape[1] == gamma_ids.size:
+        # The original pilot archived only the gamma cells, in gammaBodyIds order.
+        return counts
+    if population != "all" or counts.shape[1] != meta["N"]:
+        raise ValueError(f"Unexpected neuron count in {path}")
+    ids = np.fromfile(ROOT / "site/public/data/neurons.bin", "<i8", offset=8, count=meta["N"])
+    if ids.size != meta["N"] or hashlib.sha256(ids.tobytes()).hexdigest() != meta["neuron_ids_sha256"]:
+        raise ValueError(f"Neuron column order differs from the recording in {path}")
+    gamma = np.isin(ids, gamma_ids)
+    if np.count_nonzero(gamma) != gamma_ids.size:
+        raise ValueError(f"Gamma Kenyon-cell IDs missing from {path}")
+    return counts[:, gamma]
+
+
 def model(folder, graph, seed, cue, times):
     path = folder / f"{graph}-{seed}-{cue}"
     m = json.loads((path / "trial.json").read_text())
@@ -40,7 +59,7 @@ def model(folder, graph, seed, cue, times):
     if hashlib.sha256(raw).hexdigest() != m["counts_sha256"] or not all(p["alive"] for p in m["poses"]):
         raise ValueError(f"Invalid recording {path}")
     bins, n = m["shape"]
-    if bins != 200 or n != len(set(m["gammaBodyIds"])) or m["firstBinStartMs"] != -4000 or m["binMs"] != 50:
+    if bins != 200 or m["firstBinStartMs"] != -4000 or m["binMs"] != 50:
         raise ValueError(f"Unexpected recording dimensions {path}")
     counts = np.frombuffer(raw, dtype=np.uint8).reshape(bins, n)
     ends = np.arange(-3950, 6050, 50)
@@ -55,7 +74,7 @@ def model(folder, graph, seed, cue, times):
     dt = 0.05
     lag = np.arange(bins) * dt
     kernel = np.exp(-lag / DECAY_S) - np.exp(-lag / RISE_S)
-    predicted = np.convolve(counts.mean(axis=1) / dt, kernel / kernel.sum())[:bins]
+    predicted = np.convolve(gamma_counts(counts, m, path).mean(axis=1) / dt, kernel / kernel.sum())[:bins]
     y = np.interp(times, ends / 1000, predicted)
     return y - y[times < 0].mean(), counts[ends <= 0], m
 

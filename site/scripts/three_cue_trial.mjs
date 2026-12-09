@@ -76,9 +76,11 @@ const onset = pulse ? 4000 : 2000, binMs = 50;
 const start = pulse ? 0 : onset - 1000, end = onset + (pulse ? 6000 : 1000);
 if (pulse) env.vinegarPulse = { strength: 0, rates: { left: {}, right: {} } };
 const driveLog = [];
-const recorded = pulse ? data.meta.types.flatMap((type, i) => /^KCg(?:-|$)/.test(type) ? [i] : []) : null;
-const width = recorded ? recorded.length : data.N;
-if (!width) throw Error('Empty recorded population');
+const gammaBodyIds = pulse
+  ? data.meta.types.flatMap((type, i) => /^KCg(?:-|$)/.test(type) ? [String(data.bodyIds[i])] : [])
+  : [];
+if (pulse && !gammaBodyIds.length) throw Error('Empty gamma Kenyon-cell population');
+const width = data.N;
 const bins = new Uint8Array((end - start) / binMs * width);
 const previous = new Uint32Array(data.N);
 const poses = [];
@@ -97,11 +99,10 @@ for (let t = 0; t <= end; t++) {
       alive: fly.alive, court: fly.cmd?.court ?? 0, jumpT: fly.motor.jumpT });
     if (t > start) {
       const offset = ((t - start) / binMs - 1) * width;
-      for (let col = 0; col < width; col++) {
-        const i = recorded ? recorded[col] : col;
+      for (let i = 0; i < width; i++) {
         const n = brain.spikeCount[i] - previous[i];
         if (n < 0 || n > 255) throw Error('Invalid 50 ms count');
-        bins[offset + col] = n;
+        bins[offset + i] = n;
       }
       if (pulse) driveLog.push({ binEndMs: t - onset, strength: env.vinegarPulse.strength,
         ratesHz: structuredClone(env.vinegarPulse.rates) });
@@ -137,7 +138,7 @@ const tmp = fs.mkdtempSync(path.join(root, '.trial-'));
 fs.writeFileSync(path.join(tmp, 'counts.u8.gz'), gzipSync(bins));
 fs.writeFileSync(path.join(tmp, 'trial.json'), JSON.stringify({
   wiring, seed, cue, onset, binMs, N: data.N, shape: [(end-start)/binMs, width], firstBinStartMs: start-onset,
-  ...(pulse ? { gammaBodyIds: recorded.map(i => String(data.bodyIds[i])), driveLog } : {}),
+  ...(pulse ? { countPopulation: "all", gammaBodyIds, driveLog } : {}),
   lesion: mask.name, lesion_body_ids: mask.body_ids, lesion_onset_ms: onset, lesion_method: "zero outgoing effective weights", cut_edges: cutEdges,
   indices_sha256: hash(data.indices), counts_sha256: hash(bins),
   weights_sha256: hash(data.weights), neuron_ids_sha256: hash(data.bodyIds),
