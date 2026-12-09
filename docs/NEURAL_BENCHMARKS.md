@@ -19,10 +19,11 @@ The state intervention supplies 100 Hz to the exact body IDs annotated with the 
 From the lab root in the project Python environment, the following commands freeze a ten-trial pilot and a full campaign. Supply a fresh manifest filename when changing the design. Submit the array on a configured SLURM host with the data, Node dependencies and Python environment installed. For the checked-in pilot, use its existing manifest.
 
 ```sh
-mkdir -p runs/benchmarks
+mkdir -p runs/benchmarks runs/campaign
 python scripts/benchmark_campaign.py plan runs/benchmarks/pilot.json --pilot
-python scripts/benchmark_campaign.py plan runs/benchmarks/full.json --first-seed 10001 --seeds 4
-sbatch --array=0-2079 slurm/neural_benchmarks.sbatch runs/benchmarks/full.json runs/benchmarks/full
+python scripts/benchmark_campaign.py plan runs/campaign/full.json --first-seed 10001 --seeds 4
+python scripts/check_benchmark_design.py config/neural_benchmarks/slurm.json
+sbatch --array=0-2079 slurm/neural_benchmarks.sbatch config/neural_benchmarks/slurm.json runs/benchmarks/full
 python scripts/benchmark_campaign.py run runs/benchmarks/pilot.json runs/benchmarks/pilot 0
 python scripts/collect_benchmarks.py results/benchmarks/pilot.json results/benchmarks runs/benchmarks/scores.json --native-701
 (cd site && node scripts/verify_benchmark_retina.mjs ../results/benchmarks/*/trial.json)
