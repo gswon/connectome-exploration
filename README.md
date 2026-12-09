@@ -4,6 +4,8 @@ Does changing the weights in a fly’s connectome change its first second of mov
 
 For a walk-through from the fixed-food comparison to the lesion evidence, start with [From one trial to a circuit hypothesis](results/README.md).
 
+To compare model activity with recorded living flies, open the [vinegar pulse benchmark](docs/VINEGAR.md) or visit `/vinegar.html` on the demo server.
+
 ## See the experiment
 
 From this directory, run the following command and open **http://127.0.0.1:8765**. Choose a cue and compare the two wiring conditions. The arena replays an intact native fly. The plots show both conditions. **All ten trials** opens the lesion replay.
