@@ -9,7 +9,8 @@
   },
   "private": true,
   "scripts": {
-    "build": "vite build --config three-cue.vite.config.js"
+    "build": "vite build --config three-cue.vite.config.js",
+    "build:lab": "vite build --config lab.vite.config.js"
   },
   "devDependencies": {
     "vite": "^8.2.2",

@@ -14,6 +14,18 @@ From this directory, run the following command and open **http://127.0.0.1:8765*
 python3 scripts/serve_three_cue_demo.py --port 8765 --replay-only
 ```
 
+## Run any experiment live
+
+The live lab runs the full simulation in your browser, like the original arena prototype. Choose any cue from the three-cue assay, the vinegar pulse, or the looming and pursuit benchmarks. Give fly A, and optionally fly B, its own wiring, intervention and state. Then watch both MuJoCo bodies, their brain activity and what their eyes see.
+
+```sh
+npm ci --prefix site
+npm run build:lab --prefix site
+python3 scripts/serve_three_cue_demo.py --port 8765
+```
+
+Open **http://127.0.0.1:8765/lab/**. The wiring list offers native weights, the supplied shuffle and every `.u16` or `.dst.u32` draw under `site/public/data/nulls`, `runs/` or `--graphs DIR`. You can also upload a draw or a lesion mask from the page. [How the lab works](docs/RUN.md#live-lab)
+
 ## Explain one comparison
 
 1. Give the fly two seconds to settle. Present a cue for one second. Record motion and count spikes in 50 ms bins.

@@ -11,7 +11,8 @@ function canvasTexture(width, height, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  draw(canvas.getContext('2d'));
+  // CPU-backed, so the pattern survives a lost GPU process and can be uploaded again.
+  draw(canvas.getContext('2d', { willReadFrequently: true }));
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -43,7 +44,19 @@ function buildArena(scene) {
   scene.add(floor, wall);
 }
 
-export async function createArena(canvas, base) {
+// Two lab views share one decoded fly asset.
+const assets = new Map();
+function loadAssets(base) {
+  if (!assets.has(base)) {
+    assets.set(base, Promise.all([
+      loadBlenderFly(base), loadCuticleDetail(base + 'body/cuticle_detail.png'),
+      loadArenaDetail(base), blenderOutput(base),
+    ]));
+  }
+  return assets.get(base);
+}
+
+export async function createArena(canvas, base, { view = [.43, -.52, .26] } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
@@ -85,14 +98,12 @@ export async function createArena(canvas, base) {
     camera.updateProjectionMatrix();
     if (active) composer.render();
   };
-  const [mesh, detail, levels, output] = await Promise.all([
-    loadBlenderFly(base), loadCuticleDetail(base + 'body/cuticle_detail.png'),
-    loadArenaDetail(base), blenderOutput(base),
-  ]);
+  const [mesh, detail, levels, output] = await loadAssets(base);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(output);
-  const fly = createBlenderFly(mesh, detail, levels).instantiate('m');
+  const appearance = createBlenderFly(mesh, detail, levels);
+  const fly = appearance.instantiate('m');
   fly.setDetail(240);
   scene.add(fly.group);
   const threat = new THREE.Mesh(new THREE.SphereGeometry(.35, 24, 16), new THREE.MeshStandardMaterial({ color: '#1b1514' }));
@@ -102,14 +113,26 @@ export async function createArena(canvas, base) {
   orbit.addEventListener('change', render);
   const reset = () => {
     orbit.target.copy(head);
-    camera.position.copy(head).add(new THREE.Vector3(.43, -.52, .26));
+    camera.position.copy(head).add(new THREE.Vector3(...view));
     orbit.update();
   };
   new ResizeObserver(resize).observe(canvas);
   resize();
 
+  const updaters = [];
   return {
     reset,
+    scene,
+    render,
+    /** Run fn(frame) before each render, to place extra objects. */
+    addUpdater: fn => updaters.push(fn),
+    /** Another articulated fly, posed through its bodies map. */
+    createFly(sex = 'f') {
+      const other = appearance.instantiate(sex);
+      other.setDetail(100); // medium tier: a static decoy needs no macro detail
+      scene.add(other.group);
+      return other;
+    },
     draw(frame) {
       if (!frame.bodies) return;
       for (const [name, [x, y, z, w, qx, qy, qz]] of Object.entries(frame.bodies)) {
@@ -132,6 +155,7 @@ export async function createArena(canvas, base) {
       target.visible = !!frame.marker && frame.cue !== 'loom';
       if (threat.visible) threat.position.set(...frame.marker);
       if (target.visible) target.position.set(frame.marker[0], frame.marker[1], .003);
+      for (const update of updaters) update(frame);
       composer.render();
     },
   };

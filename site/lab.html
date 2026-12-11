@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-cue lab · live MuJoCo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/lab/lab.css">
+</head>
+<body>
+<aside id="controls" aria-label="Experiment controls">
+  <header>
+    <h1>Three-cue lab</h1>
+    <p>Run any experiment live: a 165,122-neuron MaleCNS brain in a freely moving MuJoCo 3.13.0 fly. Choose the wiring and intervention for each fly. The protocol code is the same one the headless runner uses.</p>
+    <nav><a href="./">Wiring comparison</a> · <a href="./benchmarks.html">Benchmarks</a> · <a href="./vinegar.html">Vinegar</a></nav>
+  </header>
+
+  <section>
+    <h2>Experiment</h2>
+    <label>Cue <select id="cue"></select></label>
+    <p id="cue-note" class="note"></p>
+    <label>Seed <input id="seed" type="number" min="1" step="1" value="701"></label>
+  </section>
+
+  <section class="lane-config" data-lane="0">
+    <h2><i class="swatch"></i>Fly A</h2>
+    <label>Wiring <select class="wiring"></select></label>
+    <label>Intervention <select class="mask"></select></label>
+    <label>State <select class="state"></select></label>
+    <p class="note lane-note"></p>
+  </section>
+
+  <section class="lane-config" data-lane="1">
+    <h2><label class="toggle"><input type="checkbox" id="compare"> <i class="swatch"></i>Compare with fly B</label></h2>
+    <div class="lane-fields" hidden>
+      <label>Cue <select class="cue-mode">
+        <option value="same">Same cue</option>
+        <option value="blank">Matched blank</option>
+      </select></label>
+      <label>Wiring <select class="wiring"></select></label>
+      <label>Intervention <select class="mask"></select></label>
+      <label>State <select class="state"></select></label>
+      <p class="note lane-note"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Add your own</h2>
+    <label class="file">Wiring draw <input id="upload-graph" type="file" accept=".u16,.u32" multiple></label>
+    <p class="note">One <code>.u16</code> weight file, one <code>.dst.u32</code> partner file, or both. Each must follow the native edge order. Draws in <code>site/public/data/nulls</code> and <code>runs/</code> are listed automatically.</p>
+    <label class="file">Lesion mask <input id="upload-mask" type="file" accept=".json"></label>
+    <p class="note"><code>{"name": "…", "body_ids": […]}</code>. Outgoing weights are zeroed at cue onset.</p>
+  </section>
+
+  <section class="run">
+    <div class="buttons">
+      <button id="run" class="primary">Run</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="step" disabled title="Advance one simulated millisecond">Step</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <p id="status" class="status" role="status">Loading the catalog…</p>
+  </section>
+</aside>
+
+<main>
+  <div id="views">
+    <figure class="view" data-lane="0">
+      <canvas class="arena"></canvas>
+      <figcaption class="hud"><b class="title">Fly A</b><span class="sub"></span><span class="readout"></span></figcaption>
+      <div class="badges"></div>
+      <button class="reset-camera" title="Reset camera">⟲</button>
+    </figure>
+    <figure class="view" data-lane="1" hidden>
+      <canvas class="arena"></canvas>
+      <figcaption class="hud"><b class="title">Fly B</b><span class="sub"></span><span class="readout"></span></figcaption>
+      <div class="badges"></div>
+      <button class="reset-camera" title="Reset camera">⟲</button>
+    </figure>
+  </div>
+
+  <div id="timeline" aria-label="Trial timeline">
+    <div class="track"><div class="window"></div><div class="lane-progress" data-lane="0"></div><div class="lane-progress" data-lane="1"></div></div>
+    <div class="labels"><span id="time-start"></span><span id="time-now"></span><span id="time-end"></span></div>
+  </div>
+
+  <div id="panels">
+    <section class="panel">
+      <header><h2>Behaviour</h2><select id="metric"></select></header>
+      <canvas id="behavior-chart" class="chart"></canvas>
+    </section>
+    <section class="panel">
+      <header><h2>Neurons</h2><select id="group"></select></header>
+      <canvas id="neural-chart" class="chart"></canvas>
+    </section>
+    <section class="panel brain">
+      <header><h2>Brain activity</h2><span class="note">Last 50 ms bin · front view · ringed cells are silenced</span></header>
+      <div class="maps"><canvas class="brain-map" data-lane="0"></canvas><canvas class="brain-map" data-lane="1" hidden></canvas></div>
+    </section>
+    <section class="panel eyes" hidden>
+      <header><h2>What each eye sees</h2><span class="note">Luminance in the 721 columns per eye delivered to FlyVis</span></header>
+      <div class="maps"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./src/lab/main.js"></script>
+</body>
+</html>
